@@ -85,6 +85,9 @@ export function AreasList() {
   const [areas, setAreas] = useState<AdminAreaRow[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  // Loading-dependent attributes wait for mount so SSR and first client render always agree.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const [error, setError] = useState<string | null>(null);
   const [mutatingId, setMutatingId] = useState<string | null>(null);
 
@@ -291,8 +294,8 @@ export function AreasList() {
             >
               <Search className="h-4 w-4" aria-hidden /> ফিল্টার প্রয়োগ
             </AdminActionButton>
-            <AdminActionButton type="button" variant="secondary" onClick={refresh} disabled={loading}>
-              <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} aria-hidden /> রিফ্রেশ
+            <AdminActionButton type="button" variant="secondary" onClick={refresh} disabled={mounted && loading}>
+              <RefreshCw className={cn("h-4 w-4", mounted && loading && "animate-spin")} aria-hidden /> রিফ্রেশ
             </AdminActionButton>
             <AdminActionButton type="button" variant="ghost" onClick={reset} disabled={!hasFilters}>
               রিসেট
