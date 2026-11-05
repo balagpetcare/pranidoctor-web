@@ -50,6 +50,22 @@ const CAPABILITY_DETAILS: Record<
     description: "এআই ব্যবহার ও খরচ রিপোর্ট এক্সপোর্ট।",
     navGated: "/admin/ai-ops/analytics",
   },
+  "ai.feed.view": {
+    description: "ফিড ইন্টেলিজেন্স তালিকা ও বিস্তারিত দেখা।",
+    navGated: "ফিড ইন্টেলিজেন্স",
+  },
+  "ai.feed.manage": {
+    description: "ফিড উপাদান ও নিয়মাবলী সম্পাদনা।",
+    navGated: "ফিড ইন্টেলিজেন্স সম্পাদনা",
+  },
+  "ai.feed.publish": {
+    description: "ফিড ইন্টেলিজেন্স প্রকাশ (publish) করা।",
+    navGated: "প্রকাশ বাটন",
+  },
+  "ai.feed.audit": {
+    description: "ফিড ইন্টেলিজেন্সের অডিট লগ দেখা।",
+    navGated: "অডিট লগ",
+  },
 };
 
 export function PermissionsAdminPanel() {

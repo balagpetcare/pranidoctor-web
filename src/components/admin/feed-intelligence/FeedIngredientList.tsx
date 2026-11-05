@@ -116,7 +116,7 @@ export function FeedIngredientList() {
               <span className="font-medium">{row.titleBn}</span>
               <span className="block text-xs text-zinc-500">{row.titleEn}</span>
             </span>,
-            <AdminBadge key={`s-${row.entityId}`} tone={row.status === 'PUBLISHED' ? 'success' : 'neutral'}>
+            <AdminBadge key={`s-${row.entityId}`} variant={row.status === 'PUBLISHED' ? 'success' : 'neutral'}>
               {statusLabelBn(row.status)}
             </AdminBadge>,
             row.bdAvailability,

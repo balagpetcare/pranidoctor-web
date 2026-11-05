@@ -107,7 +107,7 @@ export function ToxicAlertList() {
           rows={rows.map((row) => [
             row.substance,
             row.titleBn,
-            <AdminBadge key={`s-${row.entityId}`} tone={row.status === 'PUBLISHED' ? 'success' : 'warning'}>
+            <AdminBadge key={`s-${row.entityId}`} variant={row.status === 'PUBLISHED' ? 'success' : 'warning'}>
               {statusLabelBn(row.status)}
             </AdminBadge>,
             row.vetRequired ? 'হ্যাঁ' : 'না',

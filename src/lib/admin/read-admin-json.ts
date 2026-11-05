@@ -27,9 +27,11 @@ export async function readAdminJson<T>(res: Response): Promise<T> {
     throw new Error("Invalid response from server");
   }
 
-  const body = parsed as
-    | { ok: true; data: T }
-    | { ok: false; error?: { code?: string; message?: string } };
+  const body = parsed as {
+    ok?: boolean;
+    data?: T;
+    error?: { code?: string; message?: string };
+  };
 
   if (res.status === 401) {
     const next = `${window.location.pathname}${window.location.search}`;
@@ -76,5 +78,5 @@ export async function readAdminJson<T>(res: Response): Promise<T> {
     throw err;
   }
 
-  return body.data;
+  return body.data as T;
 }
