@@ -60,7 +60,7 @@ export async function readAdminJson<T>(res: Response): Promise<T> {
 
   if (!body.ok || !("data" in body)) {
     const code = body.error?.code?.trim();
-    const msg = body.error?.message?.trim() || "Request failed";
+    const msg = body.error?.message?.trim() || `Request failed (HTTP ${res.status})`;
     const err = new Error(code ? `${code}: ${msg}` : msg);
     if (isAdminApiDiagnosticsVerbose()) {
       clientLog.error("Admin API returned error envelope", {
