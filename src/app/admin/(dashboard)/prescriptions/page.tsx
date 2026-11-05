@@ -1,15 +1,20 @@
-import { AdminModuleUnavailable } from "@/components/admin/shared/AdminModuleUnavailable";
+import { AdminPageHeader } from '@/components/admin-ui/AdminPageHeader';
+import { PrescriptionsList } from '@/components/admin/prescriptions/PrescriptionsList';
 
-export default function PrescriptionsPage() {
+export default async function PrescriptionsPage({
+  searchParams,
+}: Readonly<{
+  searchParams: Promise<{ serviceRequestId?: string }>;
+}>) {
+  const sp = await searchParams;
+
   return (
-    <AdminModuleUnavailable
-      title="প্রেসক্রিপশন"
-      description="চিকিৎসা প্রেসক্রিপশন তালিকা, PDF ও সম্পাদনা।"
-      missingApi="GET /api/admin/prescriptions"
-      relatedLinks={[
-        { href: "/admin/reports", label: "চিকিৎসা রেকর্ড" },
-        { href: "/admin/service-requests", label: "সার্ভিস রিকোয়েস্ট" },
-      ]}
-    />
+    <div className="mx-auto flex max-w-6xl flex-col space-y-6" lang="bn">
+      <AdminPageHeader
+        title="প্রেসক্রিপশন"
+        description="চিকিৎসা প্রেসক্রিপশন তালিকা — সেবা অনুরোধ ও ডাক্তার ওয়ার্কফ্লো থেকে তৈরি।"
+      />
+      <PrescriptionsList initialServiceRequestId={sp.serviceRequestId} />
+    </div>
   );
 }

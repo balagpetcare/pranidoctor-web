@@ -1,3 +1,4 @@
+import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
 import { AdminPageHeader } from "@/components/admin-ui/AdminPageHeader";
 
 import {
@@ -19,6 +20,11 @@ export function ServiceRequestsPageShell({
   return (
     <div className="space-y-6" lang="bn">
       <AdminPageHeader title={title} description={description} />
+      <div className="flex flex-wrap gap-2">
+        <AdminActionButton href="/admin/prescriptions" variant="secondary">
+          প্রেসক্রিপশন
+        </AdminActionButton>
+      </div>
       <ServiceRequestsList {...listProps} />
     </div>
   );

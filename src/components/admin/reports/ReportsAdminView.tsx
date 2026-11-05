@@ -31,7 +31,10 @@ export function ReportsAdminView() {
             <AdminStatCard title="সম্পন্ন চিকিৎসা" value={String(stats.completedTreatments)} />
           </div>
         ) : null}
-        <div className="mt-4">
+        <div className="mt-4 flex flex-wrap gap-2">
+          <AdminActionButton href="/admin/prescriptions" variant="secondary">
+            প্রেসক্রিপশন
+          </AdminActionButton>
           <AdminActionButton href="/admin/analytics" variant="secondary">
             অ্যানালিটিক্স
           </AdminActionButton>

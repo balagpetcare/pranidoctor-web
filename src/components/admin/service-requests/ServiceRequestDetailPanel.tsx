@@ -1,9 +1,11 @@
 "use client";
 
 import { format, parseISO } from "date-fns";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
+import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
 import { AdminBadge } from "@/components/admin-ui/AdminBadge";
 import { AdminErrorState } from "@/components/admin-ui/AdminErrorState";
 import { AdminFormSection } from "@/components/admin-ui/AdminFormSection";
@@ -12,6 +14,12 @@ import { ServiceRequestAssignmentActions } from "@/components/admin/service-requ
 import { adminFetch } from "@/lib/admin/admin-fetch";
 import type { AdminServiceRequestDto } from "@/lib/admin-service-requests/service-request-admin-service";
 import { readAdminJson } from "@/lib/admin/read-admin-json";
+
+import {
+  prescriptionStatusBadgeVariant,
+  prescriptionStatusBn,
+} from "@/components/admin/prescriptions/prescription-labels";
+import type { AdminPrescriptionSummaryDto } from "@/lib/admin-prescriptions/types";
 
 import {
   isEmergencyServiceRequest,
@@ -307,6 +315,74 @@ export function ServiceRequestDetailPanel({
             </dd>
           </div>
         </dl>
+      </AdminFormSection>
+
+      <AdminFormSection
+        title="প্রেসক্রিপশন"
+        description="এই সেবা অনুরোধের চিকিৎসা প্রেসক্রিপশন।"
+      >
+        {(() => {
+          const prescriptions = (row.prescriptions ??
+            []) as AdminPrescriptionSummaryDto[];
+          if (prescriptions.length === 0) {
+            return (
+              <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                এখনও কোনো প্রেসক্রিপশন নেই।
+              </p>
+            );
+          }
+          return (
+            <ul className="space-y-3">
+              {prescriptions.map((p) => (
+                <li
+                  key={p.id}
+                  className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-zinc-200 p-4 dark:border-zinc-700"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <AdminBadge variant={prescriptionStatusBadgeVariant(p.status)}>
+                        {prescriptionStatusBn(p.status)}
+                      </AdminBadge>
+                      <span className="text-xs text-zinc-500">
+                        {fmtIso(p.createdAt)}
+                      </span>
+                    </div>
+                    {p.items.length > 0 ? (
+                      <ul className="mt-2 list-inside list-disc text-sm text-zinc-800 dark:text-zinc-200">
+                        {p.items.map((item) => (
+                          <li key={item.id}>
+                            {item.medicineName}
+                            {item.dosage?.trim()
+                              ? ` — ${item.dosage}`
+                              : null}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+                        কোনো ওষুধ আইটেম নেই।
+                      </p>
+                    )}
+                  </div>
+                  <Link
+                    href={`/admin/prescriptions/${p.id}`}
+                    className="shrink-0 text-sm font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+                  >
+                    বিস্তারিত
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          );
+        })()}
+        <div className="mt-4 flex flex-wrap gap-2">
+          <AdminActionButton
+            href={`/admin/prescriptions?serviceRequestId=${requestId}`}
+            variant="secondary"
+          >
+            সব প্রেসক্রিপশন (ফিল্টার)
+          </AdminActionButton>
+        </div>
       </AdminFormSection>
 
       <ServiceRequestAssignmentActions
