@@ -32,3 +32,7 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 coverage/
+
+# curl cookie jars (never commit)
+cookies.txt
+.tmp-cookies.txt
