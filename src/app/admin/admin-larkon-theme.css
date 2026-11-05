@@ -150,3 +150,308 @@
 #pd-admin-root .pd-semen-crop-zoom::-moz-range-thumb {
   background: #ff6c2f;
 }
+
+/* ------------------------------------------------------------------ */
+/* Sidebar logo box (Larkon .logo-box)                                 */
+/* ------------------------------------------------------------------ */
+#pd-admin-root .pd-larkon-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+#pd-admin-root .pd-larkon-logo-mark,
+#pd-admin-root .pd-larkon-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  color: #fff;
+  background: linear-gradient(135deg, #ff8750 0%, #ff6c2f 100%);
+  box-shadow: 0 4px 10px rgb(255 108 47 / 0.35);
+}
+
+#pd-admin-root .pd-larkon-logo-title {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--pd-admin-app-fg);
+}
+
+#pd-admin-root .pd-larkon-logo-sub {
+  margin-top: 0.125rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pd-admin-sidebar-muted);
+}
+
+#pd-admin-root .pd-larkon-sidebar-header {
+  border-bottom: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Topbar (Larkon .topbar): flat white bar, toggle, pill search, round */
+/* icon buttons, avatar profile chip                                   */
+/* ------------------------------------------------------------------ */
+#pd-admin-root .pd-admin-topbar-desktop,
+#pd-admin-root header.md\:hidden {
+  background: var(--pd-admin-topbar-bg);
+  border-bottom: 1px solid var(--pd-admin-border);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.02);
+  backdrop-filter: none;
+}
+
+#pd-admin-root .pd-larkon-toggle,
+#pd-admin-root .pd-larkon-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 9999px;
+  border: 0;
+  color: #5d7186;
+  background: var(--pd-admin-app-bg);
+  transition: color 0.2s ease, background-color 0.2s ease;
+  cursor: pointer;
+}
+
+#pd-admin-root .pd-larkon-toggle {
+  border-radius: 0.5rem;
+  background: transparent;
+}
+
+#pd-admin-root .pd-larkon-toggle:hover,
+#pd-admin-root .pd-larkon-icon-btn:hover {
+  color: #ff6c2f;
+  background: var(--pd-admin-primary-soft);
+}
+
+#pd-admin-root .pd-larkon-toggle:focus-visible,
+#pd-admin-root .pd-larkon-icon-btn:focus-visible,
+#pd-admin-root .pd-larkon-profile-btn:focus-visible {
+  outline: 2px solid #ff6c2f;
+  outline-offset: 2px;
+}
+
+#pd-admin-root .pd-larkon-search {
+  max-width: 22rem;
+  height: 2.625rem;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--pd-admin-app-bg);
+  box-shadow: none;
+  padding-inline: 1rem;
+}
+
+#pd-admin-root .pd-larkon-search:hover {
+  background: var(--pd-admin-primary-soft);
+}
+
+#pd-admin-root .pd-larkon-search kbd {
+  border: 0;
+  border-radius: 0.375rem;
+  background: #fff;
+  color: #8486a7;
+}
+
+#pd-admin-root .pd-larkon-profile-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.25rem 0.75rem 0.25rem 0.25rem;
+  border-radius: 9999px;
+  border: 0;
+  background: var(--pd-admin-app-bg);
+  color: var(--pd-admin-app-fg);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+#pd-admin-root .pd-larkon-profile-btn:hover {
+  background: var(--pd-admin-primary-soft);
+}
+
+#pd-admin-root .pd-larkon-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #ff8750, #ff6c2f);
+}
+
+#pd-admin-root .pd-larkon-profile-text {
+  display: none;
+  flex-direction: column;
+  text-align: left;
+  line-height: 1.2;
+}
+
+#pd-admin-root .pd-larkon-profile-name {
+  max-width: 9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+#pd-admin-root .pd-larkon-profile-role {
+  font-size: 0.6875rem;
+  color: var(--pd-admin-muted);
+}
+
+@media (min-width: 1024px) {
+  #pd-admin-root .pd-larkon-profile-text {
+    display: flex;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Larkon stat cards (used by the locations/areas dashboards)          */
+/* ------------------------------------------------------------------ */
+#pd-admin-root .pd-larkon-stat {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--pd-admin-border);
+  border-radius: var(--pd-admin-radius);
+  background: var(--pd-admin-surface);
+  box-shadow: var(--pd-admin-card-shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#pd-admin-root a.pd-larkon-stat:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--pd-admin-card-shadow-lg);
+}
+
+#pd-admin-root .pd-larkon-stat-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.75rem;
+  background: var(--pd-stat-soft, var(--pd-admin-primary-soft));
+  color: var(--pd-stat-fg, #ff6c2f);
+}
+
+#pd-admin-root .pd-larkon-stat-label {
+  font-size: 0.8125rem;
+  color: var(--pd-admin-muted);
+}
+
+#pd-admin-root .pd-larkon-stat-value {
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--pd-admin-app-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+#pd-admin-root .pd-larkon-stat-hint {
+  margin-top: 0.125rem;
+  font-size: 0.75rem;
+  color: var(--pd-admin-muted);
+}
+
+#pd-admin-root .pd-larkon-stat[data-tone="blue"] { --pd-stat-soft: #e8f2fd; --pd-stat-fg: #1c84ee; }
+#pd-admin-root .pd-larkon-stat[data-tone="purple"] { --pd-stat-soft: #f0eafb; --pd-stat-fg: #7f56da; }
+#pd-admin-root .pd-larkon-stat[data-tone="green"] { --pd-stat-soft: #e3f8ec; --pd-stat-fg: #16a34a; }
+#pd-admin-root .pd-larkon-stat[data-tone="cyan"] { --pd-stat-soft: #e5f7f6; --pd-stat-fg: #1fa59b; }
+#pd-admin-root .pd-larkon-stat[data-tone="yellow"] { --pd-stat-soft: #fef5dc; --pd-stat-fg: #c98a0a; }
+#pd-admin-root .pd-larkon-stat[data-tone="red"] { --pd-stat-soft: #fdeaea; --pd-stat-fg: #ef5f5f; }
+
+/* Panels, pills, bars, lists, tables (Larkon card patterns) */
+#pd-admin-root .pd-larkon-panel {
+  padding: 1.25rem;
+  border: 1px solid var(--pd-admin-border);
+  border-radius: var(--pd-admin-radius);
+  background: var(--pd-admin-surface);
+  box-shadow: var(--pd-admin-card-shadow);
+}
+
+#pd-admin-root .pd-larkon-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+#pd-admin-root .pd-larkon-panel-head h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--pd-admin-app-fg);
+}
+
+#pd-admin-root .pd-larkon-pill {
+  padding: 0.2rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--pd-admin-primary-soft);
+  color: #ff6c2f;
+}
+#pd-admin-root .pd-larkon-pill[data-tone="green"] { background: #e3f8ec; color: #16a34a; }
+#pd-admin-root .pd-larkon-pill[data-tone="red"] { background: #fdeaea; color: #ef5f5f; }
+
+#pd-admin-root .pd-larkon-bar {
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: #eef2f7;
+}
+#pd-admin-root .pd-larkon-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #ff8750, #ff6c2f);
+}
+
+#pd-admin-root .pd-larkon-list { list-style: none; margin: 0; padding: 0; }
+#pd-admin-root .pd-larkon-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px dashed var(--pd-admin-border);
+}
+#pd-admin-root .pd-larkon-list li:last-child { border-bottom: 0; }
+#pd-admin-root .pd-larkon-list li > div { flex: 1; min-width: 0; }
+#pd-admin-root .pd-larkon-list p { font-size: 0.875rem; font-weight: 500; }
+#pd-admin-root .pd-larkon-list small { color: var(--pd-admin-muted); font-size: 0.75rem; }
+#pd-admin-root .pd-larkon-list a { font-size: 0.8125rem; font-weight: 600; color: #ff6c2f; }
+#pd-admin-root .pd-larkon-list-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2rem; height: 2rem; border-radius: 0.5rem;
+  background: #fef5dc; color: #c98a0a;
+}
+#pd-admin-root .pd-larkon-list-icon[data-tone="blue"] { background: #e8f2fd; color: #1c84ee; }
+#pd-admin-root .pd-larkon-list-icon[data-tone="purple"] { background: #f0eafb; color: #7f56da; }
+
+#pd-admin-root .pd-larkon-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+#pd-admin-root .pd-larkon-table th {
+  padding: 0.75rem 0.85rem;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--pd-admin-muted);
+  background: #f9f7f7;
+  white-space: nowrap;
+}
+#pd-admin-root .pd-larkon-table td { padding: 0.85rem; border-bottom: 1px solid var(--pd-admin-border); }
+#pd-admin-root .pd-larkon-table tbody tr:hover { background: rgb(0 0 0 / 0.02); }

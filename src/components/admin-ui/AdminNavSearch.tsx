@@ -108,7 +108,7 @@ export function AdminNavSearch({ groups, className, compact = false }: AdminNavS
         <button
           type="button"
           className={cn(
-            "hidden min-w-0 flex-1 items-center gap-2 rounded-[var(--pd-admin-radius-sm)] border border-[var(--pd-admin-border)] bg-[var(--pd-admin-surface)] px-3 py-2 text-left text-sm text-[var(--pd-admin-muted)] transition-colors hover:border-emerald-600/40 hover:bg-zinc-50 lg:flex lg:max-w-md xl:max-w-lg dark:hover:bg-zinc-900/60",
+            "hidden min-w-0 flex-1 items-center gap-2 px-3 py-2 text-left text-sm text-[var(--pd-admin-muted)] transition-colors lg:flex lg:max-w-md xl:max-w-lg",
             className,
           )}
           onClick={() => setOpen(true)}

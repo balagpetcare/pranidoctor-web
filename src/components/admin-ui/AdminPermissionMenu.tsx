@@ -51,7 +51,7 @@ export function AdminPermissionMenu() {
       <button
         type="button"
         className={cn(
-          "rounded-[var(--pd-admin-radius-sm)] p-2 text-zinc-600 transition-colors hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:text-zinc-300 dark:hover:bg-zinc-800",
+          "pd-larkon-icon-btn",
         )}
         aria-expanded={open}
         aria-haspopup="menu"

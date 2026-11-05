@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronsLeft, ChevronsRight, Menu, SlidersHorizontal } from "lucide-react";
+import { Menu, SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
 
 import { cn } from "@/lib/cn";
@@ -33,7 +33,7 @@ function TopbarActions({
       <AdminPermissionMenu />
       <button
         type="button"
-        className="rounded-[var(--pd-admin-radius-sm)] p-2 text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+        className="pd-larkon-icon-btn"
         onClick={onOpenTheme}
         aria-label="থিম সেটিংস"
         title="থিম সেটিংস"
@@ -96,29 +96,16 @@ export function AdminTopbar({
         <div className="flex h-[var(--pd-admin-topbar-h,3.75rem)] items-center gap-3 px-4 sm:px-6">
           <button
             type="button"
-            className="hidden shrink-0 rounded-[var(--pd-admin-radius-sm)] p-2 text-zinc-600 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 md:inline-flex dark:text-zinc-300 dark:hover:bg-zinc-800"
+            className="pd-larkon-toggle hidden shrink-0 md:inline-flex"
             onClick={() => setSidebarMode(sidebarCollapsed ? "expanded" : "collapsed")}
             aria-label={sidebarCollapsed ? "সাইডবার বড় করুন" : "সাইডবার ছোট করুন"}
             title={sidebarCollapsed ? "সাইডবার বড় করুন" : "সাইডবার ছোট করুন"}
           >
-            {sidebarCollapsed ? (
-              <ChevronsRight className="h-5 w-5" aria-hidden />
-            ) : (
-              <ChevronsLeft className="h-5 w-5" aria-hidden />
-            )}
+            <Menu className="h-5 w-5" aria-hidden />
           </button>
-          <span className="hidden shrink-0 text-sm font-semibold text-emerald-800 lg:inline dark:text-emerald-400">
-            প্রাণী ডাক্তার
-          </span>
-          <span
-            className="hidden h-4 w-px shrink-0 bg-[var(--pd-admin-border)] lg:block"
-            aria-hidden
-          />
-          <h1 className="pd-admin-topbar-title min-w-0 shrink-0 truncate text-zinc-900 dark:text-zinc-50">
-            {sectionTitle}
-          </h1>
-          <AdminNavSearch groups={navGroups} className="mx-2 hidden md:flex" />
-          <div className="ml-auto flex shrink-0 items-center gap-0.5">
+          <span className="sr-only">{sectionTitle}</span>
+          <AdminNavSearch groups={navGroups} className="pd-larkon-search hidden md:flex" />
+          <div className="pd-larkon-topbar-actions ml-auto flex shrink-0 items-center gap-2">
             <TopbarActions
               onSignOut={onSignOut}
               onOpenTheme={() => setThemeCustomizerOpen(true)}

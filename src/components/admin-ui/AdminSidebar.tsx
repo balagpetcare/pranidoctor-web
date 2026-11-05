@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LogOut, X } from "lucide-react";
+import { LogOut, PawPrint, X } from "lucide-react";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
@@ -187,9 +187,14 @@ export function AdminSidebar({
             onCloseMobile?.();
           }}
         >
-          <span className="block truncate">প্রাণী ডাক্তার</span>
-          <span className="block truncate text-xs font-normal leading-normal text-[var(--pd-admin-sidebar-muted)]">
-            অ্যাডমিন · Prani Doctor
+          <span className="pd-larkon-logo">
+            <span className="pd-larkon-logo-mark" aria-hidden>
+              <PawPrint className="h-5 w-5" />
+            </span>
+            <span className="min-w-0">
+              <span className="pd-larkon-logo-title block truncate">প্রাণী ডাক্তার</span>
+              <span className="pd-larkon-logo-sub block truncate">অ্যাডমিন · Prani Doctor</span>
+            </span>
           </span>
         </Link>
         {isCollapsed ? (
@@ -202,7 +207,7 @@ export function AdminSidebar({
               onCloseMobile?.();
             }}
           >
-            <span aria-hidden>প</span>
+            <PawPrint className="h-5 w-5" aria-hidden />
           </Link>
         ) : null}
         {onCloseMobile ? (

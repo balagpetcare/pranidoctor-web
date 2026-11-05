@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LogOut, UserCircle2 } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { useAdminAuth } from "@/lib/admin-auth/AdminAuthProvider";
@@ -61,7 +61,7 @@ export function AdminProfileMenu({ onSignOut }: AdminProfileMenuProps) {
       <button
         type="button"
         className={cn(
-          "rounded-[var(--pd-admin-radius-sm)] p-2 text-zinc-600 transition-colors hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:text-zinc-300 dark:hover:bg-zinc-800",
+          "pd-larkon-profile-btn",
         )}
         aria-expanded={open}
         aria-haspopup="menu"
@@ -70,7 +70,13 @@ export function AdminProfileMenu({ onSignOut }: AdminProfileMenuProps) {
         title="প্রোফাইল ও সেটিংস"
         onClick={() => setOpen((v) => !v)}
       >
-        <UserCircle2 className="h-5 w-5" aria-hidden />
+        <span className="pd-larkon-avatar" aria-hidden>
+          {(primaryLabel ?? "A").trim().charAt(0).toUpperCase()}
+        </span>
+        <span className="pd-larkon-profile-text">
+          <span className="pd-larkon-profile-name">{user?.displayName?.trim() || "অ্যাডমিন"}</span>
+          <span className="pd-larkon-profile-role">প্রাণী ডাক্তার</span>
+        </span>
       </button>
       {open ? (
         <div id={menuId} role="menu" className={panelClass} lang="bn">
