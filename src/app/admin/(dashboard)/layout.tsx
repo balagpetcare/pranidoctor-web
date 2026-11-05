@@ -2,6 +2,7 @@ import { AdminLayoutShell } from "@/components/admin-ui/AdminLayoutShell";
 import { ensureAdminDashboardAccess } from "@/lib/admin-auth/dashboard-guard";
 
 import "../admin-shell.css";
+import "../admin-larkon-theme.css";
 
 export default async function AdminDashboardLayout({
   children,

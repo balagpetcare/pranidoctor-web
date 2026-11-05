@@ -1,12 +1,12 @@
-import { Hind_Siliguri, Inter } from "next/font/google";
+import { Hanken_Grotesk, Hind_Siliguri } from "next/font/google";
 
 /**
- * Inter (Latin UI) + Hind Siliguri (Bengali-first). Variables are consumed by
+ * Hanken Grotesk (Larkon Latin UI) + Hind Siliguri (Bengali-first). Variables are consumed by
  * `src/app/admin/admin-typography.css` and `admin-shell.css` under `#pd-admin-root`.
  */
-export const adminFontInter = Inter({
+export const adminFontLatin = Hanken_Grotesk({
   subsets: ["latin"],
-  variable: "--font-pd-admin-inter",
+  variable: "--font-pd-admin-latin",
   display: "swap",
 });
 
@@ -17,4 +17,4 @@ export const adminFontHindSiliguri = Hind_Siliguri({
   display: "swap",
 });
 
-export const adminDashboardFontVariablesClassName = `${adminFontInter.variable} ${adminFontHindSiliguri.variable}`.trim();
+export const adminDashboardFontVariablesClassName = `${adminFontLatin.variable} ${adminFontHindSiliguri.variable}`.trim();

@@ -1,0 +1,152 @@
+/*
+ * Larkon design tokens for the Prani Doctor admin (scoped to #pd-admin-root).
+ * Values mirror Larkon's _variables.scss (design language only; no template source is copied):
+ *   primary #ff6c2f, body-bg #f9f7f7, body-color #5d7186, border #eaedf1,
+ *   radius .75rem, card shadow 0 3px 4px rgba(0,0,0,.03).
+ * Loaded after admin-shell.css so it overrides the earlier green/zinc tokens.
+ * Tailwind v4 utilities read var(--color-*), so re-declaring the scales here recolours
+ * every existing emerald-* / zinc-* class inside the admin without touching components.
+ */
+
+#pd-admin-root {
+  /* Primary scale (was emerald) — Larkon orange */
+  --color-emerald-50: #fff4ee;
+  --color-emerald-100: #ffe6d8;
+  --color-emerald-200: #ffcbb0;
+  --color-emerald-300: #ffa77d;
+  --color-emerald-400: #ff8750;
+  --color-emerald-500: #ff6c2f;
+  --color-emerald-600: #ec5a1c;
+  --color-emerald-700: #c44514;
+  --color-emerald-800: #9c3913;
+  --color-emerald-900: #7f3214;
+  --color-emerald-950: #451708;
+
+  /* Neutral scale (was zinc) — Larkon grays */
+  --color-zinc-50: #f9f7f7;
+  --color-zinc-100: #eef2f7;
+  --color-zinc-200: #eaedf1;
+  --color-zinc-300: #d8dfe7;
+  --color-zinc-400: #b0b0bb;
+  --color-zinc-500: #8486a7;
+  --color-zinc-600: #5d7186;
+  --color-zinc-700: #424e5a;
+  --color-zinc-800: #36404a;
+  --color-zinc-900: #323a46;
+  --color-zinc-950: #1f252d;
+
+  --pd-admin-radius: 0.75rem;
+  --pd-admin-radius-sm: 0.5rem;
+  --pd-admin-card-shadow: 0 3px 4px 0 rgb(0 0 0 / 0.03);
+  --pd-admin-card-shadow-lg: 0 5px 10px rgb(30 32 37 / 0.12);
+  --pd-admin-sidebar-w-expanded: 16.25rem; /* Larkon main-nav width 260px */
+  --pd-admin-topbar-h: 4.125rem; /* Larkon topbar 66px */
+  font-size: 0.9375rem;
+}
+
+/* Light (and system-light) */
+#pd-admin-root[data-admin-appearance="light"],
+#pd-admin-root[data-admin-appearance="system"] {
+  --pd-admin-primary: #ff6c2f;
+  --pd-admin-primary-soft: #fff4ee;
+  --pd-admin-border: #eaedf1;
+  --pd-admin-surface: #ffffff;
+  --pd-admin-muted: #5d7186;
+  --pd-admin-app-bg: #f9f7f7;
+  --pd-admin-app-fg: #323a46;
+  --pd-admin-main-bg: #f9f7f7;
+  --pd-admin-topbar-bg: #ffffff;
+}
+
+#pd-admin-root[data-admin-appearance="dark"] {
+  --pd-admin-primary: #ff8750;
+  --pd-admin-primary-soft: rgb(255 108 47 / 0.16);
+  --pd-admin-border: #36404a;
+  --pd-admin-surface: #1f252d;
+  --pd-admin-muted: #b0b0bb;
+  --pd-admin-app-bg: #181d23;
+  --pd-admin-app-fg: #eef2f7;
+  --pd-admin-main-bg: #181d23;
+  --pd-admin-topbar-bg: #1f252d;
+}
+
+@media (prefers-color-scheme: dark) {
+  #pd-admin-root[data-admin-appearance="system"] {
+    --pd-admin-primary: #ff8750;
+    --pd-admin-primary-soft: rgb(255 108 47 / 0.16);
+    --pd-admin-border: #36404a;
+    --pd-admin-surface: #1f252d;
+    --pd-admin-muted: #b0b0bb;
+    --pd-admin-app-bg: #181d23;
+    --pd-admin-app-fg: #eef2f7;
+    --pd-admin-main-bg: #181d23;
+    --pd-admin-topbar-bg: #1f252d;
+  }
+}
+
+/* Sidebar — Larkon light nav: white rail, gray text, orange active */
+#pd-admin-root[data-sidebar-theme="light"] {
+  --pd-admin-sidebar-bg: #ffffff;
+  --pd-admin-sidebar-border: #eaedf1;
+  --pd-admin-sidebar-link-fg: #5d7186;
+  --pd-admin-sidebar-muted: #8486a7;
+  --pd-admin-sidebar-icon-fg: #5d7186;
+  --pd-admin-sidebar-brand-fg: #ff6c2f;
+  --pd-admin-sidebar-hover-bg: #f9f7f7;
+  --pd-admin-sidebar-active-bg: #fff4ee;
+  --pd-admin-sidebar-active-fg: #ff6c2f;
+  --pd-admin-sidebar-active-ring: rgb(255 108 47 / 0.2);
+}
+
+#pd-admin-root[data-sidebar-theme="dark"] {
+  --pd-admin-sidebar-bg: #22282f;
+  --pd-admin-sidebar-border: #36404a;
+  --pd-admin-sidebar-link-fg: #d8dfe7;
+  --pd-admin-sidebar-muted: #8486a7;
+  --pd-admin-sidebar-icon-fg: #b0b0bb;
+  --pd-admin-sidebar-brand-fg: #ff8750;
+  --pd-admin-sidebar-hover-bg: #2b333c;
+  --pd-admin-sidebar-active-bg: rgb(255 108 47 / 0.16);
+  --pd-admin-sidebar-active-fg: #ff8750;
+  --pd-admin-sidebar-active-ring: rgb(255 108 47 / 0.3);
+}
+
+/* Larkon nav: uppercase section titles, soft rounded active pill */
+#pd-admin-root .pd-admin-nav-section-head {
+  border-bottom: 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+#pd-admin-root .pd-larkon-nav-link,
+#pd-admin-root .pd-larkon-sub-nav-link {
+  border-radius: 0.5rem;
+  border-left-width: 0;
+}
+
+#pd-admin-root .pd-larkon-nav-link.active,
+#pd-admin-root .pd-larkon-sub-nav-link.active {
+  box-shadow: inset 3px 0 0 var(--pd-larkon-accent);
+}
+
+/* Card / surface feel */
+#pd-admin-root [class*="rounded-xl"][class*="border"],
+#pd-admin-root [class*="rounded-2xl"][class*="border"] {
+  border-color: var(--pd-admin-border);
+  box-shadow: var(--pd-admin-card-shadow);
+}
+
+/* Page title — Larkon headings weight 600 */
+#pd-admin-root .pd-admin-page-title {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Range thumb (replaces hard-coded green) */
+#pd-admin-root .pd-semen-crop-zoom::-webkit-slider-thumb,
+#pd-admin-root .pd-semen-crop-zoom::-moz-range-thumb {
+  background: #ff6c2f;
+}

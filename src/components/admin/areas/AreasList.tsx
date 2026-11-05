@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
 import { AdminBadge } from "@/components/admin-ui/AdminBadge";
 import { AdminEmptyState } from "@/components/admin-ui/AdminEmptyState";
+import { AreaLocationSyncButton } from "@/components/admin/areas/AreaLocationSyncButton";
 import { AdminErrorState } from "@/components/admin-ui/AdminErrorState";
 import { AdminFormSection } from "@/components/admin-ui/AdminFormSection";
 import { AdminLoadingState } from "@/components/admin-ui/AdminLoadingState";
@@ -60,6 +61,8 @@ export function AreasList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [mutatingId, setMutatingId] = useState<string | null>(null);
+
+  const noFilters = !applied.q && !applied.type && !applied.parentId && !applied.active;
 
   const [parentChoices, setParentChoices] = useState<AdminAreaRow[]>([]);
 
@@ -294,9 +297,14 @@ export function AreasList() {
       {showEmpty ? (
         <AdminEmptyState
           title="কোনো এলাকা নেই"
-          description="এই ফিল্টারে কিছু মেলেনি। ফিল্টার শিথিল করুন বা নতুন এলাকা যোগ করুন।"
+          description={
+            noFilters
+              ? "এখনো কোনো এলাকা তৈরি হয়নি। লোকেশন মাস্টার (বিভাগ–জেলা–উপজেলা–ইউনিয়ন) থেকে এক ক্লিকে এলাকা তৈরি করুন; গোপালগঞ্জ পাইলট এলাকা নিজে থেকে সক্রিয় হবে।"
+              : "এই ফিল্টারে কিছু মেলেনি। ফিল্টার শিথিল করুন বা নতুন এলাকা যোগ করুন।"
+          }
           action={
-            <div className="flex flex-wrap justify-center gap-2">
+            <div className="flex flex-wrap items-start justify-center gap-2">
+              {noFilters ? <AreaLocationSyncButton primary /> : null}
               <AdminActionButton type="button" variant="secondary" onClick={resetFilters}>
                 ফিল্টার রিসেট
               </AdminActionButton>
