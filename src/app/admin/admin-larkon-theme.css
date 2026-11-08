@@ -507,3 +507,6 @@
 /* Dashboard trend chart */
 #pd-admin-root .pd-trend-grid line { stroke: var(--pd-admin-border); stroke-dasharray: 3 4; }
 #pd-admin-root .pd-trend-axis text { fill: var(--pd-admin-muted); font-size: 10px; }
+
+#pd-admin-root .pd-larkon-page-head{padding:0 0 4px}
+#pd-admin-root .pd-larkon-page-head .pd-admin-page-title{font-size:1.25rem;font-weight:700;letter-spacing:-.01em}

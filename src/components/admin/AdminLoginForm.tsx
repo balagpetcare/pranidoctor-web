@@ -1,13 +1,10 @@
 "use client";
 
-import { Loader2, Lock, Mail, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 
-import { AdminLoginBrandLogo } from "@/components/admin/login/AdminLoginBrandLogo";
-import { AdminLoginCheckbox } from "@/components/admin/login/AdminLoginCheckbox";
-import { AdminLoginFloatingInput } from "@/components/admin/login/AdminLoginFloatingInput";
 import { AdminAuthError } from "@/lib/admin-auth/auth-api";
 import {
   adminLoginErrorBn,
@@ -20,7 +17,6 @@ import {
   saveRememberedIdentifier,
 } from "@/lib/admin-auth/remember-login";
 import { getSafeAdminNextPath } from "@/lib/admin-auth/safe-next-path";
-import { cn } from "@/lib/cn";
 import { AdminMonitoringEvent } from "@/lib/monitoring/admin-events";
 import { trackAdminAuthEvent } from "@/lib/monitoring/admin-monitoring-client";
 
@@ -41,6 +37,7 @@ export function AdminLoginForm({
   const [error, setError] = useState<string | null>(null);
   const [clearedReason, setClearedReason] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const reason = searchParams.get("reason");
   const redirectNotice = useMemo(
     () => adminLoginRedirectMessage(reason),
@@ -135,167 +132,125 @@ export function AdminLoginForm({
   }
 
   return (
-    <div className="pd-admin-login-card-enter mx-auto w-full max-w-[480px]">
-      <div className="pd-admin-login-glass rounded-[24px] p-6 sm:p-8">
-        <AdminLoginBrandLogo />
+    <div className="pd-lk-auth-form">
+      <h2 className="pd-lk-auth-title">Sign In</h2>
+      <p className="pd-lk-auth-sub">
+        Enter your admin email or mobile number and password to access the admin panel.
+      </p>
+      <p className="pd-lk-auth-sub-bn" lang="bn">
+        অ্যাডমিন প্যানেলে ঢুকতে ইমেইল/মোবাইল নম্বর ও পাসওয়ার্ড দিন।
+      </p>
 
-        <header className="mt-6 text-center">
-          <h2 className="text-2xl font-bold tracking-tight text-[#111827]">
-            Welcome Back
-          </h2>
-          <p className="mt-1 text-sm font-medium text-[#374151]">
-            Admin Dashboard Access
-          </p>
-          <p className="mt-2 text-xs leading-relaxed text-[#6B7280]">
-            Authorized staff only — use your admin email or Bangladesh mobile number.
-          </p>
-          <p className="mt-1 text-xs leading-relaxed text-[#9CA3AF]" lang="bn">
-            শুধুমাত্র অনুমোদিত অ্যাডমিন — ইমেইল বা মোবাইল নম্বর ব্যবহার করুন।
-          </p>
-        </header>
-
-        <form onSubmit={onSubmit} className="mt-8 space-y-5" noValidate={false}>
-          <AdminLoginFloatingInput
-            label="Email or phone"
-            labelBn="ইমেইল বা ফোন"
+      <form onSubmit={onSubmit} className="pd-lk-auth-fields">
+        <div className="pd-lk-field">
+          <label htmlFor="pd-login-identifier" className="pd-lk-label">
+            Email or phone <span lang="bn">/ ইমেইল বা ফোন</span>
+          </label>
+          <input
+            id="pd-login-identifier"
             name="identifier"
             type="text"
             autoComplete="username"
             required
+            className="pd-lk-input"
+            placeholder="Enter your email or phone"
             value={identifier}
             onChange={(ev) => setIdentifier(ev.target.value)}
-            icon={Mail}
-            invalid={Boolean(error)}
-            placeholder=" "
+            aria-invalid={Boolean(error)}
           />
+        </div>
 
-          <AdminLoginFloatingInput
-            label="Password"
-            labelBn="পাসওয়ার্ড"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            minLength={1}
-            value={password}
-            onChange={(ev) => setPassword(ev.target.value)}
-            icon={Lock}
-            invalid={Boolean(error)}
-            showPasswordToggle
-            placeholder=" "
-          />
-
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <AdminLoginCheckbox
-              name="remember"
-              checked={remember}
-              onChange={(ev) => setRemember(ev.target.checked)}
-              label={
-                <>
-                  Remember me on this device
-                  <span className="block text-xs text-[#6B7280]" lang="bn">
-                    এই ডিভাইসে মনে রাখুন
-                  </span>
-                  {showRememberHelper ? (
-                    <span className="mt-1 block text-xs text-[#9CA3AF]" lang="bn">
-                      শুধু ইমেইল/ফোন সংরক্ষিত — পাসওয়ার্ড নয়। সেশন ৭ দিন পর্যন্ত সক্রিয়
-                      থাকতে পারে।
-                    </span>
-                  ) : null}
-                </>
-              }
-            />
-          </div>
-
-          {notice ? (
-            <p
-              className="rounded-xl border border-amber-200/80 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-950"
-              role="status"
-            >
-              {notice}
-            </p>
-          ) : null}
-
-          {error ? (
-            <p
-              className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-relaxed text-red-900"
-              role="alert"
-              aria-live="assertive"
-            >
-              {error}
-            </p>
-          ) : null}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className={cn(
-              "pd-admin-login-btn-primary flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white",
-              "disabled:cursor-not-allowed disabled:opacity-65",
-            )}
-          >
-            {loading ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-                <span>Signing in… / লগ ইন হচ্ছে…</span>
-              </>
-            ) : (
-              "Log in / প্রবেশ করুন"
-            )}
-          </button>
-
-          <div className="flex flex-col items-center justify-center gap-2 pt-1 text-sm sm:flex-row sm:gap-4">
+        <div className="pd-lk-field">
+          <div className="pd-lk-label-row">
+            <label htmlFor="pd-login-password" className="pd-lk-label">
+              Password <span lang="bn">/ পাসওয়ার্ড</span>
+            </label>
             <Link
               href={`mailto:${SUPPORT_EMAIL}?subject=Admin%20password%20reset%20request`}
-              className="font-medium text-[#0F8F5F] underline-offset-4 transition-colors hover:text-[#14B87A] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F8F5F]"
+              className="pd-lk-link-muted"
             >
-              Forgot Password
-            </Link>
-            <span className="hidden text-[#D1D5DB] sm:inline" aria-hidden>
-              |
-            </span>
-            <Link
-              href={`mailto:${SUPPORT_EMAIL}?subject=Admin%20access%20request`}
-              className="font-medium text-[#0F8F5F] underline-offset-4 transition-colors hover:text-[#14B87A] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F8F5F]"
-            >
-              Contact Administrator
+              Reset password
             </Link>
           </div>
-        </form>
-
-        <footer className="mt-8 space-y-4 border-t border-[#E5E7EB] pt-6">
-          <div className="flex gap-3 rounded-xl bg-[#F5FAF7] p-4">
-            <ShieldCheck
-              className="mt-0.5 h-5 w-5 shrink-0 text-[#0F8F5F]"
-              aria-hidden
+          <div className="pd-lk-input-wrap">
+            <input
+              id="pd-login-password"
+              name="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              required
+              minLength={1}
+              className="pd-lk-input pd-lk-input-pw"
+              placeholder="Enter your password"
+              value={password}
+              onChange={(ev) => setPassword(ev.target.value)}
+              aria-invalid={Boolean(error)}
             />
-            <div>
-              <p className="text-sm font-semibold text-[#111827]">Security Notice</p>
-              <p className="mt-1 text-xs leading-relaxed text-[#6B7280]">
-                This is a restricted admin environment. All sign-in attempts are
-                monitored and logged for security compliance.
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-[#9CA3AF]" lang="bn">
-                এটি একটি সুরক্ষিত অ্যাডমিন পরিবেশ — সকল লগইন চেষ্টা নিরাপত্তার জন্য
-                রেকর্ড করা হয়।
-              </p>
-            </div>
+            <button
+              type="button"
+              className="pd-lk-eye"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-pressed={showPassword}
+            >
+              {showPassword ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
+            </button>
           </div>
+        </div>
 
-          <div className="flex flex-col gap-1 text-center text-xs text-[#9CA3AF] sm:flex-row sm:items-center sm:justify-between sm:text-left">
-            <p>Platform version {platformVersion}</p>
-            <p>
-              Support:{" "}
-              <a
-                href={`mailto:${SUPPORT_EMAIL}`}
-                className="font-medium text-[#0F8F5F] underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F8F5F]"
-              >
-                {SUPPORT_EMAIL}
-              </a>
-            </p>
-          </div>
-        </footer>
-      </div>
+        <label className="pd-lk-check">
+          <input
+            type="checkbox"
+            name="remember"
+            checked={remember}
+            onChange={(ev) => setRemember(ev.target.checked)}
+          />
+          <span>
+            Remember me <span lang="bn">/ মনে রাখুন</span>
+          </span>
+        </label>
+        {showRememberHelper ? (
+          <p className="pd-lk-hint" lang="bn">
+            শুধু ইমেইল/ফোন সংরক্ষিত — পাসওয়ার্ড নয়। সেশন ৭ দিন পর্যন্ত সক্রিয় থাকতে পারে।
+          </p>
+        ) : null}
+
+        {notice ? (
+          <p className="pd-lk-alert pd-lk-alert-warn" role="status">
+            {notice}
+          </p>
+        ) : null}
+
+        {error ? (
+          <p className="pd-lk-alert pd-lk-alert-error" role="alert" aria-live="assertive">
+            {error}
+          </p>
+        ) : null}
+
+        <button type="submit" disabled={loading} className="pd-lk-btn-primary">
+          {loading ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+              <span>Signing in… / লগ ইন হচ্ছে…</span>
+            </>
+          ) : (
+            "Sign In / প্রবেশ করুন"
+          )}
+        </button>
+      </form>
+
+      <p className="pd-lk-auth-foot">
+        Need access?{" "}
+        <Link
+          href={`mailto:${SUPPORT_EMAIL}?subject=Admin%20access%20request`}
+          className="pd-lk-link-strong"
+        >
+          Contact Administrator
+        </Link>
+      </p>
+      <p className="pd-lk-auth-meta">
+        Restricted area — sign-in attempts are monitored. · v{platformVersion}
+      </p>
     </div>
   );
 }

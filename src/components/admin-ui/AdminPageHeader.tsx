@@ -17,7 +17,7 @@ export function AdminPageHeader({
   return (
     <header
       className={cn(
-        "mb-6 flex flex-col gap-4 border-b border-zinc-200 pb-6 sm:flex-row sm:items-start sm:justify-between dark:border-zinc-800",
+        "pd-larkon-page-head mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between",
         className,
       )}
     >

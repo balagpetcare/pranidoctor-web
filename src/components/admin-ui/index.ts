@@ -79,3 +79,7 @@ export { AdminTable } from "./AdminTable";
 export type { AdminTableProps } from "./AdminTable";
 export { AdminTopbar } from "./AdminTopbar";
 export type { AdminTopbarProps } from "./AdminTopbar";
+export { AdminModal } from "./AdminModal";
+export { AdminDrawer } from "./AdminDrawer";
+export { AdminConfirmDialog } from "./AdminConfirmDialog";
+export { AdminPagination, PAGE_SIZES } from "./AdminPagination";

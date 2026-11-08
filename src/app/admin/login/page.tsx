@@ -1,15 +1,19 @@
-import { Noto_Sans_Bengali } from "next/font/google";
+import { Hanken_Grotesk, Hind_Siliguri } from "next/font/google";
+import { PawPrint } from "lucide-react";
 import { Suspense } from "react";
 
 import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
-import { AdminLoginBackground } from "@/components/admin/login/AdminLoginBackground";
-import { AdminLoginHero } from "@/components/admin/login/AdminLoginHero";
 
-import "@/components/admin/login/admin-login.css";
+import "@/components/admin/login/admin-login-larkon.css";
 
 import { APP_VERSION } from "@/lib/app-version";
 
-const notoBengali = Noto_Sans_Bengali({
+const latin = Hanken_Grotesk({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+const bengali = Hind_Siliguri({
   subsets: ["bengali"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
@@ -17,37 +21,38 @@ const notoBengali = Noto_Sans_Bengali({
 
 function AdminLoginFormFallback() {
   return (
-    <div
-      className="pd-admin-login-glass mx-auto w-full max-w-[480px] rounded-[24px] px-8 py-12 text-center text-sm text-[#6B7280]"
-      lang="bn"
-      role="status"
-      aria-live="polite"
-    >
+    <div className="pd-lk-auth-form" lang="bn" role="status" aria-live="polite">
       লোড হচ্ছে… / Loading…
     </div>
   );
 }
 
 export default function AdminLoginPage() {
-  const platformVersion = APP_VERSION;
-
   return (
-    <div
-      className={`pd-admin-login relative min-h-screen bg-[#F5FAF7] text-[#111827] dark:bg-[#F5FAF7] dark:text-[#111827] ${notoBengali.className}`}
-    >
-      <AdminLoginBackground />
-
-      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-[1440px] flex-col lg:flex-row">
-        <div className="w-full px-4 pb-6 pt-6 sm:px-6 sm:pt-8 lg:w-[45%] lg:pb-10 lg:pt-10">
-          <AdminLoginHero />
-        </div>
-
-        <div className="flex w-full flex-1 items-center justify-center px-4 pb-10 pt-2 sm:px-6 lg:w-[55%] lg:px-10 lg:py-10">
+    <div className={`pd-lk-auth ${latin.className} ${bengali.className}`}>
+      <div className="pd-lk-auth-left">
+        <div className="pd-lk-auth-inner">
+          <div className="pd-lk-auth-logo">
+            <span className="pd-lk-auth-logo-box" aria-hidden>
+              <PawPrint size={20} />
+            </span>
+            <span className="pd-lk-auth-logo-text">
+              Prani Doctor <small lang="bn">প্রাণী ডাক্তার</small>
+            </span>
+          </div>
           <Suspense fallback={<AdminLoginFormFallback />}>
-            <AdminLoginForm platformVersion={platformVersion} />
+            <AdminLoginForm platformVersion={APP_VERSION} />
           </Suspense>
         </div>
       </div>
+      <aside className="pd-lk-auth-right" aria-hidden>
+        <div className="pd-lk-auth-card">
+          <PawPrint size={56} />
+          <h3>Prani Doctor Admin</h3>
+          <p>Veterinary services, farm operations and partner management in one place.</p>
+          <p lang="bn">পশু চিকিৎসা, খামার ও পার্টনার ব্যবস্থাপনা এক জায়গায়।</p>
+        </div>
+      </aside>
     </div>
   );
 }
