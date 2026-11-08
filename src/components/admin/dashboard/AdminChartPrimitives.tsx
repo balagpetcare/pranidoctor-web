@@ -8,15 +8,17 @@ export type AdminChartSlice = {
 };
 
 const DEFAULT_COLORS = [
-  "bg-emerald-500",
-  "bg-sky-500",
-  "bg-amber-500",
-  "bg-violet-500",
-  "bg-rose-500",
-  "bg-teal-500",
-  "bg-orange-500",
-  "bg-indigo-500",
+  "bg-[#ff6c2f]",
+  "bg-[#1c84ee]",
+  "bg-[#7f56da]",
+  "bg-[#22c55e]",
+  "bg-[#4ecac2]",
+  "bg-[#f9b931]",
+  "bg-[#ef5f5f]",
+  "bg-[#53389f]",
 ];
+
+export const LARKON_CHART_COLORS = ["#ff6c2f", "#1c84ee", "#7f56da", "#22c55e", "#4ecac2", "#f9b931", "#ef5f5f"];
 
 export type AdminBarChartProps = {
   slices: AdminChartSlice[];
@@ -50,7 +52,7 @@ export function AdminBarChart({
                 <span className="text-xs">({pct}%)</span>
               </span>
             </div>
-            <div className="h-2.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+            <div className="h-2 overflow-hidden rounded-full bg-[#eef2f7] dark:bg-zinc-800">
               <div
                 className={cn("h-full rounded-full transition-all duration-500", color)}
                 style={{ width: `${Math.max(pct, slice.value > 0 ? 4 : 0)}%` }}
@@ -90,14 +92,7 @@ export function AdminDonutChart({
         const start = (acc.cumulative / total) * 100;
         const cumulative = acc.cumulative + slice.value;
         const end = (cumulative / total) * 100;
-        const colorToken = [
-          "#10b981",
-          "#0ea5e9",
-          "#f59e0b",
-          "#8b5cf6",
-          "#f43f5e",
-          "#14b8a6",
-        ][i % 6];
+        const colorToken = LARKON_CHART_COLORS[i % LARKON_CHART_COLORS.length];
         acc.parts.push(`${colorToken} ${start}% ${end}%`);
         acc.cumulative = cumulative;
         return acc;
@@ -133,9 +128,7 @@ export function AdminDonutChart({
             <span
               className="h-2.5 w-2.5 shrink-0 rounded-full"
               style={{
-                backgroundColor: ["#10b981", "#0ea5e9", "#f59e0b", "#8b5cf6", "#f43f5e", "#14b8a6"][
-                  i % 6
-                ],
+                backgroundColor: LARKON_CHART_COLORS[i % LARKON_CHART_COLORS.length],
               }}
               aria-hidden
             />

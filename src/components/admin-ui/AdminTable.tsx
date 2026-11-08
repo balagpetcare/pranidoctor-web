@@ -22,24 +22,23 @@ export function AdminTable({ children, headers, rows, className, toolbar, captio
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-[var(--pd-admin-radius,0.75rem)] border border-zinc-200/90 bg-[var(--pd-admin-surface)] shadow-[var(--pd-admin-card-shadow)]",
-        "dark:border-zinc-800 dark:bg-zinc-900/80",
+        "overflow-hidden rounded-[var(--pd-admin-radius,0.75rem)] border border-[var(--pd-admin-border)] bg-[var(--pd-admin-surface)] shadow-[var(--pd-admin-card-shadow)]",
         className,
       )}
     >
       {toolbar ? (
-        <div className="border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
+        <div className="border-b border-[var(--pd-admin-border)] px-4 py-3">
           {toolbar}
         </div>
       ) : null}
       <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-zinc-200 text-left text-sm dark:divide-zinc-800">
+        <table className="min-w-full pd-larkon-table-native divide-y divide-[var(--pd-admin-border)] text-left text-sm">
           {caption ? <caption className="sr-only">{caption}</caption> : null}
           {headers ? (
-            <thead className="bg-zinc-50 dark:bg-zinc-900">
+            <thead className="bg-[#f9f7f7] dark:bg-zinc-900">
               <tr>
                 {headers.map((h, i) => (
-                  <th key={i} scope="col" className="px-4 py-2.5 font-semibold text-zinc-700 dark:text-zinc-200">
+                  <th key={i} scope="col" className="px-4 py-3 text-xs font-semibold text-[var(--pd-admin-muted)]">
                     {h}
                   </th>
                 ))}

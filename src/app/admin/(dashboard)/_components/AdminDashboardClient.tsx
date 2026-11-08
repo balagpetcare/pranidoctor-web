@@ -70,7 +70,7 @@ export function AdminDashboardClient({
   });
 
   return (
-    <div className="space-y-10" lang="bn">
+    <div className="space-y-6" lang="bn">
       <AdminPageHeader
         title="অপারেশন ড্যাশবোর্ড"
         description={
@@ -131,7 +131,7 @@ export function AdminDashboardClient({
 
       <AdminDashboardKpiSection data={data} />
 
-      <AdminDashboardChartsSection charts={data.charts} />
+      <AdminDashboardChartsSection charts={data.charts} trends={data.trends} />
 
       <AdminDashboardDoctorStatsSection
         doctorStats={data.doctorStats}

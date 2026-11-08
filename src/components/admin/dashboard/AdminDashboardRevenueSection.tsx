@@ -68,8 +68,8 @@ export function AdminDashboardRevenueSection({ revenue, stats }: AdminDashboardR
         <AdminFormSection title="আদায় বিন্যাস" description="পরিশোধিত vs বকেয়া">
           <AdminBarChart
             slices={[
-              { key: "paid", label: "পরিশোধিত", value: r.paidBdt, colorClass: "bg-emerald-500" },
-              { key: "unpaid", label: "বকেয়া", value: r.unpaidBdt, colorClass: "bg-amber-500" },
+              { key: "paid", label: "পরিশোধিত", value: r.paidBdt, colorClass: "bg-[#22c55e]" },
+              { key: "unpaid", label: "বকেয়া", value: r.unpaidBdt, colorClass: "bg-[#f9b931]" },
             ]}
           />
           <div className="mt-4">

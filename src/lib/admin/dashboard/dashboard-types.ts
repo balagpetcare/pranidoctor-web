@@ -67,6 +67,21 @@ export type AdminDashboardCharts = {
   teamComposition: AdminDashboardChartSlice[];
 };
 
+export type AdminDashboardTrendPoint = {
+  /** Dhaka calendar day, YYYY-MM-DD */
+  date: string;
+  total: number;
+  completed: number;
+};
+
+export type AdminDashboardTrends = {
+  requestsDaily: AdminDashboardTrendPoint[];
+};
+
+export type AdminDashboardOperations = {
+  emergencyOpen: number;
+};
+
 export type AdminDashboardPageData = {
   stats: AdminDashboardStats;
   recentRequests: AdminDashboardRecentRequestRow[];
@@ -74,6 +89,8 @@ export type AdminDashboardPageData = {
   charts?: AdminDashboardCharts;
   doctorStats?: AdminDashboardDoctorStats;
   revenue?: AdminDashboardRevenue;
+  trends?: AdminDashboardTrends;
+  operations?: AdminDashboardOperations;
   generatedAt?: Date;
 };
 
@@ -86,12 +103,23 @@ export type AdminDashboardApiPayload = {
   charts?: AdminDashboardCharts;
   doctorStats?: AdminDashboardDoctorStats;
   revenue?: AdminDashboardRevenue;
+  trends?: AdminDashboardTrends;
+  operations?: AdminDashboardOperations;
   generatedAt?: string;
 };
 
 export function normalizeDashboardPayload(payload: AdminDashboardApiPayload): AdminDashboardPageData {
-  const { stats, recentRequests, unreadNotifications, charts, doctorStats, revenue, generatedAt } =
-    payload;
+  const {
+    stats,
+    recentRequests,
+    unreadNotifications,
+    charts,
+    doctorStats,
+    revenue,
+    trends,
+    operations,
+    generatedAt,
+  } = payload;
 
   return {
     stats,
@@ -99,6 +127,8 @@ export function normalizeDashboardPayload(payload: AdminDashboardApiPayload): Ad
     charts,
     doctorStats,
     revenue,
+    trends,
+    operations,
     generatedAt: generatedAt ? new Date(generatedAt) : undefined,
     recentRequests: recentRequests.map((r) => ({
       ...r,

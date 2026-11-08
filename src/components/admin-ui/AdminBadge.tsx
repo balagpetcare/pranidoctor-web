@@ -1,16 +1,12 @@
 import { cn } from "@/lib/cn";
 
 const variants = {
-  default: "bg-zinc-100 text-zinc-800 ring-1 ring-zinc-200 dark:bg-zinc-800 dark:text-zinc-100 dark:ring-zinc-700",
-  success:
-    "bg-emerald-50 text-emerald-900 ring-1 ring-emerald-900/15 dark:bg-emerald-950/50 dark:text-emerald-100 dark:ring-emerald-500/25",
-  warning:
-    "bg-amber-50 text-amber-950 ring-1 ring-amber-900/15 dark:bg-amber-950/40 dark:text-amber-100 dark:ring-amber-500/25",
-  danger:
-    "bg-red-50 text-red-900 ring-1 ring-red-900/15 dark:bg-red-950/40 dark:text-red-100 dark:ring-red-500/25",
-  info: "bg-sky-50 text-sky-950 ring-1 ring-sky-900/15 dark:bg-sky-950/40 dark:text-sky-100 dark:ring-sky-500/25",
-  neutral:
-    "bg-zinc-50 text-zinc-700 ring-1 ring-zinc-200 dark:bg-zinc-900 dark:text-zinc-200 dark:ring-zinc-700",
+  default: "bg-[#eef2f7] text-[#424e5a] dark:bg-zinc-800 dark:text-zinc-100",
+  success: "bg-[#e3f8ec] text-[#15803d] dark:bg-green-950/50 dark:text-green-300",
+  warning: "bg-[#fef5dc] text-[#a16207] dark:bg-amber-950/40 dark:text-amber-200",
+  danger: "bg-[#fdeaea] text-[#dc2626] dark:bg-red-950/40 dark:text-red-200",
+  info: "bg-[#e8f2fd] text-[#1c6fd1] dark:bg-sky-950/40 dark:text-sky-200",
+  neutral: "bg-[#eef2f7] text-[#5d7186] dark:bg-zinc-900 dark:text-zinc-300",
 } as const;
 
 export type AdminBadgeVariant = keyof typeof variants;
@@ -25,7 +21,7 @@ export function AdminBadge({ children, variant = "default", className }: AdminBa
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium",
+        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
         variants[variant],
         className,
       )}

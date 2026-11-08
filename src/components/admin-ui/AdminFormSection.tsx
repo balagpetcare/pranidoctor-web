@@ -16,13 +16,12 @@ export function AdminFormSection({
   return (
     <section
       className={cn(
-        "space-y-5 rounded-[var(--pd-admin-radius,0.75rem)] border border-zinc-200/90 bg-[var(--pd-admin-surface)] p-5 shadow-[var(--pd-admin-card-shadow)] sm:p-6",
-        "dark:border-zinc-800 dark:bg-zinc-900/80",
+        "pd-larkon-panel space-y-5",
         className,
       )}
     >
       {title || description ? (
-        <div className="space-y-1 border-b border-zinc-100 pb-4 dark:border-zinc-800">
+        <div className="space-y-1 border-b border-dashed border-[var(--pd-admin-border)] pb-4">
           {title ? (
             <h2 className="pd-admin-section-title text-zinc-900 dark:text-zinc-50">{title}</h2>
           ) : null}

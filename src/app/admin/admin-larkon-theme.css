@@ -498,3 +498,12 @@
   color: #fff;
   box-shadow: var(--pd-admin-card-shadow-lg);
 }
+
+/* Native tables rendered through AdminTable */
+#pd-admin-root .pd-larkon-table-native tbody tr { transition: background-color 0.15s ease; }
+#pd-admin-root .pd-larkon-table-native tbody tr:hover { background: rgb(0 0 0 / 0.02); }
+#pd-admin-root .pd-larkon-table-native td { padding-block: 0.8rem; }
+
+/* Dashboard trend chart */
+#pd-admin-root .pd-trend-grid line { stroke: var(--pd-admin-border); stroke-dasharray: 3 4; }
+#pd-admin-root .pd-trend-axis text { fill: var(--pd-admin-muted); font-size: 10px; }
