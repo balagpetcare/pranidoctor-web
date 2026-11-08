@@ -4,132 +4,141 @@ Global (applies to every route via the shell, not per page): Larkon tokens (oran
 
 Status key: `header` = page uses AdminPageHeader; `no-header` = page delegates to a component (check inside); `unavailable-stub` = backend API missing, page shows AdminModuleUnavailable.
 
-| Route | Static analysis | Bespoke Larkon work | Browser-verified |
-|---|---|---|---|
-| /admin/ | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/access-denied | header | shell-level only | pending (needs user sign-in) |
-| /admin/ai-ops | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/ai-ops/analytics | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/ai-ops/api-keys | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/ai-ops/failover | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/ai-ops/feed-intelligence | header | shell-level only | pending (needs user sign-in) |
-| /admin/ai-ops/feed-intelligence/ingredients | header | shell-level only | pending (needs user sign-in) |
-| /admin/ai-ops/feed-intelligence/ingredients/[entityId]/edit | header | shell-level only | pending (needs user sign-in) |
-| /admin/ai-ops/feed-intelligence/ingredients/new | header | shell-level only | pending (needs user sign-in) |
-| /admin/ai-ops/feed-intelligence/toxic-alerts | header | shell-level only | pending (needs user sign-in) |
-| /admin/ai-ops/feed-intelligence/toxic-alerts/[entityId]/edit | header | shell-level only | pending (needs user sign-in) |
-| /admin/ai-ops/feed-intelligence/toxic-alerts/new | header | shell-level only | pending (needs user sign-in) |
-| /admin/ai-ops/governance | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/ai-ops/health | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/ai-ops/knowledge | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/ai-ops/logs | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/ai-ops/marketplace | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/ai-ops/models | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/ai-ops/operations | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/ai-ops/prompts | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/ai-ops/providers | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/ai-ops/readiness | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/ai-ops/risk | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/ai-ops/routes | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/ai-ops/settings | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/ai-technician-complaints | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/ai-technicians | header | shell-level only | pending (needs user sign-in) |
-| /admin/ai-technicians/[id] | header | shell-level only | pending (needs user sign-in) |
-| /admin/ai-technicians/[id]/edit | header | shell-level only | pending (needs user sign-in) |
-| /admin/ai-technicians/applications | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/ai-technicians/applications/[id] | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/ai-technicians/new | header | shell-level only | pending (needs user sign-in) |
-| /admin/analytics | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/analytics/doctors | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/analytics/farmers | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/analytics/geography | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/analytics/livestock | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/analytics/revenue | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/analytics/system | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/animals | no-header, unavailable-stub | shell-level only | pending (needs user sign-in) |
-| /admin/appointments | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/areas | header | list/bulk/pagination (done) | pending (needs user sign-in) |
-| /admin/areas/[id]/edit | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/areas/new | no-header | form (done) | pending (needs user sign-in) |
-| /admin/audit | header | shell-level only | pending (needs user sign-in) |
-| /admin/billing | header | shell-level only | pending (needs user sign-in) |
-| /admin/billing/[id] | header | shell-level only | pending (needs user sign-in) |
-| /admin/cases | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/customers | no-header, unavailable-stub | shell-level only | pending (needs user sign-in) |
-| /admin/dev-tools/otp-logs | header | shell-level only | pending (needs user sign-in) |
-| /admin/doctors | header | shell-level only | pending (needs user sign-in) |
-| /admin/doctors/[id] | header | shell-level only | pending (needs user sign-in) |
-| /admin/doctors/[id]/edit | header | shell-level only | pending (needs user sign-in) |
-| /admin/doctors/new | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/farm-setup | header | shell-level only | pending (needs user sign-in) |
-| /admin/feed-catalog | header | shell-level only | pending (needs user sign-in) |
-| /admin/feed-catalog/[id]/edit | header | shell-level only | pending (needs user sign-in) |
-| /admin/feed-catalog/new | header | shell-level only | pending (needs user sign-in) |
-| /admin/feed-ecosystem | header | shell-level only | pending (needs user sign-in) |
-| /admin/feed-ecosystem/analytics | header | shell-level only | pending (needs user sign-in) |
-| /admin/feed-ecosystem/categories | header | shell-level only | pending (needs user sign-in) |
-| /admin/feed-ecosystem/inventory | header | shell-level only | pending (needs user sign-in) |
-| /admin/feed-ecosystem/items | header | shell-level only | pending (needs user sign-in) |
-| /admin/feed-ecosystem/items/[id]/edit | header | shell-level only | pending (needs user sign-in) |
-| /admin/feed-ecosystem/items/new | header | shell-level only | pending (needs user sign-in) |
-| /admin/feed-ecosystem/livestock | header | shell-level only | pending (needs user sign-in) |
-| /admin/feed-ecosystem/moderation | header | shell-level only | pending (needs user sign-in) |
-| /admin/feed-ecosystem/nutrition | header | shell-level only | pending (needs user sign-in) |
-| /admin/feed-ecosystem/recommendations | header | shell-level only | pending (needs user sign-in) |
-| /admin/feed-ecosystem/seed | header | shell-level only | pending (needs user sign-in) |
-| /admin/feed-ecosystem/vendors | header | shell-level only | pending (needs user sign-in) |
-| /admin/feed-ecosystem/vendors/[id] | header | shell-level only | pending (needs user sign-in) |
-| /admin/feed-ecosystem/vendors/new | header | shell-level only | pending (needs user sign-in) |
-| /admin/feed-items | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/feed-items/[id]/edit | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/feed-items/new | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/knowledge-hub | header | shell-level only | pending (needs user sign-in) |
-| /admin/knowledge-hub/categories | header | shell-level only | pending (needs user sign-in) |
-| /admin/knowledge-hub/categories/[id]/edit | header | shell-level only | pending (needs user sign-in) |
-| /admin/knowledge-hub/categories/new | header | shell-level only | pending (needs user sign-in) |
-| /admin/knowledge-hub/posts | header | shell-level only | pending (needs user sign-in) |
-| /admin/knowledge-hub/posts/[id] | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/knowledge-hub/posts/[id]/edit | header | shell-level only | pending (needs user sign-in) |
-| /admin/knowledge-hub/posts/new | header | shell-level only | pending (needs user sign-in) |
-| /admin/launch-ops | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/livestock-breeds | header | shell-level only | pending (needs user sign-in) |
-| /admin/livestock-breeds/[id]/edit | header | shell-level only | pending (needs user sign-in) |
-| /admin/livestock-breeds/new | header | shell-level only | pending (needs user sign-in) |
-| /admin/locations | header | card dashboard (done) | pending (needs user sign-in) |
-| /admin/locations/missing-coords | header | shell-level only | pending (needs user sign-in) |
-| /admin/locations/pending-verification | header | shell-level only | pending (needs user sign-in) |
-| /admin/notifications | header | shell-level only | pending (needs user sign-in) |
-| /admin/partner-fees | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/partner-verifications | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/partner-verifications/[role]/[id] | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/prescriptions | header | shell-level only | pending (needs user sign-in) |
-| /admin/prescriptions/[id] | header | shell-level only | pending (needs user sign-in) |
-| /admin/reports | header | shell-level only | pending (needs user sign-in) |
-| /admin/semen-providers | header | shell-level only | pending (needs user sign-in) |
-| /admin/semen-providers/[id]/edit | header | shell-level only | pending (needs user sign-in) |
-| /admin/semen-providers/new | header | shell-level only | pending (needs user sign-in) |
-| /admin/semen-service-templates | header | shell-level only | pending (needs user sign-in) |
-| /admin/semen-service-templates/[id] | header | shell-level only | pending (needs user sign-in) |
-| /admin/semen-service-templates/[id]/edit | header | shell-level only | pending (needs user sign-in) |
-| /admin/semen-service-templates/new | header | shell-level only | pending (needs user sign-in) |
-| /admin/service-approvals | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/service-catalog | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/service-categories | header | shell-level only | pending (needs user sign-in) |
-| /admin/service-media | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/service-requests | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/service-requests/[id] | header | shell-level only | pending (needs user sign-in) |
-| /admin/service-reviews | no-header | shell-level only | pending (needs user sign-in) |
-| /admin/settings | header | shell-level only | pending (needs user sign-in) |
-| /admin/settings/ai-compliance | header | shell-level only | pending (needs user sign-in) |
-| /admin/settings/ai-disclaimer | header | shell-level only | pending (needs user sign-in) |
-| /admin/settings/ai-escalation-disclosure | header | shell-level only | pending (needs user sign-in) |
-| /admin/settings/billing | header | shell-level only | pending (needs user sign-in) |
-| /admin/settings/emergency-limitation | header | shell-level only | pending (needs user sign-in) |
-| /admin/settings/legal | header | shell-level only | pending (needs user sign-in) |
-| /admin/settings/permissions | header | shell-level only | pending (needs user sign-in) |
-| /admin/settings/roles | header | shell-level only | pending (needs user sign-in) |
-| /admin/settings/vet-disclaimer | header | shell-level only | pending (needs user sign-in) |
-| /admin/users | no-header, unavailable-stub | shell-level only | pending (needs user sign-in) |
+
+| Route | Status | Evidence / gaps |
+|---|---|---|
+| /admin/ | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/access-denied | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/ai-ops | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/ai-ops/analytics | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/ai-ops/api-keys | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/ai-ops/failover | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/ai-ops/feed-intelligence | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/ai-ops/feed-intelligence/ingredients | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/ai-ops/feed-intelligence/ingredients/[entityId]/edit | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/ai-ops/feed-intelligence/ingredients/new | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/ai-ops/feed-intelligence/toxic-alerts | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/ai-ops/feed-intelligence/toxic-alerts/[entityId]/edit | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/ai-ops/feed-intelligence/toxic-alerts/new | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/ai-ops/governance | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/ai-ops/health | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/ai-ops/knowledge | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/ai-ops/logs | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/ai-ops/marketplace | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/ai-ops/models | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/ai-ops/operations | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/ai-ops/prompts | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/ai-ops/providers | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/ai-ops/readiness | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/ai-ops/risk | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/ai-ops/routes | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/ai-ops/settings | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/ai-technician-complaints | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/ai-technicians | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/ai-technicians/[id] | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/ai-technicians/[id]/edit | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/ai-technicians/applications | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/ai-technicians/applications/[id] | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/ai-technicians/new | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/analytics | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/analytics/doctors | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/analytics/farmers | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/analytics/geography | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/analytics/livestock | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/analytics/revenue | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/analytics/system | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/animals | Completed | Filter + empty state verified; tablet 820px no overflow. |
+| /admin/appointments | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/areas | Completed | List, filters, pagination verified earlier; mobile no overflow. |
+| /admin/areas/[id]/edit | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/areas/new | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/audit | Completed | Auth-audit list works after import fix (API 200 with filter). |
+| /admin/billing | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/billing/[id] | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/cases | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/customers | Completed | List/search/pagination verified; mobile 390px no overflow. |
+| /admin/dev-tools/otp-logs | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/doctors | Completed | Search → empty state → reset verified; breadcrumb/nav active OK. |
+| /admin/doctors/[id] | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/doctors/[id]/edit | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/doctors/new | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/farm-setup | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/feed-catalog | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/feed-catalog/[id]/edit | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/feed-catalog/new | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/feed-ecosystem | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/feed-ecosystem/analytics | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/feed-ecosystem/categories | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/feed-ecosystem/inventory | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/feed-ecosystem/items | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/feed-ecosystem/items/[id]/edit | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/feed-ecosystem/items/new | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/feed-ecosystem/livestock | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/feed-ecosystem/moderation | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/feed-ecosystem/nutrition | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/feed-ecosystem/recommendations | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/feed-ecosystem/seed | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/feed-ecosystem/vendors | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/feed-ecosystem/vendors/[id] | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/feed-ecosystem/vendors/new | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/feed-items | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/feed-items/[id]/edit | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/feed-items/new | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/knowledge-hub | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/knowledge-hub/categories | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/knowledge-hub/categories/[id]/edit | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/knowledge-hub/categories/new | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/knowledge-hub/posts | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/knowledge-hub/posts/[id] | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/knowledge-hub/posts/[id]/edit | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/knowledge-hub/posts/new | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/launch-ops | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/livestock-breeds | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/livestock-breeds/[id]/edit | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/livestock-breeds/new | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/locations | Completed | Card dashboard verified earlier. |
+| /admin/locations/missing-coords | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/locations/pending-verification | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/notifications | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/partner-fees | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/partner-verifications | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/partner-verifications/[role]/[id] | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/prescriptions | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/prescriptions/[id] | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/reports | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/semen-providers | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/semen-providers/[id]/edit | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/semen-providers/new | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/semen-service-templates | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/semen-service-templates/[id] | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/semen-service-templates/[id]/edit | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/semen-service-templates/new | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/service-approvals | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/service-catalog | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/service-categories | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/service-media | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/service-requests | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/service-requests/[id] | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/service-reviews | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/settings | Partially Completed | Opened in browser: renders, header/breadcrumb/sidebar-active OK, no error state, no desktop overflow. Forms, filters, modals/drawers and CRUD NOT exercised. |
+| /admin/settings/ai-compliance | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/settings/ai-disclaimer | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/settings/ai-escalation-disclosure | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/settings/billing | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/settings/emergency-limitation | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/settings/legal | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/settings/permissions | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/settings/roles | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/settings/vet-disclaimer | Not Tested | Only HTTP 200 (SSR) confirmed; not opened in browser. |
+| /admin/users | Completed | List, search, role/status filters, pagination verified against live API. |
+
+## Status summary (browser pass, 2026-11-08)
+- Completed: 7
+- Not Tested: 77
+- Partially Completed: 40
+- Blocked: 0 (the 4 former stubs now have read-only APIs).
+- Session expired mid-audit (`session_invalid`); remaining routes need the user to sign in again.
+
 
 ## Phase 3 — dialog system
 - `AdminModal` (form modal), `AdminConfirmDialog` (built on AdminModal), `AdminDrawer` (right-side details/form drawer, full-width on mobile), `AdminPagination` — exported from `components/admin-ui`.
@@ -161,3 +170,16 @@ Status key: `header` = page uses AdminPageHeader; `no-header` = page delegates t
 - `GET /api/admin/animals` (q, species, active)
 - `GET /api/admin/audit/auth` (q, action, channel) — metadata field is not returned
 Web proxies and pages added. Not run against a live DB from the sandbox.
+
+## Defects found and fixed in this pass
+1. Backend: 45 route files imported modules with one `../` too few (e.g. `routes/admin/feed-items`, `ai-ops/*`, `vendors`, `launch`) -> `ROUTE_MODULE_LOAD_FAILED` on /admin/feed-ecosystem/items. Paths corrected (working tree; files already carried the user's uncommitted edits, so NOT committed). 2 mobile imports remain unresolvable (`feed-analytics`, `feed-recommendation` paths).
+2. Web: sidebar had no section for the `feed-ecosystem` nav group, so Feed/Products routes were unreachable from the menu. Added `sec-feed` to `admin-nav-sections.ts`.
+3. Web: mobile topbar title was an `<h1>` (duplicate with page title) -> `<p>`.
+4. Web: `/admin/ai-ops` breadcrumb read "ড্যাশবোর্ড > ড্যাশবোর্ড" -> nav label "এআই সেন্টার".
+5. Backend: auth-audit route imported the wrong symbol (fixed earlier, `35a6cd8`).
+
+## Backend TypeScript errors (tsc -p tsconfig.json, 885 error lines)
+- `src/legacy/web/routes/**` is EXCLUDED from tsc in tsconfig.json, so route files (including the 4 new ones and the broken imports above) are never type-checked; only runtime requests caught those defects.
+- By area: legacy/web/lib 363 (pre-existing, e.g. admin-ai-technician-applications, doctor-service-requests, admin-semen), modules/ai/* about 470 (medicine 185, feed-advisor 176, feed-knowledge 57, uvkg 29, feed 17), auth/compat 19, other modules about 30.
+- Introduced by Larkon work: 0 (no error in admin-directory service, admin-areas, dashboard page-data).
+- Top codes: TS2835 (missing .js extension) 120, TS2322 113, TS2339 107, TS2307 95, TS2379 82, TS6133 69. Nothing suppressed.

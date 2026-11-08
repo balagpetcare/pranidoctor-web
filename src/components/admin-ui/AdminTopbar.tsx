@@ -74,9 +74,9 @@ export function AdminTopbar({
         >
           <Menu className="h-5 w-5" aria-hidden />
         </button>
-        <h1 className="min-w-0 flex-1 truncate text-center text-sm font-semibold leading-snug text-zinc-900 dark:text-zinc-50">
+        <p className="min-w-0 flex-1 truncate text-center text-sm font-semibold leading-snug text-zinc-900 dark:text-zinc-50">
           {sectionTitle}
-        </h1>
+        </p>
         <div className="flex shrink-0 items-center gap-0.5">
           <AdminNavSearch groups={navGroups} compact />
           <TopbarActions
