@@ -138,4 +138,26 @@ Status key: `header` = page uses AdminPageHeader; `no-header` = page delegates t
 ## Phase 4 — API audit (static)
 - Scanned every `/api/admin/...` literal used by frontend code against `src/app/api/admin/**/route.ts` (231 proxy routes). No frontend call lacked a proxy route (remaining hits were template-string artifacts of the scan, or example paths in comments/tests).
 - Not verified: backend-side auth/validation per endpoint, response shapes, pagination/filter behaviour (requires running backend + sign-in).
-- Known missing backend API: `GET /api/admin/users` (users page renders AdminModuleUnavailable stub; 4 stubs in total — see table).
+- The 4 former stubs (users, customers, animals, audit/auth) were investigated: Prisma models exist (User, CustomerProfile, AnimalProfile, AuthAuditEvent) but no admin routes did. Read-only list endpoints were added (see Phase 4b).
+
+## Phase 2b — route status after this pass
+- Done with page-specific work: /admin (dashboard), /admin/locations, /admin/areas(+new,[id]/edit), /admin/login, /admin/users, /admin/customers, /admin/animals, /admin/audit (auth audit list).
+- Global: `(dashboard)/loading.tsx` adds a route-level loading state to every module; `admin/error.tsx` already provides the error state; breadcrumbs come from the shell.
+- **Not done / not verifiable here:** per-route visual review of the remaining ~110 routes (filters, forms, responsive layout). These need the browser pane signed in; no route outside the list above can be called "complete".
+
+## Phase 3b — overlay migration decisions
+| Component | Decision |
+|---|---|
+| PartnerVerificationQueue action dialog | Migrated to `AdminModal` (busy-guard kept: Esc/backdrop ignored while submitting) |
+| ApplicationReviewPanel (preview + action dialog) | Kept: bespoke aria-labelledby/describedby wiring, busy-guard and large image preview; migrate only with browser regression testing |
+| SemenTemplateMediaSection / ImageCropperModal | Kept: cropper editor with own enter animations and focus handling, not a form modal |
+| ServiceInstanceActionSheet | Kept: bottom sheet on mobile (different pattern) |
+| ServiceInstanceMediaGallery | Kept: full-screen lightbox |
+| ServiceInstancesReviewConsole drawer | Kept: enterprise drawer with own animation; candidate for `AdminDrawer` later |
+
+## Phase 4b — new backend endpoints (pranidoctor-backend, read-only, `requireAdminPanelApiAccess`, zod-validated query, limit<=100)
+- `GET /api/admin/users` (role, status, q) — never selects passwordHash
+- `GET /api/admin/customers` (q) — with animal/farm counts
+- `GET /api/admin/animals` (q, species, active)
+- `GET /api/admin/audit/auth` (q, action, channel) — metadata field is not returned
+Web proxies and pages added. Not run against a live DB from the sandbox.

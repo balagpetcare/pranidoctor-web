@@ -1,4 +1,3 @@
-import { Hanken_Grotesk, Hind_Siliguri } from "next/font/google";
 import { PawPrint } from "lucide-react";
 import { Suspense } from "react";
 
@@ -6,18 +5,8 @@ import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
 
 import "@/components/admin/login/admin-login-larkon.css";
 
+import { adminFontHindSiliguri, adminFontLatin } from "@/lib/admin-ui/admin-dashboard-fonts";
 import { APP_VERSION } from "@/lib/app-version";
-
-const latin = Hanken_Grotesk({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-const bengali = Hind_Siliguri({
-  subsets: ["bengali"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
 
 function AdminLoginFormFallback() {
   return (
@@ -29,7 +18,10 @@ function AdminLoginFormFallback() {
 
 export default function AdminLoginPage() {
   return (
-    <div className={`pd-lk-auth ${latin.className} ${bengali.className}`}>
+    <div
+      className={`pd-lk-auth ${adminFontLatin.variable} ${adminFontHindSiliguri.variable}`}
+      style={{ fontFamily: "var(--font-pd-admin-latin), var(--font-pd-admin-hind), system-ui, sans-serif" }}
+    >
       <div className="pd-lk-auth-left">
         <div className="pd-lk-auth-inner">
           <div className="pd-lk-auth-logo">

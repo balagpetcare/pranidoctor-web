@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
 import { AdminFormSection } from "@/components/admin-ui/AdminFormSection";
-import { AdminModuleUnavailable } from "@/components/admin/shared/AdminModuleUnavailable";
+import { AuthAuditList } from "@/components/admin/directory/AuthAuditList";
 
 export function AuditAdminHub() {
   return (
@@ -21,18 +21,9 @@ export function AuditAdminHub() {
 
       <AdminFormSection
         title="অথেন্টিকেশন অডিট"
-        description="লগইন/লগআউট/সেশন ইভেন্ট — ব্যাকএন্ড `auth-audit.service.ts` আছে কিন্তু admin API/UI নেই।"
+        description="লগইন/লগআউট/সেশন ইভেন্ট (মেটাডাটা দেখানো হয় না)।"
       >
-        <AdminModuleUnavailable
-          title="অথেন্টিকেশন অডিট"
-          description="সেশন ও লগইন ইভেন্টের তালিকা।"
-          missingApi="GET /api/admin/audit/auth"
-          blockedFeatures={["api", "table", "filter", "search", "pagination"]}
-          relatedLinks={[
-            { href: "/admin/dev-tools/otp-logs", label: "OTP লগ" },
-            { href: "/admin/notifications", label: "নোটিফিকেশন" },
-          ]}
-        />
+        <AuthAuditList />
       </AdminFormSection>
 
       <AdminFormSection title="অন্যান্য" description="সম্পর্কিত ডায়াগনস্টিক।">
@@ -47,17 +38,7 @@ export function AuditAdminHub() {
   );
 }
 
-/** Standalone blocked audit when only auth-audit section needed */
+/** Standalone auth audit list. */
 export function AuthAuditUnavailable() {
-  return (
-    <AdminModuleUnavailable
-      title="অথেন্টিকেশন অডিট"
-      description="সেশন ও লগইন ইভেন্টের তালিকা।"
-      missingApi="GET /api/admin/audit/auth"
-      relatedLinks={[
-        { href: "/admin/audit", label: "অডিট হাব" },
-        { href: "/admin/dev-tools/otp-logs", label: "OTP লগ" },
-      ]}
-    />
-  );
+  return <AuthAuditList />;
 }

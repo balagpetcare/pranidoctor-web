@@ -1,15 +1,11 @@
-import { AdminModuleUnavailable } from "@/components/admin/shared/AdminModuleUnavailable";
+import { AdminPageHeader } from "@/components/admin-ui/AdminPageHeader";
+import { AnimalsList } from "@/components/admin/directory/AnimalsList";
 
-export default function AnimalsPage() {
+export default function Page() {
   return (
-    <AdminModuleUnavailable
-      title="প্রাণীর প্রোফাইল"
-      description="গ্রাহকের পোষা প্রাণীর তালিকা ও বিস্তারিত। সার্ভিস রিকোয়েস্টে প্রাণীর তথ্য আংশিকভাবে দেখা যায়।"
-      missingApi="GET /api/admin/animals"
-      relatedLinks={[
-        { href: "/admin/service-requests", label: "সার্ভিস রিকোয়েস্ট" },
-        { href: "/admin/customers", label: "ইউজার / কাস্টমার" },
-      ]}
-    />
+    <>
+      <AdminPageHeader title="প্রাণীর প্রোফাইল" description="গ্রাহকদের নিবন্ধিত প্রাণী।" />
+      <AnimalsList />
+    </>
   );
 }
