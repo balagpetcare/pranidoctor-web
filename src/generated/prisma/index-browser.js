@@ -200,7 +200,12 @@ exports.Prisma.DoctorProfileScalarFieldEnum = {
   displayName: 'displayName',
   experienceYears: 'experienceYears',
   profilePhotoUrl: 'profilePhotoUrl',
-  visitFeeBdt: 'visitFeeBdt'
+  visitFeeBdt: 'visitFeeBdt',
+  emergencyFeeBdt: 'emergencyFeeBdt',
+  onlineFeeBdt: 'onlineFeeBdt',
+  ratingAvg: 'ratingAvg',
+  ratingCount: 'ratingCount',
+  speciesFocus: 'speciesFocus'
 };
 
 exports.Prisma.AiTechnicianProfileScalarFieldEnum = {
@@ -216,6 +221,8 @@ exports.Prisma.AiTechnicianProfileScalarFieldEnum = {
   displayName: 'displayName',
   metadataJson: 'metadataJson',
   serviceFeeBdt: 'serviceFeeBdt',
+  ratingAvg: 'ratingAvg',
+  ratingCount: 'ratingCount',
   adminNote: 'adminNote',
   certificateNumber: 'certificateNumber',
   correctionNote: 'correctionNote',
@@ -252,6 +259,7 @@ exports.Prisma.CustomerProfileScalarFieldEnum = {
   coverPhotoUrl: 'coverPhotoUrl',
   coverPhotoThumbUrl: 'coverPhotoThumbUrl',
   primaryVillageId: 'primaryVillageId',
+  primaryVillageName: 'primaryVillageName',
   profileCompletedAt: 'profileCompletedAt'
 };
 
@@ -673,8 +681,64 @@ exports.Prisma.AnimalProfileScalarFieldEnum = {
   animalType: 'animalType',
   gender: 'gender',
   weightKg: 'weightKg',
+  lastWeightMethod: 'lastWeightMethod',
+  lastWeightMeasuredAt: 'lastWeightMeasuredAt',
   photoUrl: 'photoUrl',
   pregnancyStatus: 'pregnancyStatus'
+};
+
+exports.Prisma.AnimalWeightMeasurementScalarFieldEnum = {
+  id: 'id',
+  customerId: 'customerId',
+  animalId: 'animalId',
+  method: 'method',
+  source: 'source',
+  weightKg: 'weightKg',
+  measuredAt: 'measuredAt',
+  measuredOn: 'measuredOn',
+  heartGirthCm: 'heartGirthCm',
+  bodyLengthCm: 'bodyLengthCm',
+  tapeFormulaId: 'tapeFormulaId',
+  tapeEstimatedKg: 'tapeEstimatedKg',
+  scalePhotoUrl: 'scalePhotoUrl',
+  aiJobId: 'aiJobId',
+  aiConfidence: 'aiConfidence',
+  aiModelId: 'aiModelId',
+  aiDisclaimerAck: 'aiDisclaimerAck',
+  mediaAssetIds: 'mediaAssetIds',
+  deviceVendor: 'deviceVendor',
+  deviceModel: 'deviceModel',
+  deviceReadingId: 'deviceReadingId',
+  devicePayload: 'devicePayload',
+  linkedWeightRecordId: 'linkedWeightRecordId',
+  clientMeasurementId: 'clientMeasurementId',
+  note: 'note',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AnimalWeightAiJobScalarFieldEnum = {
+  id: 'id',
+  customerId: 'customerId',
+  animalId: 'animalId',
+  registrationDraftId: 'registrationDraftId',
+  status: 'status',
+  animalType: 'animalType',
+  uploadIds: 'uploadIds',
+  videoUploadId: 'videoUploadId',
+  frameUploadIds: 'frameUploadIds',
+  resultWeightKg: 'resultWeightKg',
+  confidence: 'confidence',
+  modelId: 'modelId',
+  providerId: 'providerId',
+  errorCode: 'errorCode',
+  errorMessage: 'errorMessage',
+  promptVersion: 'promptVersion',
+  requestedAt: 'requestedAt',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 };
 
 exports.Prisma.FatteningBatchScalarFieldEnum = {
@@ -1883,8 +1947,815 @@ exports.Prisma.AiKnowledgeEntryScalarFieldEnum = {
   publishedAt: 'publishedAt',
   createdById: 'createdById',
   reviewedById: 'reviewedById',
+  approvedByVetId: 'approvedByVetId',
   metadataJson: 'metadataJson',
   searchText: 'searchText',
+  sourceId: 'sourceId',
+  importRunId: 'importRunId',
+  chunkPolicyId: 'chunkPolicyId',
+  evidenceLevel: 'evidenceLevel',
+  provisionalEvidenceLevel: 'provisionalEvidenceLevel',
+  confidenceScore: 'confidenceScore',
+  provisionalConfidenceScore: 'provisionalConfidenceScore',
+  clinicalRiskTier: 'clinicalRiskTier',
+  embeddingStatus: 'embeddingStatus',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AiKnowledgeSourceLicenseScalarFieldEnum = {
+  id: 'id',
+  licenseType: 'licenseType',
+  allowsAiExtraction: 'allowsAiExtraction',
+  allowsFarmerDistribution: 'allowsFarmerDistribution',
+  allowsVerbatimQuote: 'allowsVerbatimQuote',
+  expiryDate: 'expiryDate',
+  attributionTemplateBn: 'attributionTemplateBn',
+  attributionTemplateEn: 'attributionTemplateEn',
+  rightsNote: 'rightsNote',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AiKnowledgeSourceScalarFieldEnum = {
+  id: 'id',
+  sourceKey: 'sourceKey',
+  sourceClass: 'sourceClass',
+  sourceType: 'sourceType',
+  titleBn: 'titleBn',
+  titleEn: 'titleEn',
+  publisher: 'publisher',
+  publishYear: 'publishYear',
+  edition: 'edition',
+  jurisdiction: 'jurisdiction',
+  trustTier: 'trustTier',
+  defaultEvidenceLevel: 'defaultEvidenceLevel',
+  allowedDomains: 'allowedDomains',
+  licenseId: 'licenseId',
+  refreshPolicyDays: 'refreshPolicyDays',
+  status: 'status',
+  metadataJson: 'metadataJson',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AiKnowledgeSourceDocumentScalarFieldEnum = {
+  id: 'id',
+  sourceId: 'sourceId',
+  documentVersion: 'documentVersion',
+  mediaType: 'mediaType',
+  storageUri: 'storageUri',
+  checksumSha256: 'checksumSha256',
+  pageCount: 'pageCount',
+  languagePrimary: 'languagePrimary',
+  parseProfileId: 'parseProfileId',
+  rightsNote: 'rightsNote',
+  supersedesDocumentId: 'supersedesDocumentId',
+  ingestedAt: 'ingestedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AiKnowledgeImportRunScalarFieldEnum = {
+  id: 'id',
+  sourceId: 'sourceId',
+  documentId: 'documentId',
+  adapterId: 'adapterId',
+  profileKey: 'profileKey',
+  pipelineVersion: 'pipelineVersion',
+  mode: 'mode',
+  pipelineStage: 'pipelineStage',
+  status: 'status',
+  dryRun: 'dryRun',
+  triggeredById: 'triggeredById',
+  statsJson: 'statsJson',
+  validationSummaryJson: 'validationSummaryJson',
+  errorSummary: 'errorSummary',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt'
+};
+
+exports.Prisma.AiKnowledgeImportJobScalarFieldEnum = {
+  id: 'id',
+  importRunId: 'importRunId',
+  jobStage: 'jobStage',
+  status: 'status',
+  payloadJson: 'payloadJson',
+  resultJson: 'resultJson',
+  attemptCount: 'attemptCount',
+  maxAttempts: 'maxAttempts',
+  lastError: 'lastError',
+  scheduledAt: 'scheduledAt',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AiKnowledgeValidationItemScalarFieldEnum = {
+  id: 'id',
+  importRunId: 'importRunId',
+  extractIndex: 'extractIndex',
+  payloadJson: 'payloadJson',
+  status: 'status',
+  failureCodes: 'failureCodes',
+  waivedById: 'waivedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AiKnowledgeQuarantineRecordScalarFieldEnum = {
+  id: 'id',
+  importRunId: 'importRunId',
+  extractIndex: 'extractIndex',
+  reasonCode: 'reasonCode',
+  message: 'message',
+  rawSnapshotJson: 'rawSnapshotJson',
+  resolution: 'resolution',
+  resolvedAt: 'resolvedAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.AiKnowledgeChunkScalarFieldEnum = {
+  id: 'id',
+  knowledgeEntryId: 'knowledgeEntryId',
+  chunkIndex: 'chunkIndex',
+  chunkPolicyId: 'chunkPolicyId',
+  stage: 'stage',
+  contentBn: 'contentBn',
+  contentEn: 'contentEn',
+  tokenEstimate: 'tokenEstimate',
+  headingPath: 'headingPath',
+  citationJson: 'citationJson',
+  metadataJson: 'metadataJson',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AiKnowledgeEmbeddingChunkScalarFieldEnum = {
+  id: 'id',
+  knowledgeEntryId: 'knowledgeEntryId',
+  chunkIndex: 'chunkIndex',
+  entryVersion: 'entryVersion',
+  providerKey: 'providerKey',
+  modelKey: 'modelKey',
+  dimensions: 'dimensions',
+  vectorJson: 'vectorJson',
+  metadataSidecarJson: 'metadataSidecarJson',
+  embeddingTextHash: 'embeddingTextHash',
+  active: 'active',
+  embeddedAt: 'embeddedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AiKnowledgeReviewScalarFieldEnum = {
+  id: 'id',
+  knowledgeEntryId: 'knowledgeEntryId',
+  stage: 'stage',
+  decision: 'decision',
+  reviewerId: 'reviewerId',
+  comments: 'comments',
+  checklistJson: 'checklistJson',
+  queueSource: 'queueSource',
+  importRunId: 'importRunId',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AiKnowledgeApprovalScalarFieldEnum = {
+  id: 'id',
+  knowledgeEntryId: 'knowledgeEntryId',
+  approverVetId: 'approverVetId',
+  vetLicenseNo: 'vetLicenseNo',
+  signOffHash: 'signOffHash',
+  approvedAt: 'approvedAt',
+  validUntil: 'validUntil',
+  notes: 'notes'
+};
+
+exports.Prisma.VkKnowledgeEntityScalarFieldEnum = {
+  id: 'id',
+  domain: 'domain',
+  entityType: 'entityType',
+  slug: 'slug',
+  currentPublishedVersionId: 'currentPublishedVersionId',
+  currentDraftVersionId: 'currentDraftVersionId',
+  legacyEntryId: 'legacyEntryId',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.VkKnowledgeVersionScalarFieldEnum = {
+  id: 'id',
+  entityId: 'entityId',
+  versionNumber: 'versionNumber',
+  supersedesVersionId: 'supersedesVersionId',
+  status: 'status',
+  titleBn: 'titleBn',
+  titleEn: 'titleEn',
+  summaryBn: 'summaryBn',
+  summaryEn: 'summaryEn',
+  bodyBn: 'bodyBn',
+  bodyEn: 'bodyEn',
+  species: 'species',
+  audience: 'audience',
+  regionScope: 'regionScope',
+  structuredJson: 'structuredJson',
+  keywordsBn: 'keywordsBn',
+  keywordsEn: 'keywordsEn',
+  colloquialBn: 'colloquialBn',
+  searchText: 'searchText',
+  chunkPolicyId: 'chunkPolicyId',
+  clinicalRiskTier: 'clinicalRiskTier',
+  embeddingStatus: 'embeddingStatus',
+  changeSummary: 'changeSummary',
+  changedFields: 'changedFields',
+  diffJson: 'diffJson',
+  aiGeneratedDraft: 'aiGeneratedDraft',
+  importRunId: 'importRunId',
+  publishedAt: 'publishedAt',
+  deprecatedAt: 'deprecatedAt',
+  deprecationReason: 'deprecationReason',
+  createdById: 'createdById',
+  publishedById: 'publishedById',
+  submittedAt: 'submittedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.VkKnowledgeCitationScalarFieldEnum = {
+  id: 'id',
+  versionId: 'versionId',
+  chunkId: 'chunkId',
+  sourceId: 'sourceId',
+  documentId: 'documentId',
+  pageRef: 'pageRef',
+  sectionRef: 'sectionRef',
+  tableRef: 'tableRef',
+  rowRef: 'rowRef',
+  spanRefsJson: 'spanRefsJson',
+  contributionWeight: 'contributionWeight',
+  quotedFrom: 'quotedFrom',
+  inlineCitationKey: 'inlineCitationKey',
+  humanCitationBn: 'humanCitationBn',
+  humanCitationEn: 'humanCitationEn',
+  accessedAt: 'accessedAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.VkKnowledgeChunkScalarFieldEnum = {
+  id: 'id',
+  versionId: 'versionId',
+  chunkIndex: 'chunkIndex',
+  chunkPolicyId: 'chunkPolicyId',
+  stage: 'stage',
+  contentBn: 'contentBn',
+  contentEn: 'contentEn',
+  tokenEstimate: 'tokenEstimate',
+  headingPath: 'headingPath',
+  structuredOverlay: 'structuredOverlay',
+  metadataJson: 'metadataJson',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.VkKnowledgeEvidenceScalarFieldEnum = {
+  id: 'id',
+  versionId: 'versionId',
+  evidenceLevel: 'evidenceLevel',
+  assessmentMethod: 'assessmentMethod',
+  rationaleBn: 'rationaleBn',
+  rationaleEn: 'rationaleEn',
+  assessorId: 'assessorId',
+  provisional: 'provisional',
+  supersedesEvidenceId: 'supersedesEvidenceId',
+  assessedAt: 'assessedAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.VkKnowledgeConfidenceScalarFieldEnum = {
+  id: 'id',
+  versionId: 'versionId',
+  score: 'score',
+  formulaVersion: 'formulaVersion',
+  componentsJson: 'componentsJson',
+  provisional: 'provisional',
+  computedBy: 'computedBy',
+  meetsProfileGatesJson: 'meetsProfileGatesJson',
+  computedAt: 'computedAt'
+};
+
+exports.Prisma.VkKnowledgeReviewScalarFieldEnum = {
+  id: 'id',
+  versionId: 'versionId',
+  stage: 'stage',
+  decision: 'decision',
+  reviewerId: 'reviewerId',
+  checklistJson: 'checklistJson',
+  comments: 'comments',
+  queueSource: 'queueSource',
+  importRunId: 'importRunId',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.VkKnowledgeApprovalScalarFieldEnum = {
+  id: 'id',
+  versionId: 'versionId',
+  approverVetId: 'approverVetId',
+  vetLicenseNo: 'vetLicenseNo',
+  approvalScope: 'approvalScope',
+  signOffHash: 'signOffHash',
+  approvedAt: 'approvedAt',
+  validUntil: 'validUntil',
+  dualApprovalRequired: 'dualApprovalRequired',
+  coApproverVetId: 'coApproverVetId',
+  notes: 'notes',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.VkKnowledgeAuditEventScalarFieldEnum = {
+  id: 'id',
+  entityId: 'entityId',
+  versionId: 'versionId',
+  eventType: 'eventType',
+  actorId: 'actorId',
+  actorRole: 'actorRole',
+  detailJson: 'detailJson',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.VkKnowledgeChangeRequestScalarFieldEnum = {
+  id: 'id',
+  versionId: 'versionId',
+  reviewId: 'reviewId',
+  stage: 'stage',
+  requestedById: 'requestedById',
+  summaryBn: 'summaryBn',
+  summaryEn: 'summaryEn',
+  severity: 'severity',
+  status: 'status',
+  checklistJson: 'checklistJson',
+  dueAt: 'dueAt',
+  resolvedAt: 'resolvedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.VkGovernanceConflictScalarFieldEnum = {
+  id: 'id',
+  versionId: 'versionId',
+  conflictType: 'conflictType',
+  status: 'status',
+  openedById: 'openedById',
+  assignedToId: 'assignedToId',
+  detailJson: 'detailJson',
+  resolutionJson: 'resolutionJson',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.VkFeedIngredientScalarFieldEnum = {
+  id: 'id',
+  versionId: 'versionId',
+  ingredientCode: 'ingredientCode',
+  localNamesBn: 'localNamesBn',
+  localNamesEn: 'localNamesEn',
+  dmPercent: 'dmPercent',
+  cpPercent: 'cpPercent',
+  tdnPercent: 'tdnPercent',
+  ndfPercent: 'ndfPercent',
+  adfPercent: 'adfPercent',
+  meValueMjPerKg: 'meValueMjPerKg',
+  caPercent: 'caPercent',
+  pPercent: 'pPercent',
+  cfPercent: 'cfPercent',
+  eePercent: 'eePercent',
+  ashPercent: 'ashPercent',
+  bdAvailability: 'bdAvailability',
+  seasonalityJson: 'seasonalityJson',
+  avgPriceBdtPerKg: 'avgPriceBdtPerKg',
+  priceVolatility: 'priceVolatility',
+  lastPriceUpdateAt: 'lastPriceUpdateAt',
+  speciesRestrictions: 'speciesRestrictions',
+  antinutrientJson: 'antinutrientJson',
+  maxInclusionJson: 'maxInclusionJson',
+  feedItemId: 'feedItemId',
+  sourceAttributionsJson: 'sourceAttributionsJson',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.VkNutrientRequirementScalarFieldEnum = {
+  id: 'id',
+  versionId: 'versionId',
+  species: 'species',
+  breedCategory: 'breedCategory',
+  productionStage: 'productionStage',
+  weightRangeMinKg: 'weightRangeMinKg',
+  weightRangeMaxKg: 'weightRangeMaxKg',
+  dmIntakeKgPerDay: 'dmIntakeKgPerDay',
+  dmIntakePercentBw: 'dmIntakePercentBw',
+  cpPercentMin: 'cpPercentMin',
+  cpPercentMax: 'cpPercentMax',
+  tdnPercentMin: 'tdnPercentMin',
+  meMinMjPerKg: 'meMinMjPerKg',
+  ndfPercentMax: 'ndfPercentMax',
+  caPercentMin: 'caPercentMin',
+  pPercentMin: 'pPercentMin',
+  milkYieldLiters: 'milkYieldLiters',
+  adgKg: 'adgKg',
+  sourceNotes: 'sourceNotes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.VkToxicFeedAlertScalarFieldEnum = {
+  id: 'id',
+  versionId: 'versionId',
+  substance: 'substance',
+  commonNamesBn: 'commonNamesBn',
+  commonNamesEn: 'commonNamesEn',
+  speciesAffected: 'speciesAffected',
+  toxicThreshold: 'toxicThreshold',
+  lethalThreshold: 'lethalThreshold',
+  clinicalSignsBn: 'clinicalSignsBn',
+  clinicalSignsEn: 'clinicalSignsEn',
+  onsetTime: 'onsetTime',
+  immediateActionBn: 'immediateActionBn',
+  immediateActionEn: 'immediateActionEn',
+  vetRequired: 'vetRequired',
+  relatedIngredientCodes: 'relatedIngredientCodes',
+  sourceAttributionsJson: 'sourceAttributionsJson',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.VkRationTemplateScalarFieldEnum = {
+  id: 'id',
+  versionId: 'versionId',
+  templateCode: 'templateCode',
+  templateNameBn: 'templateNameBn',
+  templateNameEn: 'templateNameEn',
+  species: 'species',
+  productionStage: 'productionStage',
+  targetProduction: 'targetProduction',
+  ingredientsJson: 'ingredientsJson',
+  concentrateRatio: 'concentrateRatio',
+  roughageRatio: 'roughageRatio',
+  calculatedCpPercent: 'calculatedCpPercent',
+  calculatedTdnPercent: 'calculatedTdnPercent',
+  calculatedMeMjPerKg: 'calculatedMeMjPerKg',
+  estimatedCostBdtPerKg: 'estimatedCostBdtPerKg',
+  suitabilityNotesBn: 'suitabilityNotesBn',
+  suitabilityNotesEn: 'suitabilityNotesEn',
+  sourceAttributionsJson: 'sourceAttributionsJson',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.VkSeasonalFeedCalendarScalarFieldEnum = {
+  id: 'id',
+  versionId: 'versionId',
+  month: 'month',
+  regionCode: 'regionCode',
+  availableIngredientCodes: 'availableIngredientCodes',
+  peakIngredientCodes: 'peakIngredientCodes',
+  scarcityIngredientCodes: 'scarcityIngredientCodes',
+  priceIndexJson: 'priceIndexJson',
+  guidelinesBn: 'guidelinesBn',
+  guidelinesEn: 'guidelinesEn',
+  sourceAttributionsJson: 'sourceAttributionsJson',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FeedFormulationRequestScalarFieldEnum = {
+  id: 'id',
+  customerId: 'customerId',
+  livestockId: 'livestockId',
+  species: 'species',
+  productionStage: 'productionStage',
+  breedCategory: 'breedCategory',
+  weightKg: 'weightKg',
+  targetOutput: 'targetOutput',
+  availableIngredients: 'availableIngredients',
+  budgetBdtPerDay: 'budgetBdtPerDay',
+  excludeIngredients: 'excludeIngredients',
+  formulationJson: 'formulationJson',
+  totalCostBdtPerDay: 'totalCostBdtPerDay',
+  nutritionalMatchScore: 'nutritionalMatchScore',
+  packId: 'packId',
+  citationsJson: 'citationsJson',
+  confidenceScore: 'confidenceScore',
+  status: 'status',
+  errorMessage: 'errorMessage',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AiFeedAdvisorSessionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  customerId: 'customerId',
+  sessionId: 'sessionId',
+  species: 'species',
+  productionStage: 'productionStage',
+  breedCategory: 'breedCategory',
+  livestockId: 'livestockId',
+  breedSlug: 'breedSlug',
+  state: 'state',
+  locale: 'locale',
+  contextJson: 'contextJson',
+  queryHistory: 'queryHistory',
+  ingredientCodesQueried: 'ingredientCodesQueried',
+  confidenceScore: 'confidenceScore',
+  packId: 'packId',
+  toxicAlertTriggered: 'toxicAlertTriggered',
+  escalationIds: 'escalationIds',
+  formRequestId: 'formRequestId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.VkFeedKnowledgeGraphEdgeScalarFieldEnum = {
+  id: 'id',
+  edgeType: 'edgeType',
+  fromEntitySlug: 'fromEntitySlug',
+  toEntitySlug: 'toEntitySlug',
+  weight: 'weight',
+  labelBn: 'labelBn',
+  labelEn: 'labelEn',
+  metadataJson: 'metadataJson',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.VetCompanyScalarFieldEnum = {
+  id: 'id',
+  companyCode: 'companyCode',
+  nameBn: 'nameBn',
+  nameEn: 'nameEn',
+  shortNameEn: 'shortNameEn',
+  licenseNumber: 'licenseNumber',
+  status: 'status',
+  contactEmail: 'contactEmail',
+  contactPhone: 'contactPhone',
+  websiteUrl: 'websiteUrl',
+  headOfficeAddress: 'headOfficeAddress',
+  regionCoverageJson: 'regionCoverageJson',
+  logoUrl: 'logoUrl',
+  isVerified: 'isVerified',
+  verifiedAt: 'verifiedAt',
+  verifiedById: 'verifiedById',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.MedicineGenericScalarFieldEnum = {
+  id: 'id',
+  versionId: 'versionId',
+  genericCode: 'genericCode',
+  genericNameEn: 'genericNameEn',
+  genericNameBn: 'genericNameBn',
+  drugClass: 'drugClass',
+  antimicrobialClass: 'antimicrobialClass',
+  therapeuticCategory: 'therapeuticCategory',
+  species: 'species',
+  indicationsJson: 'indicationsJson',
+  contraindicationsJson: 'contraindicationsJson',
+  prescriptionRequired: 'prescriptionRequired',
+  bannedSubstance: 'bannedSubstance',
+  controlledSubstance: 'controlledSubstance',
+  defaultWithdrawalMeatDays: 'defaultWithdrawalMeatDays',
+  defaultWithdrawalMilkDays: 'defaultWithdrawalMilkDays',
+  knowledgeEntryId: 'knowledgeEntryId',
+  sourceAttributionsJson: 'sourceAttributionsJson',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.MedicineBrandScalarFieldEnum = {
+  id: 'id',
+  brandCode: 'brandCode',
+  brandNameEn: 'brandNameEn',
+  brandNameBn: 'brandNameBn',
+  genericId: 'genericId',
+  companyId: 'companyId',
+  strengthValue: 'strengthValue',
+  strengthUnit: 'strengthUnit',
+  form: 'form',
+  packSizeValue: 'packSizeValue',
+  packSizeUnit: 'packSizeUnit',
+  mrpBdt: 'mrpBdt',
+  wholesaleBdt: 'wholesaleBdt',
+  bdAvailability: 'bdAvailability',
+  regionAvailabilityJson: 'regionAvailabilityJson',
+  registrationNumber: 'registrationNumber',
+  registrationExpiry: 'registrationExpiry',
+  isActive: 'isActive',
+  discontinuedAt: 'discontinuedAt',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.MedicineContractScalarFieldEnum = {
+  id: 'id',
+  contractCode: 'contractCode',
+  contractType: 'contractType',
+  status: 'status',
+  sponsorCompanyId: 'sponsorCompanyId',
+  organizationId: 'organizationId',
+  campaignId: 'campaignId',
+  regionScope: 'regionScope',
+  titleEn: 'titleEn',
+  titleBn: 'titleBn',
+  description: 'description',
+  priorityScore: 'priorityScore',
+  sponsorWeight: 'sponsorWeight',
+  campaignWeight: 'campaignWeight',
+  regionWeight: 'regionWeight',
+  organizationWeight: 'organizationWeight',
+  effectiveFrom: 'effectiveFrom',
+  effectiveUntil: 'effectiveUntil',
+  rulesJson: 'rulesJson',
+  exclusionsJson: 'exclusionsJson',
+  budgetBdt: 'budgetBdt',
+  spentBdt: 'spentBdt',
+  createdById: 'createdById',
+  approvedById: 'approvedById',
+  approvedAt: 'approvedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.MedicineContractBrandScalarFieldEnum = {
+  id: 'id',
+  contractId: 'contractId',
+  brandId: 'brandId',
+  boostScore: 'boostScore',
+  exclusiveInContract: 'exclusiveInContract',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.MedicineContractAuditScalarFieldEnum = {
+  id: 'id',
+  contractId: 'contractId',
+  eventType: 'eventType',
+  actorId: 'actorId',
+  previousStateJson: 'previousStateJson',
+  newStateJson: 'newStateJson',
+  reason: 'reason',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.MedicineRecommendationLogScalarFieldEnum = {
+  id: 'id',
+  sessionId: 'sessionId',
+  userId: 'userId',
+  customerId: 'customerId',
+  organizationId: 'organizationId',
+  genericId: 'genericId',
+  query: 'query',
+  species: 'species',
+  region: 'region',
+  rankedBrandsJson: 'rankedBrandsJson',
+  winningBrandId: 'winningBrandId',
+  contractFactorsJson: 'contractFactorsJson',
+  sponsorFactorsJson: 'sponsorFactorsJson',
+  reasonCodesJson: 'reasonCodesJson',
+  totalScore: 'totalScore',
+  confidence: 'confidence',
+  impressedAt: 'impressedAt',
+  clickedAt: 'clickedAt',
+  selectedAt: 'selectedAt'
+};
+
+exports.Prisma.VkMedicineKnowledgeGraphEdgeScalarFieldEnum = {
+  id: 'id',
+  edgeType: 'edgeType',
+  fromEntitySlug: 'fromEntitySlug',
+  toEntitySlug: 'toEntitySlug',
+  weight: 'weight',
+  labelBn: 'labelBn',
+  labelEn: 'labelEn',
+  metadataJson: 'metadataJson',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.VkKnowledgeLinkScalarFieldEnum = {
+  id: 'id',
+  linkKey: 'linkKey',
+  edgeType: 'edgeType',
+  edgeClass: 'edgeClass',
+  fromEntityId: 'fromEntityId',
+  fromRefType: 'fromRefType',
+  fromRefId: 'fromRefId',
+  toEntityId: 'toEntityId',
+  toRefType: 'toRefType',
+  toRefId: 'toRefId',
+  direction: 'direction',
+  weight: 'weight',
+  lineOrder: 'lineOrder',
+  species: 'species',
+  regionScope: 'regionScope',
+  evidenceLevel: 'evidenceLevel',
+  confidenceScore: 'confidenceScore',
+  clinicalRiskTier: 'clinicalRiskTier',
+  status: 'status',
+  vkVersionId: 'vkVersionId',
+  sourceEdgeId: 'sourceEdgeId',
+  sourceSystem: 'sourceSystem',
+  labelBn: 'labelBn',
+  labelEn: 'labelEn',
+  metadataJson: 'metadataJson',
+  effectiveFrom: 'effectiveFrom',
+  effectiveTo: 'effectiveTo',
+  createdById: 'createdById',
+  updatedById: 'updatedById',
+  publishedAt: 'publishedAt',
+  deprecatedAt: 'deprecatedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.VkKnowledgeLinkStagingScalarFieldEnum = {
+  id: 'id',
+  linkKey: 'linkKey',
+  edgeType: 'edgeType',
+  edgeClass: 'edgeClass',
+  fromEntityId: 'fromEntityId',
+  fromRefType: 'fromRefType',
+  fromRefId: 'fromRefId',
+  toEntityId: 'toEntityId',
+  toRefType: 'toRefType',
+  toRefId: 'toRefId',
+  direction: 'direction',
+  weight: 'weight',
+  lineOrder: 'lineOrder',
+  species: 'species',
+  regionScope: 'regionScope',
+  evidenceLevel: 'evidenceLevel',
+  confidenceScore: 'confidenceScore',
+  clinicalRiskTier: 'clinicalRiskTier',
+  status: 'status',
+  vkVersionId: 'vkVersionId',
+  sourceEdgeId: 'sourceEdgeId',
+  sourceSystem: 'sourceSystem',
+  labelBn: 'labelBn',
+  labelEn: 'labelEn',
+  metadataJson: 'metadataJson',
+  rebuildBatchId: 'rebuildBatchId',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.VkKnowledgeLinkReviewScalarFieldEnum = {
+  id: 'id',
+  linkId: 'linkId',
+  stage: 'stage',
+  outcome: 'outcome',
+  notes: 'notes',
+  reviewerId: 'reviewerId',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.VkKnowledgeLinkApprovalScalarFieldEnum = {
+  id: 'id',
+  linkId: 'linkId',
+  vetId: 'vetId',
+  signOffHash: 'signOffHash',
+  validUntil: 'validUntil',
+  notes: 'notes',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.VkKnowledgeLinkAuditEventScalarFieldEnum = {
+  id: 'id',
+  linkId: 'linkId',
+  eventType: 'eventType',
+  actorId: 'actorId',
+  detailJson: 'detailJson',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.UvkgSyncConflictScalarFieldEnum = {
+  id: 'id',
+  linkKey: 'linkKey',
+  sourceSystem: 'sourceSystem',
+  sourceEdgeId: 'sourceEdgeId',
+  conflictType: 'conflictType',
+  legacySnapshot: 'legacySnapshot',
+  uvkgSnapshot: 'uvkgSnapshot',
+  status: 'status',
+  resolutionNotes: 'resolutionNotes',
+  resolvedAt: 'resolvedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -1982,10 +2853,323 @@ exports.Prisma.RegionalOutbreakSignalScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.DiDiseaseRegistryScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  slug: 'slug',
+  labelBn: 'labelBn',
+  labelEn: 'labelEn',
+  category: 'category',
+  notifiableClass: 'notifiableClass',
+  zoonoticRisk: 'zoonoticRisk',
+  status: 'status',
+  vkEntityId: 'vkEntityId',
+  legacyKnowledgeEntryId: 'legacyKnowledgeEntryId',
+  defaultEvidenceLevel: 'defaultEvidenceLevel',
+  clinicalRiskTier: 'clinicalRiskTier',
+  metadataJson: 'metadataJson',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.DiDiseaseAliasScalarFieldEnum = {
+  id: 'id',
+  registryId: 'registryId',
+  locale: 'locale',
+  alias: 'alias',
+  aliasType: 'aliasType',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.DiDiseaseSpeciesMatrixScalarFieldEnum = {
+  id: 'id',
+  registryId: 'registryId',
+  species: 'species',
+  prevalenceBand: 'prevalenceBand',
+  endemicBd: 'endemicBd',
+  ageMinMonths: 'ageMinMonths',
+  ageMaxMonths: 'ageMaxMonths'
+};
+
+exports.Prisma.DiDiseaseVersionPointerScalarFieldEnum = {
+  id: 'id',
+  registryId: 'registryId',
+  vkPublishedVersionId: 'vkPublishedVersionId',
+  effectiveFrom: 'effectiveFrom',
+  supersededAt: 'supersededAt'
+};
+
+exports.Prisma.DiGraphNodeScalarFieldEnum = {
+  id: 'id',
+  nodeKind: 'nodeKind',
+  refId: 'refId',
+  labelBn: 'labelBn',
+  labelEn: 'labelEn',
+  registryId: 'registryId',
+  legacySymptomNodeId: 'legacySymptomNodeId',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.DiGraphEdgeScalarFieldEnum = {
+  id: 'id',
+  fromNodeId: 'fromNodeId',
+  toNodeId: 'toNodeId',
+  edgeType: 'edgeType',
+  weight: 'weight',
+  species: 'species',
+  evidenceLevel: 'evidenceLevel',
+  status: 'status',
+  vkVersionId: 'vkVersionId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.DiGraphEdgeEvidenceScalarFieldEnum = {
+  id: 'id',
+  edgeId: 'edgeId',
+  sourceId: 'sourceId',
+  spanLocator: 'spanLocator',
+  confidence: 'confidence',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.DiSymptomTaxonomyScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  species: 'species',
+  bodySystem: 'bodySystem',
+  labelBn: 'labelBn',
+  labelEn: 'labelEn',
+  redFlag: 'redFlag',
+  weight: 'weight',
+  parentCode: 'parentCode',
+  legacyNodeId: 'legacyNodeId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.DiSymptomColloquialScalarFieldEnum = {
+  id: 'id',
+  symptomCode: 'symptomCode',
+  locale: 'locale',
+  phrase: 'phrase',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.DiDifferentialRunScalarFieldEnum = {
+  id: 'id',
+  caseId: 'caseId',
+  inputsHash: 'inputsHash',
+  modelVersion: 'modelVersion',
+  outputJson: 'outputJson',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.DiDifferentialCandidateScalarFieldEnum = {
+  id: 'id',
+  runId: 'runId',
+  registryId: 'registryId',
+  slug: 'slug',
+  rank: 'rank',
+  score: 'score',
+  reasonCodesJson: 'reasonCodesJson',
+  citationsJson: 'citationsJson'
+};
+
+exports.Prisma.DiSpeciesProfileScalarFieldEnum = {
+  id: 'id',
+  species: 'species',
+  profileJson: 'profileJson',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.DiPrevalenceTableScalarFieldEnum = {
+  id: 'id',
+  registryId: 'registryId',
+  species: 'species',
+  divisionId: 'divisionId',
+  season: 'season',
+  prevalenceBand: 'prevalenceBand',
+  effectiveFrom: 'effectiveFrom',
+  effectiveTo: 'effectiveTo'
+};
+
+exports.Prisma.DiOutbreakSignalScalarFieldEnum = {
+  id: 'id',
+  registryId: 'registryId',
+  diseaseSlug: 'diseaseSlug',
+  divisionId: 'divisionId',
+  districtId: 'districtId',
+  riskIndex: 'riskIndex',
+  confidence: 'confidence',
+  effectiveDate: 'effectiveDate',
+  source: 'source',
+  sourceAttributionId: 'sourceAttributionId',
+  notes: 'notes',
+  legacyRegionalId: 'legacyRegionalId',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.DiOutbreakAggregateScalarFieldEnum = {
+  id: 'id',
+  diseaseSlug: 'diseaseSlug',
+  registryId: 'registryId',
+  divisionId: 'divisionId',
+  districtId: 'districtId',
+  aggregateDate: 'aggregateDate',
+  avgRiskIndex: 'avgRiskIndex',
+  signalCount: 'signalCount',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.DiOutbreakSubscriptionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  customerId: 'customerId',
+  species: 'species',
+  divisionId: 'divisionId',
+  channelsJson: 'channelsJson',
+  active: 'active',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.DiOutbreakAlertLogScalarFieldEnum = {
+  id: 'id',
+  subscriptionId: 'subscriptionId',
+  signalId: 'signalId',
+  deliveredAt: 'deliveredAt',
+  channel: 'channel',
+  metadataJson: 'metadataJson'
+};
+
+exports.Prisma.DiSafetyPolicyScalarFieldEnum = {
+  id: 'id',
+  version: 'version',
+  rulesJson: 'rulesJson',
+  effectiveFrom: 'effectiveFrom',
+  approvedByVetId: 'approvedByVetId',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.DiSafetyEvaluationLogScalarFieldEnum = {
+  id: 'id',
+  caseId: 'caseId',
+  policyVersion: 'policyVersion',
+  action: 'action',
+  reasonCodesJson: 'reasonCodesJson',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.DiCaseSessionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  customerId: 'customerId',
+  livestockId: 'livestockId',
+  species: 'species',
+  locale: 'locale',
+  state: 'state',
+  sessionId: 'sessionId',
+  symptomsJson: 'symptomsJson',
+  contextJson: 'contextJson',
+  legacyMemoryKey: 'legacyMemoryKey',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.DiCaseTurnScalarFieldEnum = {
+  id: 'id',
+  caseId: 'caseId',
+  turnIndex: 'turnIndex',
+  retrievalPackId: 'retrievalPackId',
+  routingJson: 'routingJson',
+  inputJson: 'inputJson',
+  outputJson: 'outputJson',
+  safetyAction: 'safetyAction',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.DiCaseEscalationScalarFieldEnum = {
+  id: 'id',
+  caseId: 'caseId',
+  reasonCode: 'reasonCode',
+  urgencyTier: 'urgencyTier',
+  metadataJson: 'metadataJson',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.DiAnalyticsEventScalarFieldEnum = {
+  id: 'id',
+  eventType: 'eventType',
+  caseId: 'caseId',
+  registryId: 'registryId',
+  metadataJson: 'metadataJson',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.DiAnalyticsDailyScalarFieldEnum = {
+  id: 'id',
+  metricDate: 'metricDate',
+  dimensionKey: 'dimensionKey',
+  countsJson: 'countsJson',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.DiCorpusGapTicketScalarFieldEnum = {
+  id: 'id',
+  queryText: 'queryText',
+  locale: 'locale',
+  species: 'species',
+  status: 'status',
+  metadataJson: 'metadataJson',
+  createdAt: 'createdAt',
+  resolvedAt: 'resolvedAt'
+};
+
+exports.Prisma.DiVetCaseReviewScalarFieldEnum = {
+  id: 'id',
+  caseId: 'caseId',
+  vetId: 'vetId',
+  status: 'status',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.DiVetDifferentialOverrideScalarFieldEnum = {
+  id: 'id',
+  reviewId: 'reviewId',
+  registryId: 'registryId',
+  slug: 'slug',
+  rank: 'rank',
+  notes: 'notes',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.DiVetSignOffScalarFieldEnum = {
+  id: 'id',
+  reviewId: 'reviewId',
+  attestation: 'attestation',
+  signedAt: 'signedAt'
+};
+
+exports.Prisma.DiVetGapTicketScalarFieldEnum = {
+  id: 'id',
+  reviewId: 'reviewId',
+  caseId: 'caseId',
+  description: 'description',
+  status: 'status',
+  vkChangeRequestId: 'vkChangeRequestId',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.AiUsageRecordScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   customerId: 'customerId',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  clinicId: 'clinicId',
+  doctorId: 'doctorId',
   feature: 'feature',
   provider: 'provider',
   model: 'model',
@@ -2055,6 +3239,71 @@ exports.Prisma.AiUsageCustomerDailyRollupScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.AiUsageMonthlyRollupScalarFieldEnum = {
+  id: 'id',
+  bucketMonth: 'bucketMonth',
+  dimensionType: 'dimensionType',
+  dimensionId: 'dimensionId',
+  provider: 'provider',
+  model: 'model',
+  requestCount: 'requestCount',
+  successCount: 'successCount',
+  failureCount: 'failureCount',
+  inputTokens: 'inputTokens',
+  outputTokens: 'outputTokens',
+  totalTokens: 'totalTokens',
+  costUsd: 'costUsd',
+  latencyMsSum: 'latencyMsSum',
+  timeoutCount: 'timeoutCount',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AiProviderHealthSnapshotScalarFieldEnum = {
+  id: 'id',
+  provider: 'provider',
+  reachable: 'reachable',
+  latencyMs: 'latencyMs',
+  errorCode: 'errorCode',
+  probedAt: 'probedAt'
+};
+
+exports.Prisma.AiUsageAlertScalarFieldEnum = {
+  id: 'id',
+  alertType: 'alertType',
+  severity: 'severity',
+  message: 'message',
+  metadataJson: 'metadataJson',
+  acknowledged: 'acknowledged',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.AdminAnalyticsScopeScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  scopeLevel: 'scopeLevel',
+  organizationId: 'organizationId',
+  branchId: 'branchId',
+  enabled: 'enabled',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AiAnalyticsReconciliationRunScalarFieldEnum = {
+  id: 'id',
+  runType: 'runType',
+  bucketKey: 'bucketKey',
+  status: 'status',
+  logCount: 'logCount',
+  rollupsUpserted: 'rollupsUpserted',
+  driftUsd: 'driftUsd',
+  driftRequests: 'driftRequests',
+  durationMs: 'durationMs',
+  errorMessage: 'errorMessage',
+  metadataJson: 'metadataJson',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt'
+};
+
 exports.Prisma.AiPromptTemplateScalarFieldEnum = {
   id: 'id',
   key: 'key',
@@ -2107,6 +3356,386 @@ exports.Prisma.AiFollowUpSuggestionScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.AiProviderScalarFieldEnum = {
+  id: 'id',
+  scopeKey: 'scopeKey',
+  tenantId: 'tenantId',
+  branchId: 'branchId',
+  providerKey: 'providerKey',
+  displayName: 'displayName',
+  description: 'description',
+  enabled: 'enabled',
+  priority: 'priority',
+  adapterType: 'adapterType',
+  baseUrl: 'baseUrl',
+  capabilitiesJson: 'capabilitiesJson',
+  configJson: 'configJson',
+  healthScore: 'healthScore',
+  lastHealthCheckAt: 'lastHealthCheckAt',
+  lastConnectionTestAt: 'lastConnectionTestAt',
+  lastConnectionTestOk: 'lastConnectionTestOk',
+  costTier: 'costTier',
+  version: 'version',
+  createdByUserId: 'createdByUserId',
+  updatedByUserId: 'updatedByUserId',
+  deletedAt: 'deletedAt',
+  deletedByUserId: 'deletedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AiModelScalarFieldEnum = {
+  id: 'id',
+  scopeKey: 'scopeKey',
+  tenantId: 'tenantId',
+  branchId: 'branchId',
+  providerId: 'providerId',
+  modelKey: 'modelKey',
+  displayName: 'displayName',
+  modelFamily: 'modelFamily',
+  modelType: 'modelType',
+  contextWindow: 'contextWindow',
+  maxInputTokens: 'maxInputTokens',
+  maxOutputTokens: 'maxOutputTokens',
+  contextWindowSource: 'contextWindowSource',
+  inputCostPerToken: 'inputCostPerToken',
+  outputCostPerToken: 'outputCostPerToken',
+  cachedInputCostPerToken: 'cachedInputCostPerToken',
+  batchInputCostPerToken: 'batchInputCostPerToken',
+  batchOutputCostPerToken: 'batchOutputCostPerToken',
+  currency: 'currency',
+  rateVersion: 'rateVersion',
+  enabled: 'enabled',
+  isDefault: 'isDefault',
+  source: 'source',
+  externalModelId: 'externalModelId',
+  modelCategory: 'modelCategory',
+  extensionId: 'extensionId',
+  capabilitiesJson: 'capabilitiesJson',
+  metadataJson: 'metadataJson',
+  deprecatedAt: 'deprecatedAt',
+  retiredAt: 'retiredAt',
+  version: 'version',
+  createdByUserId: 'createdByUserId',
+  updatedByUserId: 'updatedByUserId',
+  deletedAt: 'deletedAt',
+  deletedByUserId: 'deletedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AiModelRateHistoryScalarFieldEnum = {
+  id: 'id',
+  modelId: 'modelId',
+  rateVersion: 'rateVersion',
+  inputCostPerToken: 'inputCostPerToken',
+  outputCostPerToken: 'outputCostPerToken',
+  cachedInputCostPerToken: 'cachedInputCostPerToken',
+  batchInputCostPerToken: 'batchInputCostPerToken',
+  batchOutputCostPerToken: 'batchOutputCostPerToken',
+  currency: 'currency',
+  effectiveFrom: 'effectiveFrom',
+  effectiveTo: 'effectiveTo',
+  changedByUserId: 'changedByUserId',
+  changeReason: 'changeReason',
+  source: 'source',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.AiApiKeyScalarFieldEnum = {
+  id: 'id',
+  scopeKey: 'scopeKey',
+  tenantId: 'tenantId',
+  branchId: 'branchId',
+  providerId: 'providerId',
+  name: 'name',
+  status: 'status',
+  isPrimary: 'isPrimary',
+  encryptedSecret: 'encryptedSecret',
+  encryptionKeyId: 'encryptionKeyId',
+  encryptionAlgorithm: 'encryptionAlgorithm',
+  secretHint: 'secretHint',
+  expiresAt: 'expiresAt',
+  rotatedAt: 'rotatedAt',
+  revokedAt: 'revokedAt',
+  lastUsedAt: 'lastUsedAt',
+  metadataJson: 'metadataJson',
+  version: 'version',
+  createdByUserId: 'createdByUserId',
+  updatedByUserId: 'updatedByUserId',
+  deletedAt: 'deletedAt',
+  deletedByUserId: 'deletedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AiRouteScalarFieldEnum = {
+  id: 'id',
+  scopeKey: 'scopeKey',
+  tenantId: 'tenantId',
+  branchId: 'branchId',
+  routeKey: 'routeKey',
+  name: 'name',
+  taskType: 'taskType',
+  description: 'description',
+  enabled: 'enabled',
+  priority: 'priority',
+  conditionsJson: 'conditionsJson',
+  primaryProviderId: 'primaryProviderId',
+  primaryModelId: 'primaryModelId',
+  providerChainJson: 'providerChainJson',
+  maxRetries: 'maxRetries',
+  timeoutMs: 'timeoutMs',
+  asyncRequired: 'asyncRequired',
+  maxCostUsd: 'maxCostUsd',
+  fallbackToRules: 'fallbackToRules',
+  version: 'version',
+  createdByUserId: 'createdByUserId',
+  updatedByUserId: 'updatedByUserId',
+  deletedAt: 'deletedAt',
+  deletedByUserId: 'deletedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AiPromptScalarFieldEnum = {
+  id: 'id',
+  scopeKey: 'scopeKey',
+  tenantId: 'tenantId',
+  branchId: 'branchId',
+  promptKey: 'promptKey',
+  version: 'version',
+  taskType: 'taskType',
+  name: 'name',
+  description: 'description',
+  systemBn: 'systemBn',
+  systemEn: 'systemEn',
+  userTemplateBn: 'userTemplateBn',
+  userTemplateEn: 'userTemplateEn',
+  status: 'status',
+  trafficPercent: 'trafficPercent',
+  parentVersionId: 'parentVersionId',
+  variablesSchemaJson: 'variablesSchemaJson',
+  testCasesJson: 'testCasesJson',
+  approvedByUserId: 'approvedByUserId',
+  approvedAt: 'approvedAt',
+  metadataJson: 'metadataJson',
+  createdByUserId: 'createdByUserId',
+  updatedByUserId: 'updatedByUserId',
+  deletedAt: 'deletedAt',
+  deletedByUserId: 'deletedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AiUsageLogScalarFieldEnum = {
+  id: 'id',
+  scopeKey: 'scopeKey',
+  tenantId: 'tenantId',
+  branchId: 'branchId',
+  organizationId: 'organizationId',
+  userId: 'userId',
+  customerId: 'customerId',
+  providerId: 'providerId',
+  modelId: 'modelId',
+  routeId: 'routeId',
+  promptId: 'promptId',
+  failoverRuleId: 'failoverRuleId',
+  taskType: 'taskType',
+  feature: 'feature',
+  providerKey: 'providerKey',
+  modelKey: 'modelKey',
+  inputTokens: 'inputTokens',
+  outputTokens: 'outputTokens',
+  totalTokens: 'totalTokens',
+  costUsd: 'costUsd',
+  billable: 'billable',
+  rateVersion: 'rateVersion',
+  latencyMs: 'latencyMs',
+  success: 'success',
+  errorCode: 'errorCode',
+  isFallback: 'isFallback',
+  fromProviderKey: 'fromProviderKey',
+  requestId: 'requestId',
+  correlationId: 'correlationId',
+  sessionId: 'sessionId',
+  metadataJson: 'metadataJson',
+  retrievalMetadataJson: 'retrievalMetadataJson',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.AiFailoverRuleScalarFieldEnum = {
+  id: 'id',
+  scopeKey: 'scopeKey',
+  tenantId: 'tenantId',
+  branchId: 'branchId',
+  routeId: 'routeId',
+  name: 'name',
+  enabled: 'enabled',
+  priority: 'priority',
+  triggerType: 'triggerType',
+  triggerConfigJson: 'triggerConfigJson',
+  fromProviderId: 'fromProviderId',
+  toProviderId: 'toProviderId',
+  fromModelId: 'fromModelId',
+  toModelId: 'toModelId',
+  action: 'action',
+  actionConfigJson: 'actionConfigJson',
+  version: 'version',
+  createdByUserId: 'createdByUserId',
+  updatedByUserId: 'updatedByUserId',
+  deletedAt: 'deletedAt',
+  deletedByUserId: 'deletedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AiSettingsScalarFieldEnum = {
+  id: 'id',
+  scopeKey: 'scopeKey',
+  tenantId: 'tenantId',
+  branchId: 'branchId',
+  settingsKey: 'settingsKey',
+  category: 'category',
+  settingsJson: 'settingsJson',
+  encryptedSettings: 'encryptedSettings',
+  encryptionKeyId: 'encryptionKeyId',
+  version: 'version',
+  createdByUserId: 'createdByUserId',
+  updatedByUserId: 'updatedByUserId',
+  deletedAt: 'deletedAt',
+  deletedByUserId: 'deletedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AiApiKeyAuditLogScalarFieldEnum = {
+  id: 'id',
+  apiKeyId: 'apiKeyId',
+  providerKey: 'providerKey',
+  action: 'action',
+  actorUserId: 'actorUserId',
+  actorRole: 'actorRole',
+  reason: 'reason',
+  metadataJson: 'metadataJson',
+  ipAddress: 'ipAddress',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.AiMarketplaceExtensionScalarFieldEnum = {
+  id: 'id',
+  scopeKey: 'scopeKey',
+  tenantId: 'tenantId',
+  branchId: 'branchId',
+  extensionKey: 'extensionKey',
+  name: 'name',
+  version: 'version',
+  publisher: 'publisher',
+  description: 'description',
+  adapterType: 'adapterType',
+  providerKey: 'providerKey',
+  manifestJson: 'manifestJson',
+  status: 'status',
+  enabled: 'enabled',
+  signature: 'signature',
+  installedAt: 'installedAt',
+  createdByUserId: 'createdByUserId',
+  updatedByUserId: 'updatedByUserId',
+  deletedAt: 'deletedAt',
+  deletedByUserId: 'deletedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ProviderPresenceScalarFieldEnum = {
+  id: 'id',
+  kind: 'kind',
+  providerId: 'providerId',
+  isOnline: 'isOnline',
+  lastSeenAt: 'lastSeenAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.HealthWorkerProfileScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  displayName: 'displayName',
+  bio: 'bio',
+  certification: 'certification',
+  experienceYears: 'experienceYears',
+  serviceFeeBdt: 'serviceFeeBdt',
+  profilePhotoUrl: 'profilePhotoUrl',
+  phone: 'phone',
+  acceptsHomeVisit: 'acceptsHomeVisit',
+  servicesJson: 'servicesJson',
+  providerStatus: 'providerStatus',
+  verifiedAt: 'verifiedAt',
+  ratingAvg: 'ratingAvg',
+  ratingCount: 'ratingCount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.HealthWorkerProfileAreaScalarFieldEnum = {
+  id: 'id',
+  healthWorkerId: 'healthWorkerId',
+  areaId: 'areaId',
+  priority: 'priority',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FarmScalarFieldEnum = {
+  id: 'id',
+  customerId: 'customerId',
+  name: 'name',
+  type: 'type',
+  subType: 'subType',
+  divisionId: 'divisionId',
+  districtId: 'districtId',
+  upazilaId: 'upazilaId',
+  unionId: 'unionId',
+  villageId: 'villageId',
+  villageName: 'villageName',
+  line1: 'line1',
+  locationLabel: 'locationLabel',
+  coverPhotoUrl: 'coverPhotoUrl',
+  active: 'active',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FarmTypeConfigScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  parentCode: 'parentCode',
+  labelBn: 'labelBn',
+  labelEn: 'labelEn',
+  hintBn: 'hintBn',
+  hintEn: 'hintEn',
+  unit: 'unit',
+  sortOrder: 'sortOrder',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ProviderServiceOfferingScalarFieldEnum = {
+  id: 'id',
+  kind: 'kind',
+  providerId: 'providerId',
+  title: 'title',
+  description: 'description',
+  mode: 'mode',
+  priceBdt: 'priceBdt',
+  durationMinutes: 'durationMinutes',
+  species: 'species',
+  isActive: 'isActive',
+  adminHidden: 'adminHidden',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -2142,7 +3771,8 @@ exports.UserRole = exports.$Enums.UserRole = {
   DOCTOR: 'DOCTOR',
   AI_TECHNICIAN: 'AI_TECHNICIAN',
   SUPPORT: 'SUPPORT',
-  SUPER_ADMIN: 'SUPER_ADMIN'
+  SUPER_ADMIN: 'SUPER_ADMIN',
+  HEALTH_WORKER: 'HEALTH_WORKER'
 };
 
 exports.UserStatus = exports.$Enums.UserStatus = {
@@ -2228,6 +3858,9 @@ exports.MobileUploadPurpose = exports.$Enums.MobileUploadPurpose = {
   CUSTOMER_PROFILE_PHOTO: 'CUSTOMER_PROFILE_PHOTO',
   CUSTOMER_COVER_IMAGE: 'CUSTOMER_COVER_IMAGE',
   ANIMAL_PHOTO: 'ANIMAL_PHOTO',
+  ANIMAL_WEIGHT_SCALE_PHOTO: 'ANIMAL_WEIGHT_SCALE_PHOTO',
+  ANIMAL_WEIGHT_AI_IMAGE: 'ANIMAL_WEIGHT_AI_IMAGE',
+  ANIMAL_WEIGHT_AI_VIDEO: 'ANIMAL_WEIGHT_AI_VIDEO',
   ADMIN_SEMEN_PROVIDER_LOGO: 'ADMIN_SEMEN_PROVIDER_LOGO',
   ADMIN_SEMEN_TEMPLATE_COVER: 'ADMIN_SEMEN_TEMPLATE_COVER',
   ADMIN_SEMEN_TEMPLATE_GALLERY: 'ADMIN_SEMEN_TEMPLATE_GALLERY',
@@ -2328,11 +3961,33 @@ exports.AnimalCategory = exports.$Enums.AnimalCategory = {
   OTHER: 'OTHER'
 };
 
+exports.AnimalWeightMethod = exports.$Enums.AnimalWeightMethod = {
+  TAPE: 'TAPE',
+  SCALE: 'SCALE',
+  AI_CAMERA: 'AI_CAMERA',
+  SMART_SCALE: 'SMART_SCALE'
+};
+
 exports.PregnancyStatus = exports.$Enums.PregnancyStatus = {
   UNKNOWN: 'UNKNOWN',
   NOT_APPLICABLE: 'NOT_APPLICABLE',
   NOT_PREGNANT: 'NOT_PREGNANT',
   PREGNANT: 'PREGNANT'
+};
+
+exports.AnimalWeightMeasurementSource = exports.$Enums.AnimalWeightMeasurementSource = {
+  REGISTRATION: 'REGISTRATION',
+  ANIMAL_DETAIL: 'ANIMAL_DETAIL',
+  FATTENING_BRIDGE: 'FATTENING_BRIDGE',
+  SMART_SCALE: 'SMART_SCALE'
+};
+
+exports.AnimalWeightAiJobStatus = exports.$Enums.AnimalWeightAiJobStatus = {
+  PENDING: 'PENDING',
+  PROCESSING: 'PROCESSING',
+  SUCCEEDED: 'SUCCEEDED',
+  FAILED: 'FAILED',
+  CANCELLED: 'CANCELLED'
 };
 
 exports.FatteningBatchGoalType = exports.$Enums.FatteningBatchGoalType = {
@@ -2967,8 +4622,368 @@ exports.AiKnowledgeAudience = exports.$Enums.AiKnowledgeAudience = {
 exports.AiKnowledgeStatus = exports.$Enums.AiKnowledgeStatus = {
   DRAFT: 'DRAFT',
   IN_REVIEW: 'IN_REVIEW',
+  VET_APPROVAL: 'VET_APPROVAL',
+  CHANGES_REQUESTED: 'CHANGES_REQUESTED',
   PUBLISHED: 'PUBLISHED',
-  DEPRECATED: 'DEPRECATED'
+  DEPRECATED: 'DEPRECATED',
+  REJECTED: 'REJECTED'
+};
+
+exports.AiKnowledgeEvidenceLevel = exports.$Enums.AiKnowledgeEvidenceLevel = {
+  L1: 'L1',
+  L2: 'L2',
+  L3: 'L3',
+  L4: 'L4',
+  L5: 'L5'
+};
+
+exports.AiKnowledgeClinicalRiskTier = exports.$Enums.AiKnowledgeClinicalRiskTier = {
+  LOW: 'LOW',
+  MEDIUM: 'MEDIUM',
+  HIGH: 'HIGH',
+  CRITICAL: 'CRITICAL'
+};
+
+exports.AiKnowledgeEmbeddingStatus = exports.$Enums.AiKnowledgeEmbeddingStatus = {
+  PENDING: 'PENDING',
+  READY: 'READY',
+  FAILED: 'FAILED',
+  NOT_APPLICABLE: 'NOT_APPLICABLE'
+};
+
+exports.AiKnowledgeLicenseType = exports.$Enums.AiKnowledgeLicenseType = {
+  PUBLIC_DOMAIN: 'PUBLIC_DOMAIN',
+  GOVT_OPEN: 'GOVT_OPEN',
+  PURCHASED: 'PURCHASED',
+  SUBSCRIPTION: 'SUBSCRIPTION',
+  PARTNER_MO: 'PARTNER_MO',
+  INTERNAL: 'INTERNAL'
+};
+
+exports.AiKnowledgeSourceClass = exports.$Enums.AiKnowledgeSourceClass = {
+  VETERINARY_TEXTBOOK: 'VETERINARY_TEXTBOOK',
+  CLINICAL_PROTOCOL: 'CLINICAL_PROTOCOL',
+  BPA_GUIDELINE: 'BPA_GUIDELINE',
+  WPA_GUIDELINE: 'WPA_GUIDELINE',
+  GOVT_LIVESTOCK: 'GOVT_LIVESTOCK',
+  VACCINE_SCHEDULE: 'VACCINE_SCHEDULE',
+  MEDICINE_REFERENCE: 'MEDICINE_REFERENCE',
+  FEED_REFERENCE: 'FEED_REFERENCE',
+  BREED_REFERENCE: 'BREED_REFERENCE',
+  EMERGENCY_PROTOCOL: 'EMERGENCY_PROTOCOL'
+};
+
+exports.AiKnowledgeCatalogSourceType = exports.$Enums.AiKnowledgeCatalogSourceType = {
+  PEER_REVIEWED: 'PEER_REVIEWED',
+  GOVT_EXTENSION: 'GOVT_EXTENSION',
+  TEXTBOOK: 'TEXTBOOK',
+  MANUFACTURER_LABEL: 'MANUFACTURER_LABEL',
+  FIELD_TRIAL: 'FIELD_TRIAL',
+  EXPERT_CONSENSUS: 'EXPERT_CONSENSUS',
+  INTERNAL_SOP: 'INTERNAL_SOP'
+};
+
+exports.AiKnowledgeSourceStatus = exports.$Enums.AiKnowledgeSourceStatus = {
+  ACTIVE: 'ACTIVE',
+  DEPRECATED: 'DEPRECATED',
+  RETIRED: 'RETIRED'
+};
+
+exports.AiKnowledgeDocumentMediaType = exports.$Enums.AiKnowledgeDocumentMediaType = {
+  PDF: 'PDF',
+  DOCX: 'DOCX',
+  CSV: 'CSV',
+  JSON: 'JSON',
+  HTML: 'HTML',
+  API_SNAPSHOT: 'API_SNAPSHOT'
+};
+
+exports.AiKnowledgeImportPipelineStage = exports.$Enums.AiKnowledgeImportPipelineStage = {
+  QUEUED: 'QUEUED',
+  INTAKE: 'INTAKE',
+  EXTRACTING: 'EXTRACTING',
+  EXTRACT_COMPLETE: 'EXTRACT_COMPLETE',
+  VALIDATING: 'VALIDATING',
+  NORMALIZING: 'NORMALIZING',
+  DEDUPING: 'DEDUPING',
+  VERSIONING: 'VERSIONING',
+  ROUTING: 'ROUTING',
+  COMPLETED: 'COMPLETED'
+};
+
+exports.AiKnowledgeImportRunStatus = exports.$Enums.AiKnowledgeImportRunStatus = {
+  RUNNING: 'RUNNING',
+  COMPLETED: 'COMPLETED',
+  PARTIAL: 'PARTIAL',
+  FAILED: 'FAILED',
+  CANCELLED: 'CANCELLED'
+};
+
+exports.AiKnowledgeImportJobStage = exports.$Enums.AiKnowledgeImportJobStage = {
+  IMPORT: 'IMPORT',
+  VALIDATE: 'VALIDATE',
+  NORMALIZE: 'NORMALIZE',
+  DEDUP: 'DEDUP',
+  VERSION: 'VERSION',
+  ROUTE: 'ROUTE'
+};
+
+exports.AiKnowledgeImportJobStatus = exports.$Enums.AiKnowledgeImportJobStatus = {
+  QUEUED: 'QUEUED',
+  PROCESSING: 'PROCESSING',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED',
+  RETRY_SCHEDULED: 'RETRY_SCHEDULED'
+};
+
+exports.AiKnowledgeValidationItemStatus = exports.$Enums.AiKnowledgeValidationItemStatus = {
+  PENDING: 'PENDING',
+  PASSED: 'PASSED',
+  FAILED: 'FAILED',
+  WAIVED: 'WAIVED'
+};
+
+exports.AiKnowledgeChunkStage = exports.$Enums.AiKnowledgeChunkStage = {
+  STAGING: 'STAGING',
+  PUBLISHED: 'PUBLISHED'
+};
+
+exports.AiKnowledgeReviewStage = exports.$Enums.AiKnowledgeReviewStage = {
+  EDITORIAL: 'EDITORIAL',
+  VET: 'VET'
+};
+
+exports.AiKnowledgeReviewDecision = exports.$Enums.AiKnowledgeReviewDecision = {
+  APPROVE: 'APPROVE',
+  REQUEST_CHANGES: 'REQUEST_CHANGES',
+  REJECT: 'REJECT'
+};
+
+exports.VkKnowledgeDomain = exports.$Enums.VkKnowledgeDomain = {
+  DISEASE: 'DISEASE',
+  MEDICINE: 'MEDICINE',
+  VACCINE: 'VACCINE',
+  FEED: 'FEED',
+  BREED: 'BREED',
+  REPRODUCTION: 'REPRODUCTION',
+  EMERGENCY: 'EMERGENCY',
+  CLINICAL_PROTOCOL: 'CLINICAL_PROTOCOL',
+  REGULATORY_BD: 'REGULATORY_BD',
+  FARM_MGMT: 'FARM_MGMT'
+};
+
+exports.VkVersionStatus = exports.$Enums.VkVersionStatus = {
+  DRAFT: 'DRAFT',
+  IN_REVIEW: 'IN_REVIEW',
+  VET_APPROVAL: 'VET_APPROVAL',
+  CHANGES_REQUESTED: 'CHANGES_REQUESTED',
+  PUBLISHED: 'PUBLISHED',
+  DEPRECATED: 'DEPRECATED',
+  REJECTED: 'REJECTED'
+};
+
+exports.VkEvidenceAssessmentMethod = exports.$Enums.VkEvidenceAssessmentMethod = {
+  INGEST_HEURISTIC: 'INGEST_HEURISTIC',
+  EDITORIAL_REVIEW: 'EDITORIAL_REVIEW',
+  VET_REVIEW: 'VET_REVIEW',
+  SYSTEMATIC_REVIEW: 'SYSTEMATIC_REVIEW'
+};
+
+exports.VkConfidenceComputedBy = exports.$Enums.VkConfidenceComputedBy = {
+  INGEST_PIPELINE: 'INGEST_PIPELINE',
+  REVIEW_WORKFLOW: 'REVIEW_WORKFLOW',
+  PUBLISH_JOB: 'PUBLISH_JOB',
+  ADMIN_RECOMPUTE: 'ADMIN_RECOMPUTE'
+};
+
+exports.VkReviewStage = exports.$Enums.VkReviewStage = {
+  EDITORIAL: 'EDITORIAL',
+  LANGUAGE_BN: 'LANGUAGE_BN',
+  LANGUAGE_EN: 'LANGUAGE_EN',
+  DOMAIN_LEAD: 'DOMAIN_LEAD',
+  VET: 'VET'
+};
+
+exports.VkChangeRequestSeverity = exports.$Enums.VkChangeRequestSeverity = {
+  MINOR: 'MINOR',
+  MAJOR: 'MAJOR',
+  BLOCKING: 'BLOCKING'
+};
+
+exports.VkChangeRequestStatus = exports.$Enums.VkChangeRequestStatus = {
+  OPEN: 'OPEN',
+  RESOLVED: 'RESOLVED',
+  CANCELLED: 'CANCELLED'
+};
+
+exports.VkGovernanceConflictType = exports.$Enums.VkGovernanceConflictType = {
+  C1: 'C1',
+  C2: 'C2',
+  C3: 'C3',
+  C4: 'C4',
+  C5: 'C5',
+  C6: 'C6'
+};
+
+exports.VkGovernanceConflictStatus = exports.$Enums.VkGovernanceConflictStatus = {
+  OPEN: 'OPEN',
+  ESCALATED: 'ESCALATED',
+  RESOLVED: 'RESOLVED',
+  OVERRIDDEN: 'OVERRIDDEN'
+};
+
+exports.BdFeedAvailability = exports.$Enums.BdFeedAvailability = {
+  WIDELY_AVAILABLE: 'WIDELY_AVAILABLE',
+  SEASONALLY_AVAILABLE: 'SEASONALLY_AVAILABLE',
+  REGIONAL_LIMITED: 'REGIONAL_LIMITED',
+  IMPORT_DEPENDENT: 'IMPORT_DEPENDENT',
+  RARELY_AVAILABLE: 'RARELY_AVAILABLE'
+};
+
+exports.FeedPriceVolatility = exports.$Enums.FeedPriceVolatility = {
+  STABLE: 'STABLE',
+  MODERATE: 'MODERATE',
+  HIGH: 'HIGH',
+  VERY_HIGH: 'VERY_HIGH'
+};
+
+exports.BreedCategory = exports.$Enums.BreedCategory = {
+  LOCAL_DESI: 'LOCAL_DESI',
+  CROSSBRED: 'CROSSBRED',
+  EXOTIC_PURE: 'EXOTIC_PURE',
+  INDIGENOUS_IMPROVED: 'INDIGENOUS_IMPROVED'
+};
+
+exports.ProductionStage = exports.$Enums.ProductionStage = {
+  CALF_PRE_WEANING: 'CALF_PRE_WEANING',
+  CALF_POST_WEANING: 'CALF_POST_WEANING',
+  GROWING: 'GROWING',
+  FATTENING: 'FATTENING',
+  DRY_COW: 'DRY_COW',
+  EARLY_LACTATION: 'EARLY_LACTATION',
+  MID_LACTATION: 'MID_LACTATION',
+  LATE_LACTATION: 'LATE_LACTATION',
+  MAINTENANCE: 'MAINTENANCE',
+  BREEDING: 'BREEDING',
+  PREGNANT: 'PREGNANT',
+  LATE_PREGNANT: 'LATE_PREGNANT',
+  LAYING: 'LAYING',
+  BROODING: 'BROODING',
+  STARTER: 'STARTER',
+  FINISHER: 'FINISHER'
+};
+
+exports.FormulationStatus = exports.$Enums.FormulationStatus = {
+  PENDING: 'PENDING',
+  OPTIMIZING: 'OPTIMIZING',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED',
+  INFEASIBLE: 'INFEASIBLE'
+};
+
+exports.FeedAdvisorSessionState = exports.$Enums.FeedAdvisorSessionState = {
+  CREATED: 'CREATED',
+  CONTEXT_GATHERING: 'CONTEXT_GATHERING',
+  ANALYZING: 'ANALYZING',
+  FORMULATING: 'FORMULATING',
+  COMPLETE: 'COMPLETE',
+  ESCALATED: 'ESCALATED',
+  ABANDONED: 'ABANDONED'
+};
+
+exports.VetCompanyStatus = exports.$Enums.VetCompanyStatus = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+  SUSPENDED: 'SUSPENDED',
+  PENDING_VERIFICATION: 'PENDING_VERIFICATION'
+};
+
+exports.MedicineForm = exports.$Enums.MedicineForm = {
+  TABLET: 'TABLET',
+  CAPSULE: 'CAPSULE',
+  INJECTION: 'INJECTION',
+  POWDER: 'POWDER',
+  LIQUID: 'LIQUID',
+  BOLUS: 'BOLUS',
+  OINTMENT: 'OINTMENT',
+  SPRAY: 'SPRAY',
+  OTHER: 'OTHER'
+};
+
+exports.MedicineContractType = exports.$Enums.MedicineContractType = {
+  SPONSOR: 'SPONSOR',
+  CAMPAIGN: 'CAMPAIGN',
+  ORGANIZATION: 'ORGANIZATION',
+  REGIONAL: 'REGIONAL'
+};
+
+exports.MedicineContractStatus = exports.$Enums.MedicineContractStatus = {
+  DRAFT: 'DRAFT',
+  ACTIVE: 'ACTIVE',
+  PAUSED: 'PAUSED',
+  EXPIRED: 'EXPIRED',
+  CANCELLED: 'CANCELLED'
+};
+
+exports.VkKnowledgeEdgeClass = exports.$Enums.VkKnowledgeEdgeClass = {
+  CLINICAL: 'CLINICAL',
+  NUTRITIONAL: 'NUTRITIONAL',
+  REGULATORY: 'REGULATORY',
+  COMMERCIAL: 'COMMERCIAL',
+  METADATA: 'METADATA'
+};
+
+exports.VkKnowledgeNodeRefType = exports.$Enums.VkKnowledgeNodeRefType = {
+  DISEASE: 'DISEASE',
+  SYMPTOM: 'SYMPTOM',
+  MEDICINE_GENERIC: 'MEDICINE_GENERIC',
+  MEDICINE_BRAND: 'MEDICINE_BRAND',
+  FEED_INGREDIENT: 'FEED_INGREDIENT',
+  FEED_FORMULA: 'FEED_FORMULA',
+  NUTRIENT: 'NUTRIENT',
+  SPECIES: 'SPECIES',
+  BREED: 'BREED',
+  VACCINE: 'VACCINE',
+  CONDITION: 'CONDITION',
+  RISK_FACTOR: 'RISK_FACTOR',
+  OUTBREAK: 'OUTBREAK',
+  REGION: 'REGION',
+  KNOWLEDGE_ENTITY: 'KNOWLEDGE_ENTITY',
+  PROTOCOL: 'PROTOCOL',
+  EMERGENCY: 'EMERGENCY',
+  OTHER: 'OTHER'
+};
+
+exports.VkKnowledgeLinkDirection = exports.$Enums.VkKnowledgeLinkDirection = {
+  DIRECTED: 'DIRECTED',
+  UNDIRECTED: 'UNDIRECTED'
+};
+
+exports.VkKnowledgeLinkStatus = exports.$Enums.VkKnowledgeLinkStatus = {
+  DRAFT: 'DRAFT',
+  IN_REVIEW: 'IN_REVIEW',
+  VET_REVIEW: 'VET_REVIEW',
+  CHANGES_REQUESTED: 'CHANGES_REQUESTED',
+  APPROVED: 'APPROVED',
+  PUBLISHED: 'PUBLISHED',
+  ARCHIVED: 'ARCHIVED',
+  DEPRECATED: 'DEPRECATED',
+  REJECTED: 'REJECTED'
+};
+
+exports.VkKnowledgeLinkSourceSystem = exports.$Enums.VkKnowledgeLinkSourceSystem = {
+  FEED_GRAPH: 'FEED_GRAPH',
+  MEDICINE_GRAPH: 'MEDICINE_GRAPH',
+  DISEASE_GRAPH: 'DISEASE_GRAPH',
+  EDITORIAL: 'EDITORIAL',
+  IMPORT: 'IMPORT',
+  LEGACY_SYMPTOM: 'LEGACY_SYMPTOM'
+};
+
+exports.UvkgSyncConflictStatus = exports.$Enums.UvkgSyncConflictStatus = {
+  OPEN: 'OPEN',
+  AUTO_RESOLVED: 'AUTO_RESOLVED',
+  MANUAL_REQUIRED: 'MANUAL_REQUIRED'
 };
 
 exports.SmartRecommendationType = exports.$Enums.SmartRecommendationType = {
@@ -2986,6 +5001,107 @@ exports.SmartRecommendationStatus = exports.$Enums.SmartRecommendationStatus = {
   DISMISSED: 'DISMISSED',
   COMPLETED: 'COMPLETED',
   SNOOZED: 'SNOOZED'
+};
+
+exports.DiDiseaseCategory = exports.$Enums.DiDiseaseCategory = {
+  INFECTIOUS: 'INFECTIOUS',
+  PARASITIC: 'PARASITIC',
+  METABOLIC: 'METABOLIC',
+  NUTRITIONAL: 'NUTRITIONAL',
+  TOXIC: 'TOXIC',
+  TRAUMA: 'TRAUMA',
+  REPRODUCTIVE: 'REPRODUCTIVE',
+  GENETIC: 'GENETIC',
+  NEOPLASTIC: 'NEOPLASTIC',
+  IDIOPATHIC: 'IDIOPATHIC',
+  OTHER: 'OTHER'
+};
+
+exports.DiNotifiableClass = exports.$Enums.DiNotifiableClass = {
+  NONE: 'NONE',
+  BD_NOTIFIABLE: 'BD_NOTIFIABLE',
+  OIE_LISTED: 'OIE_LISTED',
+  ZOONOTIC: 'ZOONOTIC'
+};
+
+exports.DiDiseaseStatus = exports.$Enums.DiDiseaseStatus = {
+  DRAFT: 'DRAFT',
+  ACTIVE: 'ACTIVE',
+  DEPRECATED: 'DEPRECATED',
+  MERGED: 'MERGED'
+};
+
+exports.DiSymptomAliasType = exports.$Enums.DiSymptomAliasType = {
+  COMMON: 'COMMON',
+  SCIENTIFIC: 'SCIENTIFIC',
+  LEGACY: 'LEGACY'
+};
+
+exports.DiPrevalenceBand = exports.$Enums.DiPrevalenceBand = {
+  RARE: 'RARE',
+  UNCOMMON: 'UNCOMMON',
+  COMMON: 'COMMON',
+  ENDEMIC: 'ENDEMIC'
+};
+
+exports.DiGraphNodeKind = exports.$Enums.DiGraphNodeKind = {
+  DISEASE: 'DISEASE',
+  SYMPTOM: 'SYMPTOM',
+  PROTOCOL: 'PROTOCOL',
+  MEDICINE_GENERIC: 'MEDICINE_GENERIC',
+  VACCINE: 'VACCINE',
+  EMERGENCY: 'EMERGENCY'
+};
+
+exports.DiGraphEdgeStatus = exports.$Enums.DiGraphEdgeStatus = {
+  DRAFT: 'DRAFT',
+  PUBLISHED: 'PUBLISHED',
+  DEPRECATED: 'DEPRECATED'
+};
+
+exports.DiOutbreakSignalSource = exports.$Enums.DiOutbreakSignalSource = {
+  ADMIN: 'ADMIN',
+  OFFICIAL: 'OFFICIAL',
+  SYNDROMIC: 'SYNDROMIC',
+  LEGACY: 'LEGACY'
+};
+
+exports.DiSafetyDecisionAction = exports.$Enums.DiSafetyDecisionAction = {
+  PROCEED: 'PROCEED',
+  BLOCK: 'BLOCK',
+  ESCALATE: 'ESCALATE',
+  EMERGENCY_HANDOFF: 'EMERGENCY_HANDOFF'
+};
+
+exports.DiCaseSessionState = exports.$Enums.DiCaseSessionState = {
+  CREATED: 'CREATED',
+  INTAKE: 'INTAKE',
+  AWAITING_CLARIFICATION: 'AWAITING_CLARIFICATION',
+  ANALYZING: 'ANALYZING',
+  EMERGENCY_TRIAGE: 'EMERGENCY_TRIAGE',
+  COMPLETE: 'COMPLETE',
+  ESCALATED: 'ESCALATED',
+  ABANDONED: 'ABANDONED'
+};
+
+exports.DiAnalyticsEventType = exports.$Enums.DiAnalyticsEventType = {
+  REGISTRY_VIEW: 'REGISTRY_VIEW',
+  SYMPTOM_RESOLVE: 'SYMPTOM_RESOLVE',
+  DIFFERENTIAL_COMPUTE: 'DIFFERENTIAL_COMPUTE',
+  CASE_CREATED: 'CASE_CREATED',
+  CASE_ANALYZE: 'CASE_ANALYZE',
+  SAFETY_BLOCK: 'SAFETY_BLOCK',
+  OUTBREAK_ALERT: 'OUTBREAK_ALERT',
+  VET_REVIEW: 'VET_REVIEW',
+  CORPUS_GAP: 'CORPUS_GAP'
+};
+
+exports.DiVetReviewStatus = exports.$Enums.DiVetReviewStatus = {
+  PENDING: 'PENDING',
+  IN_REVIEW: 'IN_REVIEW',
+  VALIDATED: 'VALIDATED',
+  OVERRIDDEN: 'OVERRIDDEN',
+  CLOSED: 'CLOSED'
 };
 
 exports.AiPromptStatus = exports.$Enums.AiPromptStatus = {
@@ -3006,6 +5122,94 @@ exports.AiAlertStatus = exports.$Enums.AiAlertStatus = {
   DELIVERED: 'DELIVERED',
   DISMISSED: 'DISMISSED',
   SNOOZED: 'SNOOZED'
+};
+
+exports.AiModelFamily = exports.$Enums.AiModelFamily = {
+  gpt: 'gpt',
+  gemini: 'gemini',
+  claude: 'claude',
+  deepseek: 'deepseek',
+  qwen: 'qwen',
+  llama: 'llama',
+  grok: 'grok'
+};
+
+exports.AiModelSource = exports.$Enums.AiModelSource = {
+  BUILTIN: 'BUILTIN',
+  MARKETPLACE: 'MARKETPLACE',
+  EXTERNAL: 'EXTERNAL',
+  VETERINARY: 'VETERINARY',
+  SELF_HOSTED: 'SELF_HOSTED',
+  ADMIN: 'ADMIN',
+  SYNC: 'SYNC'
+};
+
+exports.AiApiKeyStatus = exports.$Enums.AiApiKeyStatus = {
+  PENDING_TEST: 'PENDING_TEST',
+  ACTIVE: 'ACTIVE',
+  ROTATED: 'ROTATED',
+  REVOKED: 'REVOKED',
+  EXPIRED: 'EXPIRED'
+};
+
+exports.AiFailoverTriggerType = exports.$Enums.AiFailoverTriggerType = {
+  HTTP_5XX: 'HTTP_5XX',
+  HTTP_429: 'HTTP_429',
+  TIMEOUT: 'TIMEOUT',
+  RATE_LIMIT: 'RATE_LIMIT',
+  BUDGET_EXCEEDED: 'BUDGET_EXCEEDED',
+  HEALTH_SCORE_LOW: 'HEALTH_SCORE_LOW',
+  CONTENT_POLICY: 'CONTENT_POLICY',
+  PROVIDER_DISABLED: 'PROVIDER_DISABLED'
+};
+
+exports.AiFailoverActionType = exports.$Enums.AiFailoverActionType = {
+  NEXT_PROVIDER: 'NEXT_PROVIDER',
+  DOWNGRADE_MODEL: 'DOWNGRADE_MODEL',
+  RULES_ONLY: 'RULES_ONLY',
+  RETRY_SAME: 'RETRY_SAME',
+  ABORT: 'ABORT'
+};
+
+exports.AiSettingsCategory = exports.$Enums.AiSettingsCategory = {
+  ROUTING: 'ROUTING',
+  BUDGET: 'BUDGET',
+  SECURITY: 'SECURITY',
+  GOVERNANCE: 'GOVERNANCE',
+  FEATURE_FLAGS: 'FEATURE_FLAGS',
+  ENCRYPTION: 'ENCRYPTION'
+};
+
+exports.AiApiKeyAuditAction = exports.$Enums.AiApiKeyAuditAction = {
+  CREATED: 'CREATED',
+  UPDATED: 'UPDATED',
+  DISABLED: 'DISABLED',
+  ENABLED: 'ENABLED',
+  ROTATED: 'ROTATED',
+  TESTED: 'TESTED',
+  REVOKED: 'REVOKED',
+  IMPORTED: 'IMPORTED'
+};
+
+exports.AiExtensionStatus = exports.$Enums.AiExtensionStatus = {
+  DRAFT: 'DRAFT',
+  ACTIVE: 'ACTIVE',
+  DEPRECATED: 'DEPRECATED',
+  DISABLED: 'DISABLED'
+};
+
+exports.ProviderKind = exports.$Enums.ProviderKind = {
+  DOCTOR: 'DOCTOR',
+  AI_TECHNICIAN: 'AI_TECHNICIAN',
+  HEALTH_WORKER: 'HEALTH_WORKER'
+};
+
+exports.ProviderServiceMode = exports.$Enums.ProviderServiceMode = {
+  ONLINE_CONSULTATION: 'ONLINE_CONSULTATION',
+  HOME_VISIT: 'HOME_VISIT',
+  CLINIC_VISIT: 'CLINIC_VISIT',
+  EMERGENCY: 'EMERGENCY',
+  FIELD_SERVICE: 'FIELD_SERVICE'
 };
 
 exports.Prisma.ModelName = {
@@ -3046,6 +5250,8 @@ exports.Prisma.ModelName = {
   AiTechnicianReview: 'AiTechnicianReview',
   AiTechnicianComplaint: 'AiTechnicianComplaint',
   AnimalProfile: 'AnimalProfile',
+  AnimalWeightMeasurement: 'AnimalWeightMeasurement',
+  AnimalWeightAiJob: 'AnimalWeightAiJob',
   FatteningBatch: 'FatteningBatch',
   BatchFeedPlan: 'BatchFeedPlan',
   WeightRecord: 'WeightRecord',
@@ -3128,6 +5334,50 @@ exports.Prisma.ModelName = {
   FeedAnalyticsCache: 'FeedAnalyticsCache',
   LivestockAuditLog: 'LivestockAuditLog',
   AiKnowledgeEntry: 'AiKnowledgeEntry',
+  AiKnowledgeSourceLicense: 'AiKnowledgeSourceLicense',
+  AiKnowledgeSource: 'AiKnowledgeSource',
+  AiKnowledgeSourceDocument: 'AiKnowledgeSourceDocument',
+  AiKnowledgeImportRun: 'AiKnowledgeImportRun',
+  AiKnowledgeImportJob: 'AiKnowledgeImportJob',
+  AiKnowledgeValidationItem: 'AiKnowledgeValidationItem',
+  AiKnowledgeQuarantineRecord: 'AiKnowledgeQuarantineRecord',
+  AiKnowledgeChunk: 'AiKnowledgeChunk',
+  AiKnowledgeEmbeddingChunk: 'AiKnowledgeEmbeddingChunk',
+  AiKnowledgeReview: 'AiKnowledgeReview',
+  AiKnowledgeApproval: 'AiKnowledgeApproval',
+  VkKnowledgeEntity: 'VkKnowledgeEntity',
+  VkKnowledgeVersion: 'VkKnowledgeVersion',
+  VkKnowledgeCitation: 'VkKnowledgeCitation',
+  VkKnowledgeChunk: 'VkKnowledgeChunk',
+  VkKnowledgeEvidence: 'VkKnowledgeEvidence',
+  VkKnowledgeConfidence: 'VkKnowledgeConfidence',
+  VkKnowledgeReview: 'VkKnowledgeReview',
+  VkKnowledgeApproval: 'VkKnowledgeApproval',
+  VkKnowledgeAuditEvent: 'VkKnowledgeAuditEvent',
+  VkKnowledgeChangeRequest: 'VkKnowledgeChangeRequest',
+  VkGovernanceConflict: 'VkGovernanceConflict',
+  VkFeedIngredient: 'VkFeedIngredient',
+  VkNutrientRequirement: 'VkNutrientRequirement',
+  VkToxicFeedAlert: 'VkToxicFeedAlert',
+  VkRationTemplate: 'VkRationTemplate',
+  VkSeasonalFeedCalendar: 'VkSeasonalFeedCalendar',
+  FeedFormulationRequest: 'FeedFormulationRequest',
+  AiFeedAdvisorSession: 'AiFeedAdvisorSession',
+  VkFeedKnowledgeGraphEdge: 'VkFeedKnowledgeGraphEdge',
+  VetCompany: 'VetCompany',
+  MedicineGeneric: 'MedicineGeneric',
+  MedicineBrand: 'MedicineBrand',
+  MedicineContract: 'MedicineContract',
+  MedicineContractBrand: 'MedicineContractBrand',
+  MedicineContractAudit: 'MedicineContractAudit',
+  MedicineRecommendationLog: 'MedicineRecommendationLog',
+  VkMedicineKnowledgeGraphEdge: 'VkMedicineKnowledgeGraphEdge',
+  VkKnowledgeLink: 'VkKnowledgeLink',
+  VkKnowledgeLinkStaging: 'VkKnowledgeLinkStaging',
+  VkKnowledgeLinkReview: 'VkKnowledgeLinkReview',
+  VkKnowledgeLinkApproval: 'VkKnowledgeLinkApproval',
+  VkKnowledgeLinkAuditEvent: 'VkKnowledgeLinkAuditEvent',
+  UvkgSyncConflict: 'UvkgSyncConflict',
   AiSymptomNode: 'AiSymptomNode',
   AiSymptomDiseaseLink: 'AiSymptomDiseaseLink',
   AiSymptomCheckSession: 'AiSymptomCheckSession',
@@ -3135,13 +5385,64 @@ exports.Prisma.ModelName = {
   DewormingRecord: 'DewormingRecord',
   FarmRiskSnapshot: 'FarmRiskSnapshot',
   RegionalOutbreakSignal: 'RegionalOutbreakSignal',
+  DiDiseaseRegistry: 'DiDiseaseRegistry',
+  DiDiseaseAlias: 'DiDiseaseAlias',
+  DiDiseaseSpeciesMatrix: 'DiDiseaseSpeciesMatrix',
+  DiDiseaseVersionPointer: 'DiDiseaseVersionPointer',
+  DiGraphNode: 'DiGraphNode',
+  DiGraphEdge: 'DiGraphEdge',
+  DiGraphEdgeEvidence: 'DiGraphEdgeEvidence',
+  DiSymptomTaxonomy: 'DiSymptomTaxonomy',
+  DiSymptomColloquial: 'DiSymptomColloquial',
+  DiDifferentialRun: 'DiDifferentialRun',
+  DiDifferentialCandidate: 'DiDifferentialCandidate',
+  DiSpeciesProfile: 'DiSpeciesProfile',
+  DiPrevalenceTable: 'DiPrevalenceTable',
+  DiOutbreakSignal: 'DiOutbreakSignal',
+  DiOutbreakAggregate: 'DiOutbreakAggregate',
+  DiOutbreakSubscription: 'DiOutbreakSubscription',
+  DiOutbreakAlertLog: 'DiOutbreakAlertLog',
+  DiSafetyPolicy: 'DiSafetyPolicy',
+  DiSafetyEvaluationLog: 'DiSafetyEvaluationLog',
+  DiCaseSession: 'DiCaseSession',
+  DiCaseTurn: 'DiCaseTurn',
+  DiCaseEscalation: 'DiCaseEscalation',
+  DiAnalyticsEvent: 'DiAnalyticsEvent',
+  DiAnalyticsDaily: 'DiAnalyticsDaily',
+  DiCorpusGapTicket: 'DiCorpusGapTicket',
+  DiVetCaseReview: 'DiVetCaseReview',
+  DiVetDifferentialOverride: 'DiVetDifferentialOverride',
+  DiVetSignOff: 'DiVetSignOff',
+  DiVetGapTicket: 'DiVetGapTicket',
   AiUsageRecord: 'AiUsageRecord',
   AiUsageDailyRollup: 'AiUsageDailyRollup',
   AiUsageUserDailyRollup: 'AiUsageUserDailyRollup',
   AiUsageCustomerDailyRollup: 'AiUsageCustomerDailyRollup',
+  AiUsageMonthlyRollup: 'AiUsageMonthlyRollup',
+  AiProviderHealthSnapshot: 'AiProviderHealthSnapshot',
+  AiUsageAlert: 'AiUsageAlert',
+  AdminAnalyticsScope: 'AdminAnalyticsScope',
+  AiAnalyticsReconciliationRun: 'AiAnalyticsReconciliationRun',
   AiPromptTemplate: 'AiPromptTemplate',
   AiSmartAlert: 'AiSmartAlert',
-  AiFollowUpSuggestion: 'AiFollowUpSuggestion'
+  AiFollowUpSuggestion: 'AiFollowUpSuggestion',
+  AiProvider: 'AiProvider',
+  AiModel: 'AiModel',
+  AiModelRateHistory: 'AiModelRateHistory',
+  AiApiKey: 'AiApiKey',
+  AiRoute: 'AiRoute',
+  AiPrompt: 'AiPrompt',
+  AiUsageLog: 'AiUsageLog',
+  AiFailoverRule: 'AiFailoverRule',
+  AiSettings: 'AiSettings',
+  AiApiKeyAuditLog: 'AiApiKeyAuditLog',
+  AiMarketplaceExtension: 'AiMarketplaceExtension',
+  ProviderPresence: 'ProviderPresence',
+  HealthWorkerProfile: 'HealthWorkerProfile',
+  HealthWorkerProfileArea: 'HealthWorkerProfileArea',
+  Farm: 'Farm',
+  FarmTypeConfig: 'FarmTypeConfig',
+  ProviderServiceOffering: 'ProviderServiceOffering'
 };
 
 /**
