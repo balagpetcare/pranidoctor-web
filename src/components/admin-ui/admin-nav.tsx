@@ -531,6 +531,23 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       },
     ],
   },
+  {
+    id: "free-zone",
+    labelEn: "Free Zone",
+    labelBn: "ফ্রি জোন",
+    titleEn: "Free Zone — free consultations, comments, slots, points and rewards",
+    icon: Stethoscope,
+    children: [
+      { href: "/admin/free-zone", labelBn: "ওভারভিউ", titleEn: "Overview", icon: LayoutDashboard },
+      { href: "/admin/free-zone/questions", labelBn: "ফ্রি প্রশ্ন", titleEn: "Free questions", icon: Inbox },
+      { href: "/admin/free-zone/comments", labelBn: "রিপোর্টকৃত মন্তব্য", titleEn: "Reported comments", icon: MessageSquareWarning },
+      { href: "/admin/free-zone/slots", labelBn: "স্লট ও বুকিং", titleEn: "Slots and bookings", icon: ClipboardList },
+      { href: "/admin/free-zone/points", labelBn: "পয়েন্ট ও লিডারবোর্ড", titleEn: "Points and leaderboard", icon: BarChart3 },
+      { href: "/admin/free-zone-rewards", labelBn: "পুরস্কার ও বিজয়ী", titleEn: "Rewards and winners", icon: ClipboardList },
+      { href: "/admin/free-zone-reviews", labelBn: "রিভিউ মডারেশন", titleEn: "Review moderation", icon: ShieldCheck },
+      { href: "/admin/free-zone-policy", labelBn: "নীতি", titleEn: "Policy", icon: ClipboardList },
+    ],
+  },
 ];
 
 /** Flattened nav items (legacy export); same routes and order as the grouped config. */

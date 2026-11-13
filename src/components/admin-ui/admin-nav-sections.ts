@@ -14,6 +14,7 @@ const SECTION_SPECS: readonly { id: string; titleBn: string; groupIds: readonly 
   { id: "sec-dash", titleBn: "ড্যাশবোর্ড", groupIds: ["overview"] },
   { id: "sec-loc", titleBn: "লোকেশন ও এরিয়া ব্যবস্থাপনা", groupIds: ["location-area"] },
   { id: "sec-med", titleBn: "মেডিকেল টিম", groupIds: ["medical-team"] },
+  { id: "sec-free-zone", titleBn: "ফ্রি জোন", groupIds: ["free-zone"] },
   { id: "sec-ai", titleBn: "এআই অপারেশন", groupIds: ["ai-technician-mgmt"] },
   { id: "sec-ai-center", titleBn: "এআই সেন্টার", groupIds: ["ai-center"] },
   { id: "sec-semen", titleBn: "সিমেন ও ব্রিডিং ব্যবস্থাপনা", groupIds: ["semen-breeding"] },

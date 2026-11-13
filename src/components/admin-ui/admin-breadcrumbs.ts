@@ -25,6 +25,14 @@ const ENTERPRISE_TAB_LABELS: Record<string, string> = {
 };
 
 const EXTRA_SEGMENTS: Record<string, string> = {
+  "free-zone": "ফ্রি জোন",
+  "free-zone-policy": "ফ্রি জোন নীতি",
+  "free-zone-rewards": "পয়েন্ট ও পুরস্কার",
+  "free-zone-reviews": "ফ্রি জোন রিভিউ",
+  questions: "ফ্রি প্রশ্ন",
+  slots: "স্লট ও বুকিং",
+  points: "পয়েন্ট ও লিডারবোর্ড",
+  comments: "রিপোর্টকৃত মন্তব্য",
   "missing-coords": "কোঅর্ডিনেট বিহীন",
   "pending-verification": "অনিরীক্ষিত",
   categories: "ক্যাটাগরি",
