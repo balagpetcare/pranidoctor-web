@@ -9,8 +9,8 @@ export default function DoctorsPage() {
         title="ডাক্তার ব্যবস্থাপনা"
         description="পশুচিকিৎসক প্রোফাইল, যাচাই, অনুমোদন ও সার্ভিস এলাকা। সর্বশেষ আপডেট আগে দেখায়।"
         actions={
-          <AdminActionButton href="/admin/doctors/new" variant="primary">
-            নতুন ডাক্তার
+          <AdminActionButton href="/admin/partner-verifications?role=DOCTOR" variant="primary">
+            ডাক্তারের আবেদন যাচাই
           </AdminActionButton>
         }
       />

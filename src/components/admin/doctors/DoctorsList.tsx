@@ -195,8 +195,8 @@ export function DoctorsList() {
           title="কোনো ডাক্তার নেই"
           description="এই অনুসন্ধানে কিছু মেলেনি।"
           action={
-            <AdminActionButton href="/admin/doctors/new" variant="primary">
-              নতুন ডাক্তার
+            <AdminActionButton href="/admin/partner-verifications?role=DOCTOR" variant="primary">
+              ডাক্তারের আবেদন দেখুন
             </AdminActionButton>
           }
         />
