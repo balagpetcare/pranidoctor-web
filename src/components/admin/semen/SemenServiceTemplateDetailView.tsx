@@ -47,6 +47,16 @@ export function SemenServiceTemplateDetailView({
   const galleryMedia = t.media.filter((m) => m.kind === "GALLERY");
   const videoRows = t.media.filter((m) => m.kind === "VIDEO_UPLOAD" || m.kind === "VIDEO_URL");
   const totalBreedPercent = t.breedMix.reduce((acc, row) => acc + Number(row.percentage || 0), 0);
+  const priceUnset = Number(t.defaultBasePrice || 0) === 0;
+  const readiness = [
+    { label: "কভার ছবি", ok: Boolean(coverMedia) },
+    { label: "গ্যালারি ছবি (কমপক্ষে ১টি)", ok: galleryMedia.some((m) => m.uploadedFileId) },
+    { label: "ভিডিও (ঐচ্ছিক)", ok: videoRows.length > 0, optional: true },
+    { label: "বিস্তারিত বিবরণ", ok: Boolean(t.detailedDescription?.replace(/<[^>]+>/g, "").trim()) },
+    { label: "সতর্কতা / ক্লিনিক্যাল নোট", ok: Boolean(t.warningsContraindications?.replace(/<[^>]+>/g, "").trim()) },
+    { label: "অনুমোদিত", ok: t.approvalStatus === "APPROVED" },
+  ];
+  const readyCount = readiness.filter((r) => r.ok).length;
 
   return (
     <div className="mx-auto max-w-[88rem] space-y-6" lang="bn">
@@ -72,6 +82,12 @@ export function SemenServiceTemplateDetailView({
               {roBlock("ছাড় %", t.defaultDiscountPercent ?? "—")}
               {roBlock("Breed mix total", `${totalBreedPercent.toFixed(2)}%`)}
             </div>
+            {priceUnset ? (
+              <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-100 sm:max-w-md">
+                এই টেমপ্লেটে ডিফল্ট দাম নেই। এআই টেকনিশিয়ান নিজে সিমেনের দাম ও এআই সার্ভিস চার্জ দিয়ে
+                সার্ভিস তৈরি করবেন; মোট দাম = সিমেনের দাম + সার্ভিস চার্জ।
+              </p>
+            ) : null}
           </div>
           {coverMedia?.uploadedFileId ? (
             <div className="overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950">
@@ -133,7 +149,7 @@ export function SemenServiceTemplateDetailView({
 
           <AdminFormSection title="মিডিয়া গ্যালারি">
             {galleryMedia.length === 0 ? (
-              <p className="text-sm text-zinc-500 dark:text-zinc-400">গ্যালারি মিডিয়া পাওয়া যায়নি।</p>
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">গ্যালারি মিডিয়া নেই। সম্পাদনা পেজ থেকে ছবি আপলোড করুন।</p>
             ) : (
               <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
                 {galleryMedia.map((m) =>
@@ -176,6 +192,25 @@ export function SemenServiceTemplateDetailView({
         </div>
 
         <aside className="space-y-4">
+          <AdminFormSection title={`প্রকাশের প্রস্তুতি (${readyCount}/${readiness.length})`}>
+            <ul className="space-y-2 text-sm">
+              {readiness.map((r) => (
+                <li key={r.label} className="flex items-center justify-between gap-2">
+                  <span className="text-zinc-700 dark:text-zinc-200">{r.label}</span>
+                  <AdminBadge variant={r.ok ? "success" : r.optional ? "neutral" : "warning"}>
+                    {r.ok ? "সম্পন্ন" : r.optional ? "ঐচ্ছিক" : "বাকি"}
+                  </AdminBadge>
+                </li>
+              ))}
+            </ul>
+            <a
+              href={`/admin/semen-service-templates/${t.id}/edit`}
+              className="mt-3 inline-block text-sm font-medium text-emerald-800 underline dark:text-emerald-400"
+            >
+              ছবি/ভিডিও আপলোড ও সম্পাদনা →
+            </a>
+          </AdminFormSection>
+
           <AdminFormSection title="স্ট্যাটাস ও মেটাডেটা">
             <div className="space-y-2">
               {roBlock("টেমপ্লেট আইডি", <span className="font-mono text-xs break-all">{t.id}</span>)}

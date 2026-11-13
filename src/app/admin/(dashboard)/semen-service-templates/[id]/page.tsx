@@ -16,7 +16,7 @@ export default async function SemenServiceTemplateDetailPage(props: PageProps) {
     <div className="mx-auto max-w-7xl space-y-6" lang="bn">
       <AdminPageHeader
         title={template.internalName}
-        description="Enterprise read view with veterinary information architecture, media gallery, and metadata insights."
+        description="সিমেন সেবা টেমপ্লেটের বিস্তারিত — জাত, সাপ্লায়ার, মিডিয়া ও প্রকাশের প্রস্তুতি।"
         actions={
           <>
             <AdminActionButton href={`/admin/semen-service-templates/${id}/edit`} variant="primary">
