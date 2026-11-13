@@ -92,8 +92,8 @@ export function AdminDashboardDoctorStatsSection({
             </li>
           </ul>
           <div className="mt-4">
-            <AdminActionButton href="/admin/doctors/new" variant="primary">
-              নতুন ডাক্তার
+            <AdminActionButton href="/admin/partner-verifications?role=DOCTOR" variant="primary">
+              ডাক্তারের আবেদন যাচাই
             </AdminActionButton>
           </div>
         </AdminFormSection>

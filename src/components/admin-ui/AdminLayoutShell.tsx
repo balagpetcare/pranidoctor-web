@@ -109,7 +109,7 @@ function AdminLayoutShellInner({
         <Toaster
           richColors
           closeButton
-          position="top-center"
+          position="top-right"
           theme={appearance === "system" ? "system" : appearance}
         />
       </div>

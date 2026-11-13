@@ -54,10 +54,10 @@ export function AdminDashboardQuickActionsSection() {
           subtitle="তালিকা ও বরাদ্দ"
         />
         <QuickActionCard
-          href="/admin/doctors/new"
+          href="/admin/partner-verifications"
           icon={Plus}
-          title="নতুন ডাক্তার"
-          subtitle="প্রোফাইল তৈরি"
+          title="আবেদন যাচাই"
+          subtitle="ডাক্তার, এআই ও স্বাস্থ্যকর্মী"
         />
         <QuickActionCard
           href="/admin/doctors"
