@@ -681,6 +681,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     icon: Leaf,
     children: [
       { href: "/admin/feed-engine/qurbani", labelBn: "কোরবানি প্রকল্প", titleEn: "Qurbani fattening project", icon: Leaf },
+      { href: "/admin/animal-weight", labelBn: "প্রাণীর ওজন সেটিং", titleEn: "Animal weight settings", icon: ClipboardList },
       { href: "/admin/feed-engine/requirement-sets", labelBn: "চাহিদা সহগ-সেট", titleEn: "Requirement coefficient sets", icon: ClipboardList },
       { href: "/admin/feed-engine/prices", labelBn: "মূল দাম তালিকা", titleEn: "Main price table", icon: ListTree },
       { href: "/admin/feed-engine/price-requests", labelBn: "দাম প্রস্তাব অনুমোদন", titleEn: "Price proposals", icon: Inbox },

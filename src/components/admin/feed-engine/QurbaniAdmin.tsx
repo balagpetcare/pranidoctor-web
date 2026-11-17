@@ -135,14 +135,9 @@ export function QurbaniAdmin() {
         <div className="grid gap-3 md:grid-cols-2">
           <RangeInput title="মাংসের হার (জীবিত ওজনের %)" value={cfg.meatYieldPercent} onChange={(r) => setCfg({ ...cfg, meatYieldPercent: r })} />
           <RangeInput title="মাংসের দাম (টাকা/কেজি)" value={cfg.meatPriceTkPerKg} onChange={(r) => setCfg({ ...cfg, meatPriceTkPerKg: r })} />
-          <label className={label}>
-            <span>ফিতার ওজনে ভুলের সীমা (± %)</span>
-            <input className={input} type="number" min={0} max={30} value={cfg.weightErrorPercent} onChange={(e) => setCfg({ ...cfg, weightErrorPercent: Number(e.target.value) })} />
-          </label>
-          <label className={label}>
-            <span>ফিতার সূত্রের ভাজক (সেমি; ওজন = ঘের² × দৈর্ঘ্য ÷ ভাজক)</span>
-            <input className={input} type="number" value={cfg.tapeDivisor} onChange={(e) => setCfg({ ...cfg, tapeDivisor: Number(e.target.value) })} />
-          </label>
+          <p className="text-xs text-zinc-500 md:col-span-2">
+            ওজন এখন আলাদা "প্রাণীর ওজন সেটিং" পাতা থেকে ঠিক হয় (ফিতার সূত্র, মেয়াদ, কম-বেশির সীমা)। কোরবানির জন্য ওজনের মেয়াদ সেখানকার "মোটাতাজাকরণ" ঘরে।
+          </p>
         </div>
       </AdminFormSection>
 
