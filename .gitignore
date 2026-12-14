@@ -50,3 +50,6 @@ build.log
 *.bak
 *.patch
 tsconfig.tmpcheck.tsbuildinfo
+
+.phase2-build.log
+.*.log
