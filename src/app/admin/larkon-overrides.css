@@ -1,0 +1,48 @@
+/* Prani Doctor adaptations on top of larkon-shell.css (loaded after it). */
+#pd-admin-root {
+  --bs-font-sans-serif: var(--font-pd-admin-inter), var(--font-pd-admin-hind), "Hind Siliguri", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --bs-body-font-family: var(--bs-font-sans-serif);
+  font-family: var(--bs-body-font-family);
+  background-color: var(--bs-body-bg);
+  color: var(--bs-body-color);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+#pd-admin-root .collapse:not(.show) { display: none; }
+#pd-admin-root .main-nav ul { list-style: none; margin: 0; padding: 0; }
+#pd-admin-root .main-nav .navbar-nav { display: flex; flex-direction: column; }
+#pd-admin-root .main-nav .nav-link,
+#pd-admin-root .main-nav .sub-nav-link { text-decoration: none; cursor: pointer; background: transparent; border: 0; width: 100%; text-align: left; }
+#pd-admin-root .main-nav .scrollbar { overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; }
+#pd-admin-root .main-nav .nav-icon svg { width: 1.375rem; height: 1.375rem; }
+#pd-admin-root .main-nav .menu-arrow svg { width: 1rem; height: 1rem; }
+#pd-admin-root .pd-brand-mark { align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: var(--bs-primary); color: #fff; flex-shrink: 0; }
+#pd-admin-root .logo-box .pd-brand { display: inline-flex; align-items: center; gap: 10px; text-align: left; line-height: 1.2; vertical-align: middle; text-decoration: none; color: inherit; }
+#pd-admin-root .topbar .navbar-header { height: var(--bs-topbar-height); padding: 0 1.5rem; }
+#pd-admin-root .topbar .topbar-button svg { width: 1.5rem; height: 1.5rem; }
+#pd-admin-root .topbar .button-toggle-menu svg { width: 1.5rem; height: 1.5rem; }
+#pd-admin-root .wrapper .page-content > .pd-content { padding: 0 1.5rem; }
+#pd-admin-root .pd-backdrop { position: fixed; inset: 0; z-index: 1050; background: rgb(0 0 0 / 0.5); }
+#pd-admin-root .page-title-box { padding-top: 0.25rem; }
+#pd-admin-root .footer a { text-decoration: none; }
+@media (max-width: 1140px) {
+  #pd-admin-root .topbar { padding-left: 0; }
+  #pd-admin-root .topbar .navbar-header { padding: 0 0.75rem; }
+}
+#pd-admin-root .main-nav .nav-link { position: relative; }
+#pd-admin-root .main-nav .logo-box .logo-lg { height: auto; }
+#pd-admin-root .main-nav .logo-box .logo-sm { height: auto; }
+#pd-admin-root .main-nav .logo-box .pd-brand-text { font-size: 15px; font-weight: 700; color: var(--bs-headings-color, #313b5e); }
+#pd-admin-root .main-nav .logo-box .pd-brand-sub { font-size: 11px; opacity: 0.7; }
+#pd-admin-root[data-bs-theme="dark"] .main-nav .logo-box .pd-brand-text { color: #fff; }
+/* Tailwind v4 ships a `.collapse { visibility: collapse }` utility that clashes with Larkon's Bootstrap-style .collapse. */
+#pd-admin-root .collapse { visibility: visible; }
+#pd-admin-root .logo-box .logo-lg { display: inline-flex; align-items: center; gap: 10px; }
+#pd-admin-root .logo-box .logo-lg .pd-brand-mark { display: inline-flex; }
+#pd-admin-root[data-menu-size="condensed"] .main-nav .logo-box .logo-sm { display: inline-flex; }
+#pd-admin-root .app-search .pd-larkon-search {
+  background: var(--bs-topbar-search-bg);
+  border-color: transparent;
+  color: var(--bs-body-color);
+  height: 42px;
+}

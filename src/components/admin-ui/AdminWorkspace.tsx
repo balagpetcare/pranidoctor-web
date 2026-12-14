@@ -12,9 +12,7 @@ export type AdminWorkspaceProps = Readonly<{
   contained?: boolean;
 }>;
 
-/**
- * Scrollable main workspace: breadcrumb rail + page content column.
- */
+/** Larkon content area: `.pd-content` (container-fluid) with a `.page-title-box` breadcrumb row. */
 export function AdminWorkspace({
   children,
   pathname,
@@ -22,28 +20,12 @@ export function AdminWorkspace({
   contained = true,
 }: AdminWorkspaceProps) {
   return (
-    <main
-      id="pd-admin-workspace"
-      className={cn(
-        "min-h-0 flex-1 overflow-y-auto overflow-x-hidden bg-[var(--pd-admin-main-bg)]",
-        className,
-      )}
-    >
-      <div className="border-b border-[var(--pd-admin-border)] bg-[var(--pd-admin-topbar-bg)]/60 px-4 py-2 sm:px-6 lg:px-8">
-        {contained ? (
-          <div className="mx-auto w-full max-w-[1600px]">
-            <AdminBreadcrumb pathname={pathname} />
-          </div>
-        ) : (
+    <main id="pd-admin-workspace" className={cn("pd-content", className)}>
+      <div className={cn("mx-auto w-full", contained && "max-w-[1600px]")}>
+        <div className="page-title-box">
           <AdminBreadcrumb pathname={pathname} />
-        )}
-      </div>
-      <div className="p-4 sm:p-6 lg:p-8">
-        {contained ? (
-          <div className="mx-auto w-full max-w-[1600px]">{children}</div>
-        ) : (
-          children
-        )}
+        </div>
+        {children}
       </div>
     </main>
   );

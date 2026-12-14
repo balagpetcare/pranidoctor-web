@@ -1,0 +1,35 @@
+export type PortalApiResult<T> = { ok: true; data: T } | { ok: false; code: string; message: string; status: number };
+
+/** Calls the portal API through the BFF proxy (cookies are sent automatically). */
+export async function portalFetch<T>(path: string, init?: RequestInit): Promise<PortalApiResult<T>> {
+  try {
+    const res = await fetch(`/api/portal/${path}`, {
+      ...init,
+      credentials: "same-origin",
+      headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
+    });
+    const body = (await res.json().catch(() => null)) as
+      | { ok?: boolean; data?: T; error?: { code?: string; message?: string } }
+      | null;
+    if (res.ok && body?.ok) return { ok: true, data: body.data as T };
+    const code = body?.error?.code ?? "ERROR";
+    // The server ended the session (logout elsewhere, suspension, expiry): go back to sign-in instead of showing broken pages.
+    if (res.status === 401 && code === "STEP_UP_REQUIRED" && typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("portal-step-up-required"));
+    }
+    if (res.status === 401 && (code === "SESSION_ENDED" || (code === "UNAUTHORIZED" && !path.startsWith("auth/"))) && typeof window !== "undefined") {
+      window.location.assign("/portal/login");
+    }
+    return {
+      ok: false,
+      status: res.status,
+      code,
+      message: body?.error?.message ?? "কিছু একটা ভুল হয়েছে।",
+    };
+  } catch {
+    return { ok: false, status: 0, code: "NETWORK", message: "সংযোগ করা যায়নি। আবার চেষ্টা করুন।" };
+  }
+}
+
+export const post = <T,>(path: string, body?: unknown) =>
+  portalFetch<T>(path, { method: "POST", body: body === undefined ? undefined : JSON.stringify(body) });

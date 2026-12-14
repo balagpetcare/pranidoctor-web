@@ -1,0 +1,10 @@
+"use client";
+
+import { useState } from "react";
+import { post } from "@/lib/portal/api";
+import { PortalDataView } from "@/components/portal/PortalDataView";
+export default function Page() {
+  const [licenseNumber, setLicenseNumber] = useState(""); const [submittedName, setSubmittedName] = useState(""); const [recommendedStatus, setRecommendedStatus] = useState("ACTIVE"); const [note, setNote] = useState(""); const [message, setMessage] = useState(""); const [busy, setBusy] = useState(false);
+  async function submit(e: React.FormEvent) { e.preventDefault(); setBusy(true); setMessage(""); const r = await post("council/registry", { licenseNumber, submittedName, recommendedStatus, note }); setBusy(false); setMessage(r.ok ? "রেজিস্ট্রি জমা হয়েছে।" : r.message); }
+  return <section className="space-y-5"><h1 className="text-xl font-semibold">ডাক্তার রেজিস্ট্রি</h1><form onSubmit={submit} className="space-y-3 rounded-lg border border-zinc-200 bg-white p-4"><h2 className="font-medium">নতুন রেজিস্ট্রি জমা</h2><input required maxLength={64} value={licenseNumber} onChange={e => setLicenseNumber(e.target.value)} placeholder="লাইসেন্স নম্বর" className="w-full rounded-md border p-2" /><input maxLength={160} value={submittedName} onChange={e => setSubmittedName(e.target.value)} placeholder="নাম (ঐচ্ছিক)" className="w-full rounded-md border p-2" /><select value={recommendedStatus} onChange={e => setRecommendedStatus(e.target.value)} className="w-full rounded-md border p-2"><option value="ACTIVE">সক্রিয় সুপারিশ</option><option value="SUSPENDED">স্থগিত সুপারিশ</option><option value="REVOKED">বাতিল সুপারিশ</option></select><textarea maxLength={2000} value={note} onChange={e => setNote(e.target.value)} placeholder="নোট (ঐচ্ছিক)" className="min-h-20 w-full rounded-md border p-2" /><button disabled={busy} className="rounded-md bg-emerald-700 px-4 py-2 text-white disabled:opacity-50">জমা দিন</button>{message ? <p role="status" className="text-sm">{message}</p> : null}</form><PortalDataView endpoint="council/registry" title="জমা দেওয়া রেকর্ড" /></section>;
+}

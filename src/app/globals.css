@@ -1,5 +1,20 @@
 @import "tailwindcss";
 
+/*
+ * `dark:` follows the admin theme toggle (data-bs-theme on #pd-admin-root) and otherwise
+ * falls back to the OS preference, so non-admin areas keep their previous behaviour.
+ */
+@custom-variant dark {
+  &:where([data-bs-theme="dark"], [data-bs-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:not([data-bs-theme="light"], [data-bs-theme="light"] *)) {
+      @slot;
+    }
+  }
+}
+
 :root {
   --background: #ffffff;
   --foreground: #171717;

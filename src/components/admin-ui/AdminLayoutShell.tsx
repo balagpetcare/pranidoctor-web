@@ -38,13 +38,27 @@ function AdminLayoutShellInner({
   }
   const sectionTitle = getSectionTitleFromPath(pathname);
   const authLoading = status === "loading";
-  const {
-    appearance,
-    sidebarMode,
-    sidebarTheme,
-    contentWidth,
-    footerVisible,
-  } = useAdminTheme();
+  const { appearance, sidebarMode, contentWidth, setSidebarMode } = useAdminTheme();
+
+  const [systemDark, setSystemDark] = useState(false);
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const dark = window.matchMedia("(prefers-color-scheme: dark)");
+    const small = window.matchMedia("(max-width: 1140px)");
+    const sync = () => {
+      setSystemDark(dark.matches);
+      setNarrow(small.matches);
+    };
+    sync();
+    dark.addEventListener("change", sync);
+    small.addEventListener("change", sync);
+    return () => {
+      dark.removeEventListener("change", sync);
+      small.removeEventListener("change", sync);
+    };
+  }, []);
+  const isDark = appearance === "dark" || (appearance === "system" && systemDark);
+  const menuSize = narrow ? "hidden" : sidebarMode === "collapsed" ? "condensed" : "default";
 
   const navGroups = useMemo(() => {
     const base = filterAdminNavGroups(ADMIN_NAV_GROUPS);
@@ -66,51 +80,51 @@ function AdminLayoutShellInner({
       data-pd-admin="shell"
       data-enterprise={isEnterprise ? "true" : "false"}
       data-admin-appearance={appearance}
-      data-sidebar-mode={sidebarMode}
-      data-sidebar-theme={sidebarTheme}
+      data-bs-theme={isDark ? "dark" : "light"}
+      data-menu-color={isDark ? "dark" : "light"}
+      data-topbar-color={isDark ? "dark" : "light"}
+      data-menu-size={menuSize}
       data-content-width={contentWidth}
-      data-footer-visible={footerVisible ? "true" : "false"}
-      className="flex h-[100dvh] min-h-0 overflow-hidden bg-[var(--pd-admin-app-bg)] text-[var(--pd-admin-app-fg)]"
+      className={cn(mobileOpen && "sidebar-enable")}
     >
-      {mobileOpen ? (
-        <button
-          type="button"
-          className="fixed inset-0 z-40 bg-black/40 md:hidden"
-          aria-label="মেনু বন্ধ করুন"
-          onClick={() => setMobileOpen(false)}
-        />
-      ) : null}
-
-      <AdminSidebar
-        className={cn(
-          "fixed inset-y-0 left-0 z-50 transition-[transform,width] duration-200 md:static md:z-auto md:translate-x-0",
-          mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0",
-        )}
-        groups={navGroups}
-        pathname={pathname}
-        onCloseMobile={() => setMobileOpen(false)}
-        onSignOut={() => void logout("manual")}
-      />
-
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <div className="wrapper">
         <AdminTopbar
           sectionTitle={sectionTitle}
           navGroups={navGroups}
-          onOpenMobileMenu={() => setMobileOpen(true)}
+          isDark={isDark}
+          onToggleMenu={() => {
+            if (narrow) setMobileOpen((v) => !v);
+            else setSidebarMode(sidebarMode === "collapsed" ? "expanded" : "collapsed");
+          }}
           onSignOut={() => void logout("manual")}
         />
-        <AdminWorkspace
+        <AdminSidebar
+          groups={navGroups}
           pathname={pathname}
-          contained={contentWidth === "contained" && !isEnterprise}
-        >
-          {children}
-        </AdminWorkspace>
-        <AdminFooter />
+          onNavigate={() => setMobileOpen(false)}
+        />
+        {mobileOpen ? (
+          <button
+            type="button"
+            className="pd-backdrop"
+            aria-label="মেনু বন্ধ করুন"
+            onClick={() => setMobileOpen(false)}
+          />
+        ) : null}
+        <div className="page-content">
+          <AdminWorkspace
+            pathname={pathname}
+            contained={contentWidth === "contained" && !isEnterprise}
+          >
+            {children}
+          </AdminWorkspace>
+          <AdminFooter />
+        </div>
         <Toaster
           richColors
           closeButton
           position="top-right"
-          theme={appearance === "system" ? "system" : appearance}
+          theme={isDark ? "dark" : "light"}
         />
       </div>
     </div>
