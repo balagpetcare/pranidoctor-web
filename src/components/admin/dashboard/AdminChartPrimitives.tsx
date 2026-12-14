@@ -1,4 +1,7 @@
+"use client";
+
 import { cn } from "@/lib/cn";
+import { useAdminI18n } from "@/lib/admin-i18n/AdminLanguageProvider";
 
 export type AdminChartSlice = {
   key: string;
@@ -29,12 +32,13 @@ export type AdminBarChartProps = {
 export function AdminBarChart({
   slices,
   className,
-  emptyLabel = "কোনো ডেটা নেই",
+  emptyLabel,
 }: AdminBarChartProps) {
+  const { t, n } = useAdminI18n();
   const total = slices.reduce((sum, s) => sum + s.value, 0);
   if (total === 0) {
     return (
-      <p className="py-8 text-center text-sm text-[var(--pd-admin-muted)]">{emptyLabel}</p>
+      <p className="py-8 text-center text-sm text-[var(--pd-admin-muted)]">{emptyLabel ?? t("dash.noData")}</p>
     );
   }
 
@@ -48,8 +52,8 @@ export function AdminBarChart({
             <div className="mb-1 flex items-center justify-between gap-2 text-sm">
               <span className="truncate text-zinc-800 dark:text-zinc-200">{slice.label}</span>
               <span className="shrink-0 tabular-nums text-zinc-600 dark:text-zinc-400">
-                {slice.value.toLocaleString("en-BD")}{" "}
-                <span className="text-xs">({pct}%)</span>
+                {n(slice.value)}{" "}
+                <span className="text-xs">({n(pct)}%)</span>
               </span>
             </div>
             <div className="h-2 overflow-hidden rounded-full bg-[#eef2f7] dark:bg-zinc-800">
@@ -79,10 +83,11 @@ export function AdminDonutChart({
   centerLabel,
   centerValue,
 }: AdminDonutChartProps) {
+  const { t, n } = useAdminI18n();
   const total = slices.reduce((sum, s) => sum + s.value, 0);
   if (total === 0) {
     return (
-      <p className="py-8 text-center text-sm text-[var(--pd-admin-muted)]">কোনো ডেটা নেই</p>
+      <p className="py-8 text-center text-sm text-[var(--pd-admin-muted)]">{t("dash.noData")}</p>
     );
   }
 
@@ -109,7 +114,7 @@ export function AdminDonutChart({
           background: `conic-gradient(${gradientStops})`,
         }}
         role="img"
-        aria-label={centerLabel ?? "চার্ট"}
+        aria-label={centerLabel ?? t("chart.charts")}
       >
         <div className="absolute inset-4 flex flex-col items-center justify-center rounded-full bg-[var(--pd-admin-surface)] text-center dark:bg-zinc-900">
           {centerValue ? (
@@ -118,7 +123,7 @@ export function AdminDonutChart({
             </span>
           ) : null}
           {centerLabel ? (
-            <span className="text-[10px] uppercase tracking-wide text-zinc-500">{centerLabel}</span>
+            <span className="text-[11px] text-[var(--pd-admin-muted)]">{centerLabel}</span>
           ) : null}
         </div>
       </div>
@@ -134,7 +139,7 @@ export function AdminDonutChart({
             />
             <span className="truncate text-zinc-800 dark:text-zinc-200">{slice.label}</span>
             <span className="ms-auto tabular-nums text-zinc-600 dark:text-zinc-400">
-              {slice.value.toLocaleString("en-BD")}
+              {n(slice.value)}
             </span>
           </li>
         ))}

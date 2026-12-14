@@ -13,8 +13,10 @@ import { AdminPageHeader } from "@/components/admin-ui/AdminPageHeader";
 
 import { MODE_BN, REPRO_BN, SEX_BN, StatusBadge, UH_BN, apiSend, bandsOf, dangerBtn, dateOnly, inputCls, smallBtn, speciesName, useApi, useFlash, type DewormCatalog, type DewormRule, type DewormVersion, type RuleStatus } from "./api";
 import { Field, Toolbar, autoCode, humanDays } from "../vaccination/ui";
+import { reviewHref } from "./verification-shared";
+import { adminConfirm } from "@/components/admin-ui/admin-dialogs";
 
-function summary(v: DewormVersion, gname: (c: string) => string, speciesOf: (c: string[]) => string): string[] {
+export function summary(v: DewormVersion, gname: (c: string) => string, speciesOf: (c: string[]) => string): string[] {
   const out: string[] = [];
   out.push(`${speciesOf(v.groupCodes)}গ্রুপ: ${v.groupCodes.map(gname).join(", ") || "—"} • লিঙ্গ: ${SEX_BN[v.sex]} • ${MODE_BN[v.scheduleMode]}`);
   if (v.minAgeDays !== null || v.maxAgeDays !== null) out.push(`বয়স: ${v.minAgeDays !== null ? humanDays(v.minAgeDays) : "—"} থেকে ${v.maxAgeDays !== null ? humanDays(v.maxAgeDays) : "সীমাহীন"}`);
@@ -27,14 +29,16 @@ function summary(v: DewormVersion, gname: (c: string) => string, speciesOf: (c: 
   return out;
 }
 
+/** Status changes that matter clinically (review, approval, activation, withdrawal) now live in the verification center. */
 const TRANSITIONS: Record<RuleStatus, [RuleStatus, string][]> = {
-  DRAFT: [["IN_REVIEW", "রিভিউতে পাঠান"]],
-  IN_REVIEW: [["APPROVED", "অনুমোদন করুন"], ["DRAFT", "ড্রাফটে ফেরত"]],
-  APPROVED: [["ACTIVE", "সক্রিয় করুন"], ["DRAFT", "ড্রাফটে ফেরত"]],
-  ACTIVE: [["WITHDRAWN", "বাতিল করুন"]],
+  DRAFT: [],
+  IN_REVIEW: [],
+  APPROVED: [],
+  ACTIVE: [],
   SUPERSEDED: [],
   WITHDRAWN: [],
 };
+const REVIEW_LABEL: Partial<Record<RuleStatus, string>> = { DRAFT: "রিভিউয়ে জমা দিন", IN_REVIEW: "রিভিউ পেজ", APPROVED: "চালু করুন", ACTIVE: "ইতিহাস / প্রত্যাহার" };
 
 type ImportReport = {
   dryRun: boolean;
@@ -140,8 +144,9 @@ export function DewormingRules() {
                     {v.effectiveFrom ? <span className="text-xs text-[var(--pd-admin-muted)]">কার্যকর {dateOnly(v.effectiveFrom)}{v.effectiveUntil ? ` – ${dateOnly(v.effectiveUntil)}` : ""}</span> : null}
                     <span className="ml-auto flex flex-wrap gap-1">
                       {v.status === "DRAFT" ? <Link className={smallBtn} href={`/admin/deworming/rules/${r.id}/versions/${v.id}`}>সম্পাদনা</Link> : null}
+                      {REVIEW_LABEL[v.status] ? <Link href={reviewHref("RULE_VERSION", v.id)} className={smallBtn}>{REVIEW_LABEL[v.status]}</Link> : null}
                       {TRANSITIONS[v.status].map(([to, label]) => <button key={to} className={smallBtn} disabled={busy} onClick={() => setTrans({ v, to, label, from: new Date().toISOString().slice(0, 10) })}>{label}</button>)}
-                      {v.status === "DRAFT" ? <button className={dangerBtn} disabled={busy} onClick={() => { if (confirm("এই ড্রাফট মুছবেন?")) void run(() => apiSend(`/rule-versions/${v.id}`, "DELETE"), "মুছে ফেলা হয়েছে", rules.reload); }}>মুছুন</button> : null}
+                      {v.status === "DRAFT" ? <button className={dangerBtn} disabled={busy} onClick={async () => { if (await adminConfirm("এই ড্রাফট মুছবেন?")) void run(() => apiSend(`/rule-versions/${v.id}`, "DELETE"), "মুছে ফেলা হয়েছে", rules.reload); }}>মুছুন</button> : null}
                     </span>
                   </div>
                   <ul className="mt-2 list-disc space-y-0.5 pl-5 text-xs text-[var(--pd-admin-muted)]">{summary(v, gname, speciesOf).map((l, i) => <li key={i}>{l}</li>)}</ul>
@@ -164,7 +169,7 @@ export function DewormingRules() {
 
       {showImport ? (
         <AdminModal title="রুল প্যাক ইমপোর্ট" description="ক্লিনিক্যাল টিমের JSON ফাইল। আগে ‘যাচাই (ড্রাই-রান)’ করুন। ইমপোর্ট শুধু ড্রাফট তৈরি করে — কিছুই সক্রিয় করে না।" onClose={() => setShowImport(false)}
-          footer={<div className="flex flex-wrap justify-end gap-2"><AdminActionButton variant="secondary" disabled={!packText} onClick={() => void doImport(true)}>যাচাই (ড্রাই-রান)</AdminActionButton><AdminActionButton disabled={!packText || !report || !report.dryRun || report.structuralErrors.length > 0} onClick={() => { if (confirm("ড্রাফট হিসেবে ইমপোর্ট করবেন?")) void doImport(false); }}>ইমপোর্ট করুন</AdminActionButton></div>}>
+          footer={<div className="flex flex-wrap justify-end gap-2"><AdminActionButton variant="secondary" disabled={!packText} onClick={() => void doImport(true)}>যাচাই (ড্রাই-রান)</AdminActionButton><AdminActionButton disabled={!packText || !report || !report.dryRun || report.structuralErrors.length > 0} onClick={async () => { if (await adminConfirm("ড্রাফট হিসেবে ইমপোর্ট করবেন?")) void doImport(false); }}>ইমপোর্ট করুন</AdminActionButton></div>}>
           <div className="space-y-3 text-sm">
             <div className="flex flex-wrap gap-2">
               <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { setPackText(await f.text()); setReport(null); } }} />

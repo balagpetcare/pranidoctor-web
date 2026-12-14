@@ -22,8 +22,17 @@ function shortId(id: string): string {
 function animalLabel(r: ServiceRequestDto): string {
   const a = r.animal;
   if (!a) return "—";
-  const type = a.animalType ? fmtEnum(a.animalType) : null;
-  return [a.name, a.species, type].filter(Boolean).join(" · ");
+  // The API sends a flat brief ({ species: label, animalType: kind }); the Prisma-derived
+  // type describes the nested form. Accept both.
+  const raw = a as unknown as {
+    species?: string | { labelBn?: string } | null;
+    animalType?: string | null;
+    kind?: string | null;
+  };
+  const species = typeof raw.species === "string" ? raw.species : raw.species?.labelBn;
+  const kind = raw.animalType ?? raw.kind;
+  const type = kind ? fmtEnum(kind) : null;
+  return [a.name, species, type].filter(Boolean).join(" · ");
 }
 
 type ListPayload = {

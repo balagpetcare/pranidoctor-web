@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
 import { AdminErrorState } from "@/components/admin-ui/AdminErrorState";
@@ -90,11 +90,13 @@ export function VaccinationRuleEditor({ ruleId, versionId }: Readonly<{ ruleId: 
   const version = rule?.versions.find((v) => v.id === versionId);
 
   // Only groups linked (and not archived) to this disease can carry this rule.
-  const linked = useMemo(() => {
-    if (!cat.data || !rule) return [];
-    return cat.data.groups.filter((g) => g.diseases.some((l) => l.disease.code === rule.disease.code && l.status !== "ARCHIVED"));
-  }, [cat.data, rule]);
-  const speciesList = useMemo(() => [...new Set(linked.map((g) => g.speciesCode))], [linked]);
+  const diseaseCode = rule?.disease.code;
+  // (no manual useMemo: React Compiler memoizes this itself)
+  const linked =
+    cat.data && diseaseCode
+      ? cat.data.groups.filter((g) => g.diseases.some((l) => l.disease.code === diseaseCode && l.status !== "ARCHIVED"))
+      : [];
+  const speciesList = [...new Set(linked.map((g) => g.speciesCode))];
 
   if (rules.error || cat.error) return <AdminErrorState message={(rules.error ?? cat.error) as string} onRetry={() => { void rules.reload(); void cat.reload(); }} />;
   if (!rules.data || !cat.data) return <AdminLoadingState />;

@@ -23,6 +23,7 @@ import { AreaScopeActionDialog, type AreaScope } from "./AreaScopeActionDialog";
 import { bnNumber, fetchAreaPage, fetchChildAreas, postAreaBulk } from "./area-api";
 import { areaTypeBn } from "./area-labels";
 import { AreasPagination, PAGE_SIZES } from "./AreasPagination";
+import { adminConfirm } from "@/components/admin-ui/admin-dialogs";
 
 const AREA_TYPES = [
   AREA_TYPE.DIVISION,
@@ -182,7 +183,7 @@ export function AreasList() {
   };
 
   async function toggleActive(area: AdminAreaRow, nextActive: boolean) {
-    if (!nextActive && !window.confirm(`«${area.name}» নিষ্ক্রিয় করবেন? ডাটাবেসে থাকবে; সক্রিয় মেলানোর তালিকায় দেখাবে না।`)) {
+    if (!nextActive && !await adminConfirm(`«${area.name}» নিষ্ক্রিয় করবেন? ডাটাবেসে থাকবে; সক্রিয় মেলানোর তালিকায় দেখাবে না।`)) {
       return;
     }
     setMutatingId(area.id);
@@ -208,7 +209,7 @@ export function AreasList() {
 
   async function bulkStatus(isActive: boolean) {
     const ids = [...selected.keys()];
-    if (!isActive && !window.confirm(`${bnNumber(ids.length)} টি এলাকা নিষ্ক্রিয় করবেন?`)) return;
+    if (!isActive && !await adminConfirm(`${bnNumber(ids.length)} টি এলাকা নিষ্ক্রিয় করবেন?`)) return;
     setBulkBusy(true);
     try {
       const r = await postAreaBulk({ ids, patch: { isActive }, activateAncestors: isActive });

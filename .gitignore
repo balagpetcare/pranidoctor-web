@@ -36,3 +36,17 @@ coverage/
 # curl cookie jars (never commit)
 cookies.txt
 .tmp-cookies.txt
+
+# scratch
+_to_delete/
+build.log
+*.bak
+*.patch
+tsconfig.tmpcheck.tsbuildinfo
+
+# scratch
+_to_delete/
+build.log
+*.bak
+*.patch
+tsconfig.tmpcheck.tsbuildinfo

@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import { toast } from "sonner";
+
 import { AdminErrorState } from "@/components/admin-ui/AdminErrorState";
 import { AdminFormSection } from "@/components/admin-ui/AdminFormSection";
 import { AdminLoadingState } from "@/components/admin-ui/AdminLoadingState";
@@ -9,11 +11,16 @@ import { AdminPageHeader } from "@/components/admin-ui/AdminPageHeader";
 import { adminFetch } from "@/lib/admin/admin-fetch";
 import { readAdminJson } from "@/lib/admin/read-admin-json";
 
+import { PackageEditor } from "./PackageEditor";
+import type { GrowthConfig } from "./growth-curve";
+import { useIngredients } from "./ingredient-shared";
+import { QurbaniGrowthEditor } from "./QurbaniGrowthEditor";
+
 const input =
   "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-600 dark:bg-zinc-950";
 const btn =
-  "rounded-lg border border-zinc-300 px-3 py-1.5 text-sm hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-600 dark:hover:bg-zinc-900";
-const btnPrimary = "rounded-lg bg-emerald-700 px-3 py-1.5 text-sm text-white hover:bg-emerald-800 disabled:opacity-50";
+  "inline-flex items-center gap-1.5 rounded-lg border border-blue-300 bg-blue-50 px-3.5 py-2 text-sm font-medium text-blue-800 shadow-sm transition hover:bg-blue-100 disabled:opacity-50 dark:border-blue-700 dark:bg-blue-950/40 dark:text-blue-200";
+const btnPrimary = "inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow transition hover:bg-blue-700 disabled:opacity-50";
 const label = "grid gap-1 text-sm";
 
 type Range = { min: number; max: number };
@@ -37,12 +44,12 @@ type Config = {
   meatPriceTkPerKg: Range;
   weightErrorPercent: number;
   tapeDivisor: number;
+  growth: GrowthConfig;
   packages: Record<PackageKey, Pkg>;
 };
 
 const KEYS: PackageKey[] = ["HIGH", "MEDIUM", "LOW"];
 const KEY_BN: Record<PackageKey, string> = { HIGH: "উচ্চ", MEDIUM: "মধ্যম", LOW: "নিম্ন" };
-const TIER_BN = { ECONOMY: "সাশ্রয়ী রেশন", BALANCED: "সুষম রেশন", HIGH: "উচ্চ-উৎপাদন রেশন" } as const;
 
 const JSON_HEADERS = { "Content-Type": "application/json" };
 
@@ -59,11 +66,27 @@ function RangeInput({ title, value, onChange, step = 1 }: { title: string; value
   );
 }
 
-export function QurbaniAdmin() {
+export type QurbaniSection = "project" | "growth" | PackageKey;
+
+const SECTION_HEAD: Record<QurbaniSection, { title: string; description: string }> = {
+  project: {
+    title: "কোরবানি প্রকল্প — প্রকল্প ও মাংস",
+    description: "প্রকল্পের নাম, কোরবানির তারিখ, মাংসের হার ও দাম। ওজন বৃদ্ধি ও প্যাকেজ বাঁ পাশের মেনুর আলাদা পাতায়। পরিবর্তন সংরক্ষণের সঙ্গে সঙ্গে অ্যাপে কার্যকর।",
+  },
+  growth: {
+    title: "কোরবানি প্রকল্প — ওজন বৃদ্ধি (জাত ও ওজন অনুযায়ী)",
+    description: "পাঁচ জাতের টেবিল, প্রিভিউ ও চার্ট। সংখ্যা যাচাই করে তথ্যের অবস্থা বদলান।",
+  },
+  HIGH: { title: "কোরবানি প্রকল্প — উচ্চ প্যাকেজ", description: "রেশনের ধরন, ওষুধের বাজেট ও বাধ্যতামূলক খাবার।" },
+  MEDIUM: { title: "কোরবানি প্রকল্প — মধ্যম প্যাকেজ", description: "রেশনের ধরন, ওষুধের বাজেট ও বাধ্যতামূলক খাবার।" },
+  LOW: { title: "কোরবানি প্রকল্প — নিম্ন প্যাকেজ", description: "রেশনের ধরন, ওষুধের বাজেট ও বাধ্যতামূলক খাবার।" },
+};
+
+export function QurbaniAdmin({ section = "project" }: Readonly<{ section?: QurbaniSection }>) {
   const [cfg, setCfg] = useState<Config | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const { rows: feedRows } = useIngredients();
 
   const load = useCallback(async () => {
     setError(null);
@@ -81,7 +104,6 @@ export function QurbaniAdmin() {
   async function save() {
     if (!cfg) return;
     setBusy(true);
-    setMsg(null);
     try {
       const { version: _v, ...body } = cfg;
       void _v;
@@ -89,9 +111,9 @@ export function QurbaniAdmin() {
         await adminFetch("/api/admin/feed-engine/qurbani", { method: "PUT", headers: JSON_HEADERS, body: JSON.stringify(body) }),
       );
       setCfg(r.config);
-      setMsg("সংরক্ষিত হয়েছে — কৃষকের অ্যাপে সঙ্গে সঙ্গে কার্যকর");
+      toast.success("সংরক্ষিত হয়েছে — কৃষকের অ্যাপে সঙ্গে সঙ্গে কার্যকর");
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : "সংরক্ষণ ব্যর্থ");
+      toast.error(e instanceof Error ? e.message : "সংরক্ষণ ব্যর্থ");
     } finally {
       setBusy(false);
     }
@@ -104,12 +126,10 @@ export function QurbaniAdmin() {
 
   return (
     <div className="space-y-6" lang="bn">
-      <AdminPageHeader
-        title="কোরবানি প্রকল্প (মোটাতাজাকরণ)"
-        description="প্রকল্পের নাম, কোরবানির তারিখ, তিনটি প্যাকেজের ওজন বৃদ্ধি, মাংসের হার ও দাম, ওষুধের মাসিক বাজেট এবং বাধ্যতামূলক খাবার এখান থেকে ঠিক হয়। পরিবর্তন সঙ্গে সঙ্গে কৃষকের অ্যাপে কার্যকর হয়।"
-      />
-      {msg ? <p className="text-sm text-emerald-800">{msg}</p> : null}
+      <AdminPageHeader title={SECTION_HEAD[section].title} description={SECTION_HEAD[section].description} />
 
+      {section === "project" ? (
+      <>
       <AdminFormSection title="প্রকল্প" description="প্রকল্প বন্ধ করলে বা তারিখ পেরিয়ে গেলে কৃষক সাধারণ মোটাতাজাকরণ রেশন দেখবেন।">
         <div className="grid gap-3 md:grid-cols-2">
           <label className={label}>
@@ -136,75 +156,28 @@ export function QurbaniAdmin() {
           <RangeInput title="মাংসের হার (জীবিত ওজনের %)" value={cfg.meatYieldPercent} onChange={(r) => setCfg({ ...cfg, meatYieldPercent: r })} />
           <RangeInput title="মাংসের দাম (টাকা/কেজি)" value={cfg.meatPriceTkPerKg} onChange={(r) => setCfg({ ...cfg, meatPriceTkPerKg: r })} />
           <p className="text-xs text-zinc-500 md:col-span-2">
-            ওজন এখন আলাদা "প্রাণীর ওজন সেটিং" পাতা থেকে ঠিক হয় (ফিতার সূত্র, মেয়াদ, কম-বেশির সীমা)। কোরবানির জন্য ওজনের মেয়াদ সেখানকার "মোটাতাজাকরণ" ঘরে।
+            ওজন এখন আলাদা &quot;প্রাণীর ওজন সেটিং&quot; পাতা থেকে ঠিক হয় (ফিতার সূত্র, মেয়াদ, কম-বেশির সীমা)। কোরবানির জন্য ওজনের মেয়াদ সেখানকার &quot;মোটাতাজাকরণ&quot; ঘরে।
           </p>
         </div>
       </AdminFormSection>
 
-      {KEYS.map((k) => {
-        const p = cfg.packages[k];
-        return (
-          <AdminFormSection key={k} title={`${KEY_BN[k]} প্যাকেজ`} description="খাবারের রেশন কোন ধরনের হবে, দৈনিক ওজন বৃদ্ধি, ওষুধের বাজেট এবং কোন কোন খাবার অবশ্যই থাকবে।">
-            <div className="grid gap-3 md:grid-cols-2">
-              <label className={label}>
-                <span>নাম</span>
-                <input className={input} value={p.nameBn} onChange={(e) => setPkg(k, { nameBn: e.target.value })} />
-              </label>
-              <label className={label}>
-                <span>রেশনের ধরন</span>
-                <select className={input} value={p.tier} onChange={(e) => setPkg(k, { tier: e.target.value as Pkg["tier"] })}>
-                  {(Object.keys(TIER_BN) as (keyof typeof TIER_BN)[]).map((t) => (
-                    <option key={t} value={t}>
-                      {TIER_BN[t]}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className={`${label} md:col-span-2`}>
-                <span>বিবরণ (কৃষক দেখবেন)</span>
-                <input className={input} value={p.descriptionBn} onChange={(e) => setPkg(k, { descriptionBn: e.target.value })} />
-              </label>
-              <RangeInput title="দৈনিক ওজন বৃদ্ধি (কেজি)" step={0.05} value={p.adgKgPerDay} onChange={(r) => setPkg(k, { adgKgPerDay: r })} />
-              <RangeInput title="ওষুধ, ভ্যাকসিন, কৃমিনাশক, ভিটামিন-মিনারেল (টাকা/মাস)" value={p.medicineMonthlyTk} onChange={(r) => setPkg(k, { medicineMonthlyTk: r })} />
-            </div>
-            <div className="mt-3 space-y-2">
-              <p className="text-sm font-medium">বাধ্যতামূলক খাবার (খাবারের কোড ও শুষ্ক পদার্থের কমপক্ষে %)</p>
-              {p.mandatory.map((m, i) => (
-                <div key={i} className="flex items-center gap-2">
-                  <input
-                    className={input}
-                    placeholder="যেমন BD_MUSTARD_CAKE"
-                    value={m.code}
-                    onChange={(e) => setPkg(k, { mandatory: p.mandatory.map((x, j) => (j === i ? { ...x, code: e.target.value.trim() } : x)) })}
-                  />
-                  <input
-                    className={`${input} max-w-28`}
-                    type="number"
-                    min={1}
-                    max={40}
-                    value={m.minPercentDm}
-                    onChange={(e) => setPkg(k, { mandatory: p.mandatory.map((x, j) => (j === i ? { ...x, minPercentDm: Number(e.target.value) } : x)) })}
-                  />
-                  <button className={btn} onClick={() => setPkg(k, { mandatory: p.mandatory.filter((_, j) => j !== i) })}>
-                    বাদ
-                  </button>
-                </div>
-              ))}
-              <button className={btn} onClick={() => setPkg(k, { mandatory: [...p.mandatory, { code: "", minPercentDm: 5 }] })}>
-                ＋ খাবার যোগ করুন
-              </button>
-            </div>
-          </AdminFormSection>
-        );
-      })}
+      </>
+      ) : null}
 
-      <div className="flex gap-2">
+      {section === "growth" ? <QurbaniGrowthEditor growth={cfg.growth} onChange={(g) => setCfg({ ...cfg, growth: g })} /> : null}
+
+      {KEYS.filter((k) => k === section).map((k) => (
+        <PackageEditor key={k} k={k} pkg={cfg.packages[k]} rows={feedRows} onChange={(p) => setPkg(k, p)} />
+      ))}
+
+      <div className="sticky bottom-3 z-10 -mx-1 flex items-center gap-3 rounded-xl border border-zinc-200 bg-white/90 px-4 py-3 shadow-lg backdrop-blur dark:border-zinc-700 dark:bg-zinc-950/90">
         <button className={btnPrimary} disabled={busy} onClick={() => void save()}>
-          {busy ? "সংরক্ষণ হচ্ছে…" : "সংরক্ষণ করুন"}
+          {busy ? "সংরক্ষণ হচ্ছে…" : "💾 সংরক্ষণ করুন"}
         </button>
         <button className={btn} disabled={busy} onClick={() => void load()}>
           বাতিল / আবার লোড
         </button>
+        <span className="text-xs text-zinc-500">সংরক্ষণ করলে কৃষকের অ্যাপে সঙ্গে সঙ্গে কার্যকর</span>
       </div>
     </div>
   );

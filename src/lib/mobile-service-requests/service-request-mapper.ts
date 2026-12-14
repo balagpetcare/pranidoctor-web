@@ -12,6 +12,7 @@ export const SERVICE_TYPE_EXPECTED_CATEGORY_SLUG: Record<
   [ServiceRequestType.EMERGENCY_DOCTOR]: "emergency",
   [ServiceRequestType.AI_SERVICE]: "ai-service",
   [ServiceRequestType.ONLINE_CONSULTATION_LATER]: "online-consultation",
+  [ServiceRequestType.FREE_CONSULTATION]: "free-consultation",
 };
 
 /** Customer may cancel while the request has not started treatment. */
@@ -27,9 +28,9 @@ const serviceRequestInclude = {
     select: {
       id: true,
       name: true,
-      species: true,
-      active: true,
-      animalType: true,
+      kind: true,
+      status: true,
+      species: { select: { code: true, labelBn: true, labelEn: true } },
     },
   },
   assignedDoctor: { select: { id: true, displayName: true } },

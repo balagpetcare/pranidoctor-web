@@ -1,4 +1,4 @@
-import { RequirementSetsAdmin } from "@/components/admin/feed-engine/FeedEngineAdmin";
+import { RequirementSetsAdmin } from "@/components/admin/feed-engine/RequirementSets";
 
 export default function Page() {
   return <RequirementSetsAdmin />;

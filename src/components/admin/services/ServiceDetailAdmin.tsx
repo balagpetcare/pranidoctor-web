@@ -16,6 +16,7 @@ import { readAdminJson } from "@/lib/admin/read-admin-json";
 import { APPROVAL_LABEL, APPROVAL_VARIANT, KIND_LABEL, MODE_LABEL, SPECIES_LABEL } from "./service-labels";
 import { RichTextEditor } from "@/components/admin/rich-text";
 import { MAX_DESCRIPTION_PLAIN_CHARS, richHtmlToPlain } from "@/lib/rich-text-plain";
+import { adminConfirm } from "@/components/admin-ui/admin-dialogs";
 
 type Approval = "PENDING" | "APPROVED" | "REJECTED";
 type Text = { title: string; description: string | null; includes: string[] };
@@ -220,7 +221,7 @@ export function ServiceDetailAdmin({ id }: { id: string }) {
             <div className="flex flex-wrap gap-2">
               <button type="button" disabled={busy} className={`pd-larkon-btn pd-larkon-btn--success pd-larkon-btn--sm`} onClick={() => void run("ভিডিও অনুমোদিত", () => adminFetch(`/api/admin/service-media/videos/${d.video!.id}/decision`, json("POST", { action: "approve" })))}>অনুমোদন</button>
               <button type="button" disabled={busy} className={`pd-larkon-btn pd-larkon-btn--warning pd-larkon-btn--sm`} onClick={() => needNote() && void run("ভিডিও প্রত্যাখ্যাত", () => adminFetch(`/api/admin/service-media/videos/${d.video!.id}/decision`, json("POST", { action: "reject", note: note.trim() })))}>প্রত্যাখ্যান</button>
-              <button type="button" disabled={busy} className={`pd-larkon-btn pd-larkon-btn--danger pd-larkon-btn--sm`} onClick={() => { if (window.confirm("ভিডিওটি স্থায়ীভাবে মুছে ফেলবেন?")) void run("ভিডিও মুছে ফেলা হয়েছে", () => adminFetch(`/api/admin/service-media/videos/${d.video!.id}`, json("DELETE"))); }}>মুছুন</button>
+              <button type="button" disabled={busy} className={`pd-larkon-btn pd-larkon-btn--danger pd-larkon-btn--sm`} onClick={async () => { if (await adminConfirm("ভিডিওটি স্থায়ীভাবে মুছে ফেলবেন?")) void run("ভিডিও মুছে ফেলা হয়েছে", () => adminFetch(`/api/admin/service-media/videos/${d.video!.id}`, json("DELETE"))); }}>মুছুন</button>
             </div>
           </div>
         )}
@@ -255,8 +256,8 @@ export function ServiceDetailAdmin({ id }: { id: string }) {
                     type="button"
                     disabled={busy}
                     className={`pd-larkon-btn pd-larkon-btn--danger pd-larkon-btn--sm`}
-                    onClick={() => {
-                      if (window.confirm("ছবিটি স্থায়ীভাবে মুছে ফেলবেন?")) void run("ছবি মুছে ফেলা হয়েছে", () => adminFetch(`/api/admin/service-media/images/${im.id}`, json("DELETE")));
+                    onClick={async () => {
+                      if (await adminConfirm("ছবিটি স্থায়ীভাবে মুছে ফেলবেন?")) void run("ছবি মুছে ফেলা হয়েছে", () => adminFetch(`/api/admin/service-media/images/${im.id}`, json("DELETE")));
                     }}
                   >
                     মুছুন

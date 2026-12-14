@@ -22,6 +22,7 @@ import {
   userStatusBn,
   verificationBadgeVariant,
 } from "./technician-labels";
+import { adminConfirm } from "@/components/admin-ui/admin-dialogs";
 
 const PAGE_SIZE = 20;
 
@@ -91,7 +92,7 @@ export function TechniciansList() {
     path: string,
     confirmMsg?: string,
   ) {
-    if (confirmMsg && !window.confirm(confirmMsg)) return;
+    if (confirmMsg && !await adminConfirm(confirmMsg)) return;
     const key = `${technicianId}:${path}`;
     setMutating(key);
     setError(null);

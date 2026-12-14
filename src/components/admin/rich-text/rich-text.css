@@ -80,8 +80,8 @@
 
 #pd-admin-root .pd-rich-editor .ProseMirror {
   font-family:
-    var(--font-pd-admin-hind),
-    "Hind Siliguri",
+    var(--font-pd-admin-bn),
+    "Noto Sans Bengali",
     var(--font-pd-admin-latin),
     ui-sans-serif,
     system-ui,

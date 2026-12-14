@@ -8,6 +8,7 @@ import { AdminLoadingState } from "@/components/admin-ui/AdminLoadingState";
 import { AdminPageHeader } from "@/components/admin-ui/AdminPageHeader";
 import { adminFetch } from "@/lib/admin/admin-fetch";
 import { readAdminJson } from "@/lib/admin/read-admin-json";
+import { adminConfirm, adminPrompt } from "@/components/admin-ui/admin-dialogs";
 
 type Points = { FREE_CONSULTATION_COMPLETED: number; FIVE_STAR_RATING: number };
 type Prize = { rank: number; title: string; description?: string | null };
@@ -109,7 +110,7 @@ export function FreeZoneRewards() {
   }
 
   async function setStatus(id: string, status: "ACTIVE" | "CLOSED") {
-    if (status === "CLOSED" && !window.confirm("বন্ধ করলে বিজয়ী নির্ধারিত হবে এবং আর ফেরানো যাবে না। চালিয়ে যাবেন?")) return;
+    if (status === "CLOSED" && !await adminConfirm("বন্ধ করলে বিজয়ী নির্ধারিত হবে এবং আর ফেরানো যাবে না। চালিয়ে যাবেন?")) return;
     try {
       await readAdminJson(await adminFetch(`/api/admin/free-zone-rewards/${id}`, { method: "PATCH", headers: J, body: JSON.stringify({ status }) }));
       say(null, status === "CLOSED" ? "ফল প্রকাশিত হয়েছে" : "চালু করা হয়েছে");
@@ -206,9 +207,9 @@ export function FreeZoneRewards() {
               <div key={w.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-200 p-2 dark:border-zinc-700">
                 <span>#{w.rank} {w.name} · {w.points} পয়েন্ট · {w.prizeTitle ?? "পুরস্কার নেই"} · {statusBn[w.status]}</span>
                 <span className="flex gap-2">
-                  <button className={btn} onClick={() => { const r = window.prompt("নতুন র‍্যাঙ্ক", String(w.rank)); const n = r ? Number(r) : NaN; if (!Number.isInteger(n) || n < 1) return; const t = window.prompt("পুরস্কারের নাম", w.prizeTitle ?? "") ?? undefined; void patchWinner({ winnerId: w.id, action: "edit", rank: n, prizeTitle: t }); }}>সম্পাদনা</button>
+                  <button className={btn} onClick={async () => { const r = await adminPrompt("নতুন র‍্যাঙ্ক", String(w.rank)); const n = r ? Number(r) : NaN; if (!Number.isInteger(n) || n < 1) return; const t = await adminPrompt("পুরস্কারের নাম", w.prizeTitle ?? "") ?? undefined; void patchWinner({ winnerId: w.id, action: "edit", rank: n, prizeTitle: t }); }}>সম্পাদনা</button>
                   <button className={btn} onClick={() => void patchWinner({ winnerId: w.id, action: "award" })}>প্রদান করা হয়েছে</button>
-                  <button className={btn} onClick={() => { const note = window.prompt("বাতিলের কারণ") ?? undefined; void patchWinner({ winnerId: w.id, action: "revoke", adminNote: note }); }}>বাতিল</button>
+                  <button className={btn} onClick={async () => { const note = await adminPrompt("বাতিলের কারণ") ?? undefined; void patchWinner({ winnerId: w.id, action: "revoke", adminNote: note }); }}>বাতিল</button>
                 </span>
               </div>
             ))}
@@ -220,7 +221,7 @@ export function FreeZoneRewards() {
                 <p className="opacity-80">{a.note}</p>
                 {a.status === "OPEN" ? (
                   <span className="mt-1 flex gap-2">
-                    <button className={btn} onClick={() => { const r = window.prompt("কততম র‍্যাঙ্কে বিজয়ী তালিকায় যোগ করবেন? (খালি রাখলে শুধু আপিল গ্রহণ)"); const n = r ? Number(r) : NaN; void patchWinner({ appealId: a.id, accept: true, ...(Number.isInteger(n) && n > 0 ? { rank: n } : {}) }); }}>গ্রহণ</button>
+                    <button className={btn} onClick={async () => { const r = await adminPrompt("কততম র‍্যাঙ্কে বিজয়ী তালিকায় যোগ করবেন? (খালি রাখলে শুধু আপিল গ্রহণ)"); const n = r ? Number(r) : NaN; void patchWinner({ appealId: a.id, accept: true, ...(Number.isInteger(n) && n > 0 ? { rank: n } : {}) }); }}>গ্রহণ</button>
                     <button className={btn} onClick={() => void patchWinner({ appealId: a.id, accept: false })}>প্রত্যাখ্যান</button>
                   </span>
                 ) : null}

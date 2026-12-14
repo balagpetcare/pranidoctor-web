@@ -3,9 +3,9 @@
 import Link from "next/link";
 
 import type { AdminDashboardRevenue, AdminDashboardStats } from "@/lib/admin/dashboard/dashboard-types";
-import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
-import { AdminFormSection } from "@/components/admin-ui/AdminFormSection";
+import { AdminCard } from "@/components/admin-ui/AdminCard";
 import { AdminStatCard } from "@/components/admin-ui/AdminStatCard";
+import { useAdminI18n } from "@/lib/admin-i18n/AdminLanguageProvider";
 
 import { AdminBarChart } from "./AdminChartPrimitives";
 
@@ -26,59 +26,41 @@ function fallbackRevenue(stats: AdminDashboardStats): AdminDashboardRevenue {
 }
 
 export function AdminDashboardRevenueSection({ revenue, stats }: AdminDashboardRevenueSectionProps) {
+  const { t, n, money } = useAdminI18n();
   const r = revenue ?? fallbackRevenue(stats);
   const paidPct = r.totalBdt > 0 ? Math.round((r.paidBdt / r.totalBdt) * 100) : 0;
 
   return (
-    <section aria-labelledby="dash-revenue-heading">
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-        <h2
-          id="dash-revenue-heading"
-          className="text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
-        >
-          আয় ও বিলিং
-        </h2>
-        <Link
-          href="/admin/billing"
-          className="text-sm font-medium text-emerald-800 hover:underline dark:text-emerald-400"
-        >
-          বিলিং →
-        </Link>
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-3">
-        <AdminStatCard
-          title="মোট ইস্যু"
-          value={r.totalDisplay}
-          description="ISSUED + PARTIAL + PAID"
-        />
-        <AdminStatCard
-          title="পরিশোধিত"
-          value={r.paidDisplay}
-          description={`${paidPct}% সংগ্রহ`}
-        />
-        <AdminStatCard
-          title="বকেয়া"
-          value={r.unpaidDisplay}
-          description="মোট − পরিশোধিত"
-        />
-      </div>
-
-      <div className="mt-4">
-        <AdminFormSection title="আদায় বিন্যাস" description="পরিশোধিত vs বকেয়া">
-          <AdminBarChart
-            slices={[
-              { key: "paid", label: "পরিশোধিত", value: r.paidBdt, colorClass: "bg-[#22c55e]" },
-              { key: "unpaid", label: "বকেয়া", value: r.unpaidBdt, colorClass: "bg-[#f9b931]" },
-            ]}
+    <section aria-labelledby="dash-revenue-heading" className="pd-stack">
+      <AdminCard
+        id="dash-revenue-heading"
+        title={t("rev.title")}
+        action={
+          <Link href="/admin/billing" className="pd-btn-soft">
+            {t("rev.list")}
+          </Link>
+        }
+      >
+        <div className="grid gap-6 md:grid-cols-3">
+          <AdminStatCard title={t("rev.issued")} value={money(r.totalBdt)} description={t("rev.issuedHint")} tone="orange" />
+          <AdminStatCard
+            title={t("rev.paid")}
+            value={money(r.paidBdt)}
+            description={t("rev.paidHint", { p: n(paidPct) })}
+            tone="green"
           />
-          <div className="mt-4">
-            <AdminActionButton href="/admin/billing" variant="secondary">
-              বিলিং তালিকা
-            </AdminActionButton>
-          </div>
-        </AdminFormSection>
-      </div>
+          <AdminStatCard title={t("rev.due")} value={money(r.unpaidBdt)} description={t("rev.dueHint")} tone="yellow" />
+        </div>
+      </AdminCard>
+
+      <AdminCard title={t("rev.split")} subtitle={t("rev.splitDesc")}>
+        <AdminBarChart
+          slices={[
+            { key: "paid", label: t("rev.paid"), value: r.paidBdt, colorClass: "bg-[#22c55e]" },
+            { key: "unpaid", label: t("rev.due"), value: r.unpaidBdt, colorClass: "bg-[#f9b931]" },
+          ]}
+        />
+      </AdminCard>
     </section>
   );
 }

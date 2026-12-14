@@ -6,6 +6,7 @@ import { AdminBadge } from "@/components/admin-ui/AdminBadge";
 import { AdminRemoteList } from "@/components/admin/shared/AdminRemoteList";
 import { adminFetch } from "@/lib/admin/admin-fetch";
 import { readAdminJson } from "@/lib/admin/read-admin-json";
+import { adminConfirm } from "@/components/admin-ui/admin-dialogs";
 
 type Row = {
   id: string;
@@ -33,7 +34,7 @@ function ReviewButtons({ id, onDone }: Readonly<{ id: string; onDone: () => void
   const [err, setErr] = useState<string | null>(null);
 
   async function act(action: "DISMISS" | "CONFIRM" | "RESTORE") {
-    if (action === "RESTORE" && !window.confirm("অ্যাকাউন্ট পুনরুদ্ধার করবেন?")) return;
+    if (action === "RESTORE" && !await adminConfirm("অ্যাকাউন্ট পুনরুদ্ধার করবেন?")) return;
     setBusy(true);
     setErr(null);
     try {

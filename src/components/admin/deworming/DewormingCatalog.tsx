@@ -10,6 +10,7 @@ import { AdminPageHeader } from "@/components/admin-ui/AdminPageHeader";
 
 import { StatusBadge, apiSend, dangerBtn, inputCls, smallBtn, speciesName, useApi, useFlash, type CatalogGroup, type DewormCatalog } from "./api";
 import { Field, Toolbar } from "../vaccination/ui";
+import { adminConfirm } from "@/components/admin-ui/admin-dialogs";
 
 export function DewormingCatalog() {
   const cat = useApi<DewormCatalog>("/catalog");
@@ -41,7 +42,7 @@ export function DewormingCatalog() {
               <span className="ml-auto flex flex-wrap gap-1">
                 {t.status !== "PUBLISHED" ? <button className={smallBtn} disabled={busy} onClick={() => void run(() => apiSend(`/targets/${t.code}/status`, "POST", { status: "PUBLISHED" }), "প্রকাশিত", cat.reload)}>প্রকাশ</button> : null}
                 {t.status !== "ARCHIVED" ? <button className={smallBtn} disabled={busy} onClick={() => void run(() => apiSend(`/targets/${t.code}/status`, "POST", { status: "ARCHIVED" }), "আর্কাইভ হয়েছে", cat.reload)}>আর্কাইভ</button> : null}
-                <button className={dangerBtn} disabled={busy || t._count.rules > 0} title={t._count.rules > 0 ? "রুল আছে — মোছা যাবে না" : undefined} onClick={() => { if (confirm("টার্গেট মুছবেন?")) void run(() => apiSend(`/targets/${t.code}`, "DELETE"), "মুছে ফেলা হয়েছে", cat.reload); }}>মুছুন</button>
+                <button className={dangerBtn} disabled={busy || t._count.rules > 0} title={t._count.rules > 0 ? "রুল আছে — মোছা যাবে না" : undefined} onClick={async () => { if (await adminConfirm("টার্গেট মুছবেন?")) void run(() => apiSend(`/targets/${t.code}`, "DELETE"), "মুছে ফেলা হয়েছে", cat.reload); }}>মুছুন</button>
               </span>
             </div>
           ))}

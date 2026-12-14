@@ -1,0 +1,237 @@
+/*
+ * Larkon component layer for the admin panel.
+ * Mirrors the Larkon template (card, card-header/footer, stat tile, soft badge/button, table)
+ * using only the --pd-admin-* tokens, scoped under #pd-admin-root. Tailwind and shadcn stay in place.
+ */
+
+#pd-admin-root .pd-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: var(--pd-admin-radius);
+  background: var(--pd-admin-surface);
+  box-shadow: var(--pd-admin-card-shadow);
+}
+#pd-admin-root .pd-card.pd-overflow-hidden { overflow: hidden; }
+#pd-admin-root .pd-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--pd-admin-border);
+}
+#pd-admin-root .pd-card-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0;
+  color: var(--pd-admin-app-fg);
+}
+#pd-admin-root .pd-card-sub {
+  margin: 0.125rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--pd-admin-muted);
+}
+#pd-admin-root .pd-card-body { padding: 1.5rem; flex: 1 1 auto; }
+#pd-admin-root .pd-card-footer {
+  padding: 0.5rem 1.5rem;
+  border-top: 1px solid var(--pd-admin-border);
+  background: color-mix(in srgb, var(--pd-admin-app-bg, #f9f7f7) 50%, transparent);
+  font-size: 0.8125rem;
+  color: var(--pd-admin-muted);
+}
+
+/* Stat tile (Larkon dashboard "Stats") */
+#pd-admin-root .pd-stat {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--pd-admin-radius);
+  background: var(--pd-admin-surface);
+  box-shadow: var(--pd-admin-card-shadow);
+  color: inherit;
+  text-decoration: none;
+  transition: box-shadow 0.2s ease;
+}
+#pd-admin-root a.pd-stat:hover { box-shadow: var(--pd-admin-card-shadow-lg); }
+#pd-admin-root .pd-stat-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+}
+#pd-admin-root .pd-stat-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--pd-admin-radius-sm);
+  background: var(--pd-stat-soft, rgb(255 108 47 / 0.18));
+  color: var(--pd-stat-fg, #ff6c2f);
+}
+#pd-admin-root .pd-stat-text { min-width: 0; text-align: end; }
+#pd-admin-root .pd-stat-label { margin: 0; font-size: 0.8125rem; line-height: 1.5; color: var(--pd-admin-muted); }
+#pd-admin-root .pd-stat-value {
+  margin: 0.125rem 0 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--pd-admin-app-fg);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+#pd-admin-root .pd-stat-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 1.5rem;
+  border-top: 1px solid var(--pd-admin-border);
+  background: color-mix(in srgb, var(--pd-admin-app-bg, #f9f7f7) 50%, transparent);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--pd-admin-muted);
+}
+#pd-admin-root .pd-stat-footer > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+#pd-admin-root .pd-stat-go { flex-shrink: 0; display: inline-flex; color: var(--pd-stat-fg, #ff6c2f); }
+#pd-admin-root .pd-stat[data-tone="blue"] { --pd-stat-soft: rgb(28 132 238 / 0.18); --pd-stat-fg: #1c84ee; }
+#pd-admin-root .pd-stat[data-tone="purple"] { --pd-stat-soft: rgb(127 86 218 / 0.18); --pd-stat-fg: #7f56da; }
+#pd-admin-root .pd-stat[data-tone="green"] { --pd-stat-soft: rgb(34 197 94 / 0.18); --pd-stat-fg: #16a34a; }
+#pd-admin-root .pd-stat[data-tone="cyan"] { --pd-stat-soft: rgb(78 202 194 / 0.2); --pd-stat-fg: #1fa59b; }
+#pd-admin-root .pd-stat[data-tone="yellow"] { --pd-stat-soft: rgb(249 185 49 / 0.2); --pd-stat-fg: #c98a0a; }
+#pd-admin-root .pd-stat[data-tone="red"] { --pd-stat-soft: rgb(239 95 95 / 0.18); --pd-stat-fg: #ef5f5f; }
+
+/* Soft button (btn-soft-primary btn-sm) */
+#pd-admin-root .pd-btn-soft {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  border: 0;
+  border-radius: var(--pd-admin-radius-sm);
+  background: rgb(255 108 47 / 0.18);
+  color: #ff6c2f;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.5;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+#pd-admin-root .pd-btn-soft:hover { background: #ff6c2f; color: #fff; }
+#pd-admin-root .pd-btn-soft:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Soft badge */
+#pd-admin-root .pd-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--pd-admin-radius-sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+#pd-admin-root .pd-badge[data-tone="success"] { background: rgb(34 197 94 / 0.18); color: #15803d; }
+#pd-admin-root .pd-badge[data-tone="warning"] { background: rgb(249 185 49 / 0.2); color: #a16207; }
+#pd-admin-root .pd-badge[data-tone="danger"] { background: rgb(239 95 95 / 0.18); color: #dc2626; }
+#pd-admin-root .pd-badge[data-tone="info"] { background: rgb(28 132 238 / 0.18); color: #1c6fd1; }
+#pd-admin-root .pd-badge[data-tone="neutral"] { background: rgb(93 113 134 / 0.16); color: var(--pd-admin-muted); }
+
+/* Table (table-centered, light header) */
+#pd-admin-root .pd-table-wrap { overflow-x: auto; }
+#pd-admin-root table.pd-table { width: 100%; margin: 0; border-collapse: collapse; font-size: 0.875rem; color: var(--pd-admin-muted); }
+#pd-admin-root table.pd-table thead { background: color-mix(in srgb, var(--pd-admin-app-bg, #f9f7f7) 60%, transparent); }
+#pd-admin-root table.pd-table th {
+  padding: 0.75rem 1.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: start;
+  color: var(--pd-admin-app-fg);
+  white-space: nowrap;
+  border-bottom: 1px solid var(--pd-admin-border);
+}
+#pd-admin-root table.pd-table td { padding: 0.75rem 1.5rem; vertical-align: middle; border-bottom: 1px solid var(--pd-admin-border); }
+#pd-admin-root table.pd-table tbody tr:last-child td { border-bottom: 0; }
+#pd-admin-root table.pd-table tbody tr:hover { background: color-mix(in srgb, var(--pd-admin-app-bg, #f9f7f7) 60%, transparent); }
+#pd-admin-root .pd-link { color: #ff6c2f; text-decoration: none; }
+#pd-admin-root .pd-link:hover { text-decoration: underline; }
+
+/* Lists inside cards */
+#pd-admin-root .pd-list { margin: 0; padding: 0; list-style: none; }
+#pd-admin-root .pd-list > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.625rem 0;
+  border-bottom: 1px dashed var(--pd-admin-border);
+  font-size: 0.875rem;
+  color: var(--pd-admin-muted);
+}
+#pd-admin-root .pd-list > li:last-child { border-bottom: 0; }
+
+/* Quick action tile */
+#pd-admin-root .pd-quick {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-width: 0;
+  padding: 1rem 1.25rem;
+  border-radius: var(--pd-admin-radius);
+  background: var(--pd-admin-surface);
+  box-shadow: var(--pd-admin-card-shadow);
+  color: inherit;
+  text-decoration: none;
+  transition: box-shadow 0.2s ease;
+}
+#pd-admin-root .pd-quick:hover { box-shadow: var(--pd-admin-card-shadow-lg); }
+#pd-admin-root .pd-quick-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--pd-admin-radius-sm);
+  background: rgb(255 108 47 / 0.18);
+  color: #ff6c2f;
+}
+#pd-admin-root .pd-quick-title { margin: 0; font-size: 0.875rem; font-weight: 600; line-height: 1.5; color: var(--pd-admin-app-fg); }
+#pd-admin-root .pd-quick-sub { margin: 0; font-size: 0.75rem; line-height: 1.5; color: var(--pd-admin-muted); }
+
+/* Empty state */
+#pd-admin-root .pd-empty { display: flex; flex-direction: column; align-items: center; padding: 3rem 1.5rem; text-align: center; }
+#pd-admin-root .pd-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 1rem;
+  border-radius: 9999px;
+  background: rgb(255 108 47 / 0.18);
+  color: #ff6c2f;
+}
+
+/* Layout helpers */
+#pd-admin-root .pd-grid-stats { display: grid; gap: 1.5rem; grid-template-columns: repeat(1, minmax(0, 1fr)); }
+@media (min-width: 640px) { #pd-admin-root .pd-grid-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { #pd-admin-root .pd-grid-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+#pd-admin-root .pd-stack { display: flex; flex-direction: column; gap: 1.5rem; }
+
+#pd-admin-root .pd-card .pd-quick { box-shadow: none; border: 1px solid var(--pd-admin-border); }
+#pd-admin-root .pd-card .pd-quick:hover { border-color: #ff6c2f; }
+#pd-admin-root .pd-card .pd-stat { border: 1px solid var(--pd-admin-border); box-shadow: none; }

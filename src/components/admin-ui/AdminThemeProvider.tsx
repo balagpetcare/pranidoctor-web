@@ -12,6 +12,7 @@ import {
   type AdminSidebarMode,
   type AdminSidebarTheme,
   type AdminThemeState,
+  type AdminTopbarTheme,
 } from "./admin-theme-types";
 import { AdminThemeContext, type AdminThemeContextValue } from "./AdminThemeContext";
 
@@ -64,6 +65,10 @@ export function AdminThemeProvider({ children }: Readonly<{ children: React.Reac
     setState((s) => ({ ...s, sidebarTheme }));
   }, []);
 
+  const setTopbarTheme = useCallback((topbarTheme: AdminTopbarTheme) => {
+    setState((s) => ({ ...s, topbarTheme }));
+  }, []);
+
   const setContentWidth = useCallback((contentWidth: AdminContentWidth) => {
     setState((s) => ({ ...s, contentWidth }));
   }, []);
@@ -91,6 +96,7 @@ export function AdminThemeProvider({ children }: Readonly<{ children: React.Reac
       setAppearance,
       setSidebarMode,
       setSidebarTheme,
+      setTopbarTheme,
       setContentWidth,
       setTopbarSticky,
       setFooterVisible,
@@ -101,6 +107,7 @@ export function AdminThemeProvider({ children }: Readonly<{ children: React.Reac
       setAppearance,
       setSidebarMode,
       setSidebarTheme,
+      setTopbarTheme,
       setContentWidth,
       setTopbarSticky,
       setFooterVisible,

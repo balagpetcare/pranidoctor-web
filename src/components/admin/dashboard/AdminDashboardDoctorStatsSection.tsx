@@ -3,10 +3,10 @@
 import Link from "next/link";
 
 import type { AdminDashboardDoctorStats } from "@/lib/admin/dashboard/dashboard-types";
-import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
 import { AdminBadge } from "@/components/admin-ui/AdminBadge";
-import { AdminFormSection } from "@/components/admin-ui/AdminFormSection";
+import { AdminCard } from "@/components/admin-ui/AdminCard";
 import { AdminStatCard } from "@/components/admin-ui/AdminStatCard";
+import { useAdminI18n } from "@/lib/admin-i18n/AdminLanguageProvider";
 
 export type AdminDashboardDoctorStatsSectionProps = {
   doctorStats: AdminDashboardDoctorStats | undefined;
@@ -17,6 +17,7 @@ export function AdminDashboardDoctorStatsSection({
   doctorStats,
   totalFromKpi,
 }: AdminDashboardDoctorStatsSectionProps) {
+  const { t, n } = useAdminI18n();
   const stats = doctorStats ?? {
     total: totalFromKpi,
     active: 0,
@@ -25,79 +26,71 @@ export function AdminDashboardDoctorStatsSection({
     rejected: 0,
   };
 
-  const activePct =
-    stats.total > 0 ? Math.round((stats.active / stats.total) * 100) : 0;
+  const activePct = stats.total > 0 ? Math.round((stats.active / stats.total) * 100) : 0;
 
   return (
-    <section aria-labelledby="dash-doctor-heading">
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-        <h2
-          id="dash-doctor-heading"
-          className="text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
-        >
-          ডাক্তার পরিসংখ্যান
-        </h2>
-        <Link
-          href="/admin/doctors"
-          className="text-sm font-medium text-emerald-800 hover:underline dark:text-emerald-400"
-        >
-          সব ডাক্তার →
-        </Link>
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="grid gap-4 sm:grid-cols-2 lg:col-span-2 lg:grid-cols-4">
+    <section aria-labelledby="dash-doctor-heading" className="pd-stack">
+      <AdminCard
+        id="dash-doctor-heading"
+        title={t("doc.title")}
+        action={
+          <Link href="/admin/doctors" className="pd-btn-soft">
+            {t("doc.all")}
+          </Link>
+        }
+      >
+        <div className="pd-grid-stats">
+          <AdminStatCard title={t("doc.total")} value={n(stats.total)} description={t("doc.totalHint")} tone="orange" />
           <AdminStatCard
-            title="মোট"
-            value={String(stats.total)}
-            description="ডাক্তার প্রোফাইল"
+            title={t("doc.active")}
+            value={n(stats.active)}
+            description={t("doc.activeHint", { p: n(activePct) })}
+            tone="green"
           />
           <AdminStatCard
-            title="সক্রিয়"
-            value={String(stats.active)}
-            description={`${activePct}% অনুমোদিত`}
+            title={t("doc.pending")}
+            value={n(stats.pendingVerification)}
+            description={t("doc.pendingHint")}
+            tone="yellow"
+            href="/admin/partner-verifications?role=DOCTOR"
           />
           <AdminStatCard
-            title="যাচাই অপেক্ষমাণ"
-            value={String(stats.pendingVerification)}
-            description="PENDING_VERIFICATION"
-          />
-          <AdminStatCard
-            title="স্থগিত / প্রত্যাখ্যাত"
-            value={String(stats.suspended + stats.rejected)}
-            description={`${stats.suspended} স্থগিত · ${stats.rejected} প্রত্যাখ্যাত`}
+            title={t("doc.blocked")}
+            value={n(stats.suspended + stats.rejected)}
+            description={t("doc.blockedHint", { s: n(stats.suspended), r: n(stats.rejected) })}
+            tone="red"
           />
         </div>
+      </AdminCard>
 
-        <AdminFormSection
-          title="দ্রুত স্ট্যাটাস"
-          description="প্রোভাইডার স্ট্যাটাস ব্রেকডাউন"
-        >
-          <ul className="space-y-2 text-sm">
-            <li className="flex items-center justify-between gap-2">
-              <span>সক্রিয়</span>
-              <AdminBadge variant="success">{stats.active}</AdminBadge>
-            </li>
-            <li className="flex items-center justify-between gap-2">
-              <span>যাচাই অপেক্ষমাণ</span>
-              <AdminBadge variant="warning">{stats.pendingVerification}</AdminBadge>
-            </li>
-            <li className="flex items-center justify-between gap-2">
-              <span>স্থগিত</span>
-              <AdminBadge variant="neutral">{stats.suspended}</AdminBadge>
-            </li>
-            <li className="flex items-center justify-between gap-2">
-              <span>প্রত্যাখ্যাত</span>
-              <AdminBadge variant="danger">{stats.rejected}</AdminBadge>
-            </li>
-          </ul>
-          <div className="mt-4">
-            <AdminActionButton href="/admin/partner-verifications?role=DOCTOR" variant="primary">
-              ডাক্তারের আবেদন যাচাই
-            </AdminActionButton>
-          </div>
-        </AdminFormSection>
-      </div>
+      <AdminCard
+        title={t("doc.quick")}
+        subtitle={t("doc.quickDesc")}
+        action={
+          <Link href="/admin/partner-verifications?role=DOCTOR" className="pd-btn-soft">
+            {t("doc.verify")}
+          </Link>
+        }
+      >
+        <ul className="pd-list">
+          <li>
+            <span>{t("doc.active")}</span>
+            <AdminBadge variant="success">{n(stats.active)}</AdminBadge>
+          </li>
+          <li>
+            <span>{t("doc.pending")}</span>
+            <AdminBadge variant="warning">{n(stats.pendingVerification)}</AdminBadge>
+          </li>
+          <li>
+            <span>{t("doc.suspended")}</span>
+            <AdminBadge variant="neutral">{n(stats.suspended)}</AdminBadge>
+          </li>
+          <li>
+            <span>{t("doc.rejected")}</span>
+            <AdminBadge variant="danger">{n(stats.rejected)}</AdminBadge>
+          </li>
+        </ul>
+      </AdminCard>
     </section>
   );
 }

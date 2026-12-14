@@ -21,6 +21,7 @@ import {
   userStatusBn,
   verificationBadgeVariant,
 } from "./technician-labels";
+import { adminConfirm } from "@/components/admin-ui/admin-dialogs";
 
 function fmtFee(bdt: string | null): string {
   if (bdt == null || bdt === "") return "—";
@@ -65,7 +66,7 @@ export function TechnicianDetailPanel({
   }, [load, loadRetryKey]);
 
   async function postAction(path: string, confirmMsg?: string) {
-    if (confirmMsg && !window.confirm(confirmMsg)) return;
+    if (confirmMsg && !await adminConfirm(confirmMsg)) return;
     setMutating(path);
     setError(null);
     try {

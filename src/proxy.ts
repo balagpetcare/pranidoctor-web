@@ -6,6 +6,8 @@ import { ADMIN_SESSION_COOKIE } from "@/lib/admin-auth/constants";
 import { verifyAdminToken } from "@/lib/admin-auth/jwt";
 import { getSafeAdminNextPath } from "@/lib/admin-auth/safe-next-path";
 import { DOCTOR_SESSION_COOKIE } from "@/lib/doctor-auth/constants";
+import { PORTAL_LOGIN_PATH, PORTAL_SESSION_COOKIE } from "@/lib/portal/constants";
+import { verifyPortalToken } from "@/lib/portal/jwt";
 import { verifyDoctorToken } from "@/lib/doctor-auth/jwt";
 import {
   CORRELATION_ID_HEADER,
@@ -80,6 +82,38 @@ async function guardAdminPanelHtml(
   return attachObservabilityHeaders(request, NextResponse.next());
 }
 
+/** Pages that work without a signed-in portal session. */
+function isPortalPublicPath(pathname: string): boolean {
+  return (
+    pathname === PORTAL_LOGIN_PATH ||
+    pathname.startsWith(`${PORTAL_LOGIN_PATH}/`) ||
+    pathname === "/portal/accept-invite" ||
+    pathname.startsWith("/portal/accept-invite/")
+  );
+}
+
+async function guardPortalHtml(request: NextRequest, pathname: string): Promise<NextResponse> {
+  if (PANEL_STATIC_FILE.test(pathname)) {
+    return attachObservabilityHeaders(request, NextResponse.next());
+  }
+  const token = request.cookies.get(PORTAL_SESSION_COOKIE)?.value;
+  const session = token ? await verifyPortalToken(token) : null;
+  if (isPortalPublicPath(pathname)) {
+    // A fully signed-in user does not need the login page; an otp_pending session still does.
+    if (session?.stage === "active" && pathname.startsWith(PORTAL_LOGIN_PATH)) {
+      return attachObservabilityHeaders(request, NextResponse.redirect(new URL("/portal", request.url)));
+    }
+    return attachObservabilityHeaders(request, NextResponse.next());
+  }
+  if (!session || session.stage !== "active") {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = PORTAL_LOGIN_PATH;
+    loginUrl.search = "";
+    return attachObservabilityHeaders(request, NextResponse.redirect(loginUrl));
+  }
+  return attachObservabilityHeaders(request, NextResponse.next());
+}
+
 /**
  * Panel auth proxy — `/admin`, `/enterprise`, and `/doctor` HTML routes only.
  * Does not touch `/_next`, `/api`, root `public/` URLs, or mobile APIs.
@@ -89,6 +123,10 @@ export async function proxy(request: NextRequest) {
 
   if (pathname.startsWith("/admin")) {
     return guardAdminPanelHtml(request, pathname);
+  }
+
+  if (pathname.startsWith("/portal")) {
+    return guardPortalHtml(request, pathname);
   }
 
   if (pathname.startsWith("/enterprise")) {
@@ -137,5 +175,7 @@ export const config = {
     "/enterprise/:path*",
     "/doctor",
     "/doctor/:path*",
+    "/portal",
+    "/portal/:path*",
   ],
 };

@@ -5,7 +5,7 @@ import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
 
 import "@/components/admin/login/admin-login-larkon.css";
 
-import { adminFontHindSiliguri, adminFontLatin } from "@/lib/admin-ui/admin-dashboard-fonts";
+import { adminFontBengali, adminFontLatin } from "@/lib/admin-ui/admin-dashboard-fonts";
 import { APP_VERSION } from "@/lib/app-version";
 
 function AdminLoginFormFallback() {
@@ -19,8 +19,8 @@ function AdminLoginFormFallback() {
 export default function AdminLoginPage() {
   return (
     <div
-      className={`pd-lk-auth ${adminFontLatin.variable} ${adminFontHindSiliguri.variable}`}
-      style={{ fontFamily: "var(--font-pd-admin-latin), var(--font-pd-admin-hind), system-ui, sans-serif" }}
+      className={`pd-lk-auth ${adminFontLatin.variable} ${adminFontBengali.variable}`}
+      style={{ fontFamily: "var(--font-pd-admin-latin), var(--font-pd-admin-bn), system-ui, sans-serif" }}
     >
       <div className="pd-lk-auth-left">
         <div className="pd-lk-auth-inner">

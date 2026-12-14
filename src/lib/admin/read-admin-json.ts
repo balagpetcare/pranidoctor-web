@@ -63,7 +63,9 @@ export async function readAdminJson<T>(res: Response): Promise<T> {
     const msg = body.error?.message?.trim() || `Request failed (HTTP ${res.status})`;
     const err = new Error(code ? `${code}: ${msg}` : msg);
     if (isAdminApiDiagnosticsVerbose()) {
-      clientLog.error("Admin API returned error envelope", {
+      // Expected business/validation answers (4xx) are shown to the user as a popup; they are not app errors.
+      const log = res.status >= 400 && res.status < 500 ? clientLog.warn : clientLog.error;
+      log("Admin API returned error envelope", {
         event: "admin.api.error_envelope",
         metadata: {
           url: res.url,

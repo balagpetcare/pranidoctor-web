@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
 import { adminFetch } from "@/lib/admin/admin-fetch";
 import { readAdminJson } from "@/lib/admin/read-admin-json";
+import { adminConfirm } from "@/components/admin-ui/admin-dialogs";
 
 type LevelCounts = { created: number; updated: number; total: number };
 
@@ -42,7 +43,7 @@ export function AreaLocationSyncButton({ primary = false }: Readonly<{ primary?:
   }, []);
 
   async function run() {
-    if (!window.confirm(SYNC_CONFIRM)) return;
+    if (!await adminConfirm(SYNC_CONFIRM)) return;
     setBusy(true);
     setMessage(null);
     try {

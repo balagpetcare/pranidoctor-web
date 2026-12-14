@@ -22,7 +22,7 @@ export function AdminTable({ children, headers, rows, className, toolbar, captio
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-[var(--pd-admin-radius,0.75rem)] border border-[var(--pd-admin-border)] bg-[var(--pd-admin-surface)] shadow-[var(--pd-admin-card-shadow)]",
+        "overflow-hidden rounded-[var(--pd-admin-radius,0.75rem)] bg-[var(--pd-admin-surface)] shadow-[var(--pd-admin-card-shadow)]",
         className,
       )}
     >
@@ -35,10 +35,10 @@ export function AdminTable({ children, headers, rows, className, toolbar, captio
         <table className="min-w-full pd-larkon-table-native divide-y divide-[var(--pd-admin-border)] text-left text-sm">
           {caption ? <caption className="sr-only">{caption}</caption> : null}
           {headers ? (
-            <thead className="bg-[#f9f7f7] dark:bg-zinc-900">
+            <thead className="bg-[var(--pd-admin-app-bg)]">
               <tr>
                 {headers.map((h, i) => (
-                  <th key={i} scope="col" className="px-4 py-3 text-xs font-semibold text-[var(--pd-admin-muted)]">
+                  <th key={i} scope="col" className="px-4 py-3 text-[0.8125rem] font-semibold text-[var(--pd-admin-app-fg)]">
                     {h}
                   </th>
                 ))}

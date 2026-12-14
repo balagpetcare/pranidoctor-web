@@ -5,8 +5,9 @@ import { Search, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { cn } from "@/lib/cn";
+import { useAdminI18n } from "@/lib/admin-i18n/AdminLanguageProvider";
 
-import { flattenAdminNavGroups, type AdminNavGroup, type AdminNavItem } from "./admin-nav";
+import type { AdminNavGroup, AdminNavItem } from "./admin-nav";
 
 export type AdminNavSearchProps = Readonly<{
   groups: AdminNavGroup[];
@@ -15,18 +16,34 @@ export type AdminNavSearchProps = Readonly<{
   compact?: boolean;
 }>;
 
-function scoreItem(item: AdminNavItem, q: string): number {
+type SearchEntry = { item: AdminNavItem; groupText: string };
+
+function scoreItem(entry: SearchEntry, q: string): number {
+  const { item, groupText } = entry;
   const needle = q.trim().toLowerCase();
   if (!needle) return 0;
   const hay = `${item.labelBn} ${item.titleEn} ${item.href}`.toLowerCase();
-  if (hay.startsWith(needle)) return 3;
-  if (item.labelBn.toLowerCase().includes(needle)) return 2;
-  if (hay.includes(needle)) return 1;
+  if (hay.startsWith(needle)) return 4;
+  if (item.labelBn.toLowerCase().includes(needle)) return 3;
+  if (hay.includes(needle)) return 2;
+  // Parent menu name (Bengali/English), so "ভ্যাক" or "vaccin" lists that whole module.
+  if (groupText.toLowerCase().includes(needle)) return 1;
   return 0;
 }
 
 export function AdminNavSearch({ groups, className, compact = false }: AdminNavSearchProps) {
-  const items = useMemo(() => flattenAdminNavGroups(groups), [groups]);
+  const { t } = useAdminI18n();
+  const entries = useMemo<SearchEntry[]>(
+    () =>
+      groups.flatMap((g) =>
+        g.children.map((item) => ({
+          item,
+          groupText: `${g.labelBn} ${g.labelEn} ${g.titleEn}`,
+        })),
+      ),
+    [groups],
+  );
+  const items = useMemo(() => entries.map((e) => e.item), [entries]);
 
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -36,13 +53,13 @@ export function AdminNavSearch({ groups, className, compact = false }: AdminNavS
   const results = useMemo(() => {
     const q = query.trim();
     if (!q) return items.slice(0, 8);
-    return items
-      .map((item) => ({ item, score: scoreItem(item, q) }))
+    return entries
+      .map((entry) => ({ item: entry.item, score: scoreItem(entry, q) }))
       .filter((r) => r.score > 0)
       .sort((a, b) => b.score - a.score || a.item.labelBn.localeCompare(b.item.labelBn, "bn"))
       .slice(0, 12)
       .map((r) => r.item);
-  }, [items, query]);
+  }, [entries, items, query]);
 
   const close = useCallback(() => {
     setOpen(false);
@@ -98,8 +115,8 @@ export function AdminNavSearch({ groups, className, compact = false }: AdminNavS
             "shrink-0 rounded-[var(--pd-admin-radius-sm)] p-2 text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800",
             className,
           )}
-          aria-label="অনুসন্ধান"
-          title="অনুসন্ধান (Ctrl+K)"
+          aria-label={t("search.aria")}
+          title={`${t("search.aria")} (Ctrl+K)`}
           onClick={() => setOpen(true)}
         >
           <Search className="h-5 w-5" aria-hidden />
@@ -115,7 +132,7 @@ export function AdminNavSearch({ groups, className, compact = false }: AdminNavS
           aria-label="অ্যাডমিন মেনু অনুসন্ধান"
         >
           <Search className="h-4 w-4 shrink-0" aria-hidden />
-          <span className="truncate">মডিউল খুঁজুন…</span>
+          <span className="truncate">{t("search.placeholder")}</span>
           <kbd className="ml-auto hidden rounded border border-zinc-200 px-1.5 py-0.5 text-[10px] font-medium text-zinc-500 sm:inline dark:border-zinc-700">
             Ctrl+K
           </kbd>
@@ -145,7 +162,7 @@ export function AdminNavSearch({ groups, className, compact = false }: AdminNavS
                 value={query}
                 onChange={onInputChange}
                 onKeyDown={onInputKeyDown}
-                placeholder="মডিউল, পেজ বা রুট খুঁজুন…"
+                placeholder={t("search.modalPlaceholder")}
                 className="min-w-0 flex-1 bg-transparent text-sm text-zinc-900 outline-none placeholder:text-zinc-400 dark:text-zinc-100"
                 autoComplete="off"
               />

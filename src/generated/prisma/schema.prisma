@@ -17,6 +17,7 @@ model User {
   createdAt                         DateTime                    @default(now())
   updatedAt                         DateTime                    @updatedAt
   adminProfile                      AdminProfile?
+  partnerPublicProfile              PartnerPublicProfile?
   aiAssistantSessions               AiAssistantSession[]
   customerAiServiceRecords          AiServiceRecord[]           @relation("AiServiceRecordCustomer")
   customerAiServiceRequests         AiServiceRequest[]          @relation("AiServiceRequestCustomer")
@@ -44,6 +45,7 @@ model User {
   serviceInstanceReviews            ServiceInstanceReview[]
   serviceInstanceStatusLogs         ServiceInstanceStatusLog[]
   uploadedFiles                     UploadedFile[]
+  partnerDocuments                  PartnerDocument[]
   voiceSessions                     VoiceSession[]
   refreshTokens                     RefreshToken[]
   userDevices                       UserDevice[]
@@ -166,8 +168,12 @@ model DoctorProfile {
   ratingCount                    Int                            @default(0)
   /// Species groups served: cattle_goat | poultry_duck | pet.
   speciesFocus                   String[]                       @default([])
+  /// Admin feedback when an application is rejected or needs changes (shown to the partner).
+  reviewNote                     String?
+  reviewedAt                     DateTime?
   billingRecords                 BillingRecord[]
   complaints                     Complaint[]
+  tracks                         DoctorTrack[]
   user                           User                           @relation(fields: [userId], references: [id], onDelete: Cascade)
   doctorProfileAreas             DoctorProfileArea[]
   doctorProfileServiceCategories DoctorProfileServiceCategory[]
@@ -262,61 +268,61 @@ model AiTechnicianProfile {
 }
 
 model CustomerProfile {
-  farms                    Farm[]
-  id                       String                    @id @default(cuid())
-  userId                   String                    @unique
-  displayName              String
-  locale                   String?                   @default("bn-BD")
-  addressJson              Json?
-  createdAt                DateTime                  @default(now())
-  updatedAt                DateTime                  @updatedAt
+  farms                   Farm[]
+  ownedAnimals            Animal[]
+  id                      String                   @id @default(cuid())
+  userId                  String                   @unique
+  displayName             String
+  locale                  String?                  @default("bn-BD")
+  addressJson             Json?
+  createdAt               DateTime                 @default(now())
+  updatedAt               DateTime                 @updatedAt
   /// HTTPS URL to display asset (same-origin `/api/mobile/uploads/:id` redirect or CDN).
-  profilePhotoUrl          String?
-  profilePhotoThumbUrl     String?
-  coverPhotoUrl            String?
-  coverPhotoThumbUrl       String?
+  profilePhotoUrl         String?
+  profilePhotoThumbUrl    String?
+  coverPhotoUrl           String?
+  coverPhotoThumbUrl      String?
   /// P2 — denormalized village FK for service matching (optional).
-  primaryVillageId         String?
+  primaryVillageId        String?
   /// Free-text village typed by the user when it is not in the village catalog.
-  primaryVillageName       String?
-  profileCompletedAt       DateTime?
-  animals                  AnimalProfile[]
-  milkRecords              MilkRecord[]
-  feedRecords              FeedRecord[]
-  financeRecords           FinanceRecord[]
-  healthEvents             HealthEvent[]
-  vaccineRecords           VaccineRecord[]
-  farmTreatments           FarmTreatment[]
-  fatteningBatches         FatteningBatch[]
-  fatteningBatchRois       FatteningBatchRoi[]
-  weightRecords            WeightRecord[]
-  animalWeightMeasurements AnimalWeightMeasurement[]
-  animalWeightAiJobs       AnimalWeightAiJob[]
-  batchFeedPlans           BatchFeedPlan[]
-  inventoryItems           InventoryItem[]
-  inventoryTransactions    InventoryTransaction[]
-  inventoryAuditLogs       InventoryAuditLog[]
-  livestockRecords         Livestock[]
-  livestockExpenses        LivestockExpense[]
-  feedInventories          FeedInventory[]
-  feedPurchases            FeedPurchase[]
-  feedConsumptions         FeedConsumption[]
-  feedRecommendationLogs   FeedRecommendationLog[]
-  feedAnalyticsCaches      FeedAnalyticsCache[]
-  livestockAuditLogs       LivestockAuditLog[]
-  smartRecommendations     SmartRecommendation[]
-  dewormingRecords         DewormingRecord[]
-  farmRiskSnapshots        FarmRiskSnapshot[]
-  aiSmartAlerts            AiSmartAlert[]
-  supportTickets           SupportTicket[]
-  billingRecords           BillingRecord[]
-  complaints               Complaint[]
-  primaryVillage           Village?                  @relation("CustomerPrimaryVillage", fields: [primaryVillageId], references: [id])
-  user                     User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  reviews                  Review[]
-  serviceRequests          ServiceRequest[]
-  feedFormulationRequests  FeedFormulationRequest[]
-  feedAdvisorSessions      AiFeedAdvisorSession[]
+  primaryVillageName      String?
+  profileCompletedAt      DateTime?
+  milkRecords             MilkRecord[]
+  feedRecords             FeedRecord[]
+  financeRecords          FinanceRecord[]
+  healthEvents            HealthEvent[]
+  vaccineRecords          VaccineRecord[]
+  farmTreatments          FarmTreatment[]
+  fatteningBatches        FatteningBatch[]
+  fatteningBatchRois      FatteningBatchRoi[]
+  weightRecords           WeightRecord[]
+  batchFeedPlans          BatchFeedPlan[]
+  inventoryItems          InventoryItem[]
+  inventoryTransactions   InventoryTransaction[]
+  inventoryAuditLogs      InventoryAuditLog[]
+  flocks                  Flock[]
+  livestockExpenses       LivestockExpense[]
+  feedInventories         FeedInventory[]
+  feedPurchases           FeedPurchase[]
+  feedConsumptions        FeedConsumption[]
+  feedRecommendationLogs  FeedRecommendationLog[]
+  feedAnalyticsCaches     FeedAnalyticsCache[]
+  livestockAuditLogs      LivestockAuditLog[]
+  smartRecommendations    SmartRecommendation[]
+  dewormingRecords        DewormingRecord[]
+  farmRiskSnapshots       FarmRiskSnapshot[]
+  aiSmartAlerts           AiSmartAlert[]
+  supportTickets          SupportTicket[]
+  billingRecords          BillingRecord[]
+  complaints              Complaint[]
+  primaryVillage          Village?                 @relation("CustomerPrimaryVillage", fields: [primaryVillageId], references: [id])
+  user                    User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reviews                 Review[]
+  serviceReviews          ProviderServiceReview[]
+  serviceRequests         ServiceRequest[]
+  feedFormulationRequests FeedFormulationRequest[]
+  feedAdvisorSessions     AiFeedAdvisorSession[]
+  feedRationPlans         FeedRationPlan[]
 
   @@index([primaryVillageId])
 }
@@ -671,9 +677,13 @@ model UploadedFile {
   createdAt            DateTime                   @default(now())
   updatedAt            DateTime                   @updatedAt
   aiTechnicianDocument AiTechnicianDocument?
+  partnerDocument      PartnerDocument?
   semenProviderLogo    SemenProvider?
   semenTemplateMedia   SemenServiceTemplateMedia?
   serviceInstanceMedia ServiceInstanceMedia[]
+  serviceOfferingImage ProviderServiceImage?
+  catalogMedia         ServiceCatalogMedia?
+  mediaAsset           MediaAsset?
   owner                User                       @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
 
   @@index([ownerUserId])
@@ -811,6 +821,10 @@ model AiTechnicianService {
   /// Technician can hide listing without changing admin `status`.
   isAvailable                  Boolean                    @default(true)
   technicianServiceNote        String?
+  /// Technician-entered semen price. When set together with `aiServiceCharge`, `basePrice` (customer price) = semenPrice + aiServiceCharge.
+  semenPrice                   Decimal?                   @db.Decimal(12, 2)
+  /// Technician-entered AI service charge (see `semenPrice`).
+  aiServiceCharge              Decimal?                   @db.Decimal(12, 2)
   aiServiceRequests            AiServiceRequest[]
   aiTechnician                 AiTechnicianProfile        @relation(fields: [aiTechnicianId], references: [id], onDelete: Cascade)
   semenServiceTemplate         SemenServiceTemplate?      @relation(fields: [semenServiceTemplateId], references: [id], onDelete: Restrict)
@@ -957,43 +971,6 @@ model AiTechnicianComplaint {
   @@index([aiServiceRequestId])
 }
 
-model AnimalProfile {
-  id                        String                    @id @default(cuid())
-  customerId                String
-  name                      String
-  species                   String
-  breed                     String?
-  category                  AnimalCategory            @default(OTHER)
-  dateOfBirth               DateTime?
-  sex                       String?
-  microchipOrTag            String?
-  notes                     String?
-  active                    Boolean                   @default(true)
-  createdAt                 DateTime                  @default(now())
-  updatedAt                 DateTime                  @updatedAt
-  animalType                AnimalType?
-  gender                    Gender?
-  weightKg                  Decimal?                  @db.Decimal(10, 3)
-  lastWeightMethod          AnimalWeightMethod?
-  lastWeightMeasuredAt      DateTime?
-  photoUrl                  String?
-  pregnancyStatus           PregnancyStatus?
-  customer                  CustomerProfile           @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  prescriptions             Prescription[]
-  serviceRequests           ServiceRequest[]
-  treatmentCases            TreatmentCase[]
-  milkRecords               MilkRecord[]
-  feedRecords               FeedRecord[]
-  healthEvents              HealthEvent[]
-  vaccineRecords            VaccineRecord[]
-  farmTreatments            FarmTreatment[]
-  fatteningBatchMemberships FatteningBatchAnimal[]
-  weightRecords             WeightRecord[]
-  weightMeasurements        AnimalWeightMeasurement[]
-
-  @@index([customerId])
-}
-
 enum AnimalWeightMethod {
   TAPE
   SCALE
@@ -1014,73 +991,6 @@ enum AnimalWeightAiJobStatus {
   SUCCEEDED
   FAILED
   CANCELLED
-}
-
-model AnimalWeightMeasurement {
-  id                   String                        @id @default(cuid())
-  customerId           String
-  animalId             String
-  method               AnimalWeightMethod
-  source               AnimalWeightMeasurementSource @default(REGISTRATION)
-  weightKg             Decimal                       @db.Decimal(10, 3)
-  measuredAt           DateTime                      @default(now())
-  measuredOn           DateTime                      @db.Date
-  heartGirthCm         Decimal?                      @db.Decimal(8, 2)
-  bodyLengthCm         Decimal?                      @db.Decimal(8, 2)
-  tapeFormulaId        String?
-  tapeEstimatedKg      Decimal?                      @db.Decimal(10, 3)
-  scalePhotoUrl        String?
-  aiJobId              String?                       @unique
-  aiConfidence         Decimal?                      @db.Decimal(5, 4)
-  aiModelId            String?
-  aiDisclaimerAck      Boolean                       @default(false)
-  mediaAssetIds        String[]                      @default([])
-  deviceVendor         String?
-  deviceModel          String?
-  deviceReadingId      String?
-  devicePayload        Json?
-  linkedWeightRecordId String?                       @unique
-  clientMeasurementId  String?
-  note                 String?
-  createdAt            DateTime                      @default(now())
-  updatedAt            DateTime                      @updatedAt
-  customer             CustomerProfile               @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  animal               AnimalProfile                 @relation(fields: [animalId], references: [id], onDelete: Cascade)
-  aiJob                AnimalWeightAiJob?            @relation(fields: [aiJobId], references: [id])
-  linkedWeightRecord   WeightRecord?                 @relation(fields: [linkedWeightRecordId], references: [id])
-
-  @@unique([customerId, clientMeasurementId])
-  @@index([customerId, animalId, measuredAt])
-  @@index([animalId, method, measuredOn])
-}
-
-model AnimalWeightAiJob {
-  id                  String                   @id @default(cuid())
-  customerId          String
-  animalId            String?
-  registrationDraftId String?
-  status              AnimalWeightAiJobStatus  @default(PENDING)
-  animalType          AnimalType?
-  uploadIds           String[]                 @default([])
-  videoUploadId       String?
-  frameUploadIds      String[]                 @default([])
-  resultWeightKg      Decimal?                 @db.Decimal(10, 3)
-  confidence          Decimal?                 @db.Decimal(5, 4)
-  modelId             String?
-  providerId          String?
-  errorCode           String?
-  errorMessage        String?
-  promptVersion       String?
-  requestedAt         DateTime                 @default(now())
-  startedAt           DateTime?
-  completedAt         DateTime?
-  createdAt           DateTime                 @default(now())
-  updatedAt           DateTime                 @updatedAt
-  customer            CustomerProfile          @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  measurement         AnimalWeightMeasurement?
-
-  @@index([customerId, status, requestedAt])
-  @@index([animalId])
 }
 
 enum FatteningBatchStatus {
@@ -1150,22 +1060,21 @@ enum WeightRecordMethod {
 }
 
 model WeightRecord {
-  id                            String                   @id @default(cuid())
-  customerId                    String
-  animalId                      String
-  batchId                       String
-  weightKg                      Decimal                  @db.Decimal(10, 3)
-  recordedAt                    DateTime
-  recordedOn                    DateTime                 @db.Date
-  method                        WeightRecordMethod       @default(SCALE)
-  note                          String?
-  photoUrl                      String?
-  createdAt                     DateTime                 @default(now())
-  updatedAt                     DateTime                 @updatedAt
-  customer                      CustomerProfile          @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  animal                        AnimalProfile            @relation(fields: [animalId], references: [id], onDelete: Cascade)
-  batch                         FatteningBatch           @relation(fields: [batchId], references: [id], onDelete: Cascade)
-  linkedAnimalWeightMeasurement AnimalWeightMeasurement?
+  id         String             @id @default(cuid())
+  customerId String
+  animalId   String
+  batchId    String
+  weightKg   Decimal            @db.Decimal(10, 3)
+  recordedAt DateTime
+  recordedOn DateTime           @db.Date
+  method     WeightRecordMethod @default(SCALE)
+  note       String?
+  photoUrl   String?
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+  customer   CustomerProfile    @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  animal     Animal             @relation(fields: [animalId], references: [id], onDelete: Cascade)
+  batch      FatteningBatch     @relation(fields: [batchId], references: [id], onDelete: Cascade)
 
   @@unique([batchId, animalId, recordedOn])
   @@index([customerId, batchId, recordedOn])
@@ -1180,7 +1089,7 @@ model FatteningBatchAnimal {
   removedAt DateTime?
 
   batch  FatteningBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
-  animal AnimalProfile  @relation(fields: [animalId], references: [id], onDelete: Cascade)
+  animal Animal         @relation(fields: [animalId], references: [id], onDelete: Cascade)
 
   @@unique([batchId, animalId])
   @@index([batchId])
@@ -1206,7 +1115,7 @@ model FatteningBatchRoi {
 model ServiceRequest {
   id                     String                        @id @default(cuid())
   customerId             String
-  animalId               String
+  animalId               String?
   /// Legacy link — prefer `villageId` for new records.
   areaId                 String?
   serviceCategoryId      String
@@ -1241,6 +1150,39 @@ model ServiceRequest {
   leadId                 String?                       @unique
   /// P3 — formal priority (maps from isEmergency / urgency).
   priority               RequestPriority               @default(NORMAL)
+  /// Provider service (gig) the customer picked when booking; price/title are snapshotted at booking time.
+  offeringId             String?
+  offeringTitle          String?
+  offeringPriceBdt       Decimal?                      @db.Decimal(12, 2)
+  /// Delivery mode snapshot (ONLINE_CONSULTATION | HOME_VISIT | EMERGENCY_CALL | EMERGENCY_HOME | FIELD_SERVICE).
+  deliveryMode           String?
+  /// Online consultation the provider recommended this home visit after.
+  parentRequestId        String?
+  /// Customer-chosen species key (cow, goat, hen, duck, cat, dog, bird, other_pet).
+  species                String?
+  /// PREPAID (fully online) | PARTIAL (percent online, rest cash) | CASH
+  paymentMode            String?
+  totalFeeBdt            Decimal?                      @db.Decimal(12, 2)
+  prepaidBdt             Decimal?                      @db.Decimal(12, 2)
+  /// Provider must confirm before this time or the payment is refunded to the wallet.
+  confirmDeadlineAt      DateTime?
+  confirmedAt            DateTime?
+  /// Map pin of the service address (OpenStreetMap).
+  serviceLat             Float?
+  serviceLng             Float?
+  completionOtpHash      String?
+  completionOtpExpiresAt DateTime?
+  completionOtpAttempts  Int                           @default(0)
+  /// OTP | CUSTOMER_WAIVER | ADMIN
+  completionMethod       String?
+  customerWaivedAt       DateTime?
+  providerClaimedDoneAt  DateTime?
+  settledAt              DateTime?
+  servicePayments        ServicePayment[]
+  visitProofs            ServiceVisitProof[]
+  disputes               ServiceDispute[]
+  offering               ProviderServiceOffering?      @relation(fields: [offeringId], references: [id], onDelete: SetNull)
+  offeringReview         ProviderServiceReview?
   aiAssistantSessions    AiAssistantSession[]
   linkedAiServiceRequest AiServiceRequest?
   billingRecords         BillingRecord[]
@@ -1248,7 +1190,7 @@ model ServiceRequest {
   paymentRecords         PaymentRecord[]
   prescriptions          Prescription[]
   reviews                Review[]
-  animal                 AnimalProfile                 @relation(fields: [animalId], references: [id])
+  animal                 Animal?                       @relation(fields: [animalId], references: [id], onDelete: SetNull)
   area                   Area?                         @relation(fields: [areaId], references: [id], onDelete: Restrict)
   assignedTechnician     AiTechnicianProfile?          @relation(fields: [assignedTechnicianId], references: [id])
   assignedDoctor         DoctorProfile?                @relation(fields: [assignedDoctorId], references: [id])
@@ -1273,6 +1215,10 @@ model ServiceRequest {
   @@index([serviceType, status])
   @@index([areaId, serviceCategoryId])
   @@index([villageId])
+  @@index([offeringId])
+  @@index([deliveryMode, status])
+  @@index([confirmDeadlineAt])
+  @@index([parentRequestId])
 }
 
 /// Former `TreatmentRecord` table — mapped to preserve existing rows.
@@ -1280,7 +1226,7 @@ model TreatmentCase {
   id               String               @id @default(cuid())
   serviceRequestId String
   doctorId         String?
-  animalId         String
+  animalId         String?
   chiefComplaint   String?
   diagnosis        String?
   procedures       String?
@@ -1295,7 +1241,7 @@ model TreatmentCase {
   status           TreatmentCaseStatus  @default(DRAFT)
   billingRecords   BillingRecord[]
   aiTechnician     AiTechnicianProfile? @relation(fields: [aiTechnicianId], references: [id], onDelete: Restrict)
-  animal           AnimalProfile        @relation(fields: [animalId], references: [id])
+  animal           Animal?              @relation(fields: [animalId], references: [id], onDelete: SetNull)
   doctor           DoctorProfile?       @relation(fields: [doctorId], references: [id], onDelete: Restrict)
   serviceRequest   ServiceRequest       @relation(fields: [serviceRequestId], references: [id], onDelete: Cascade)
   workflow         TreatmentWorkflow?
@@ -1766,7 +1712,7 @@ model Prescription {
   id               String               @id @default(cuid())
   serviceRequestId String
   doctorId         String?
-  animalId         String
+  animalId         String?
   status           PrescriptionStatus   @default(ACTIVE)
   instructions     String?
   validUntil       DateTime?
@@ -1774,7 +1720,7 @@ model Prescription {
   updatedAt        DateTime             @updatedAt
   aiTechnicianId   String?
   aiTechnician     AiTechnicianProfile? @relation(fields: [aiTechnicianId], references: [id], onDelete: Restrict)
-  animal           AnimalProfile        @relation(fields: [animalId], references: [id])
+  animal           Animal?              @relation(fields: [animalId], references: [id], onDelete: SetNull)
   doctor           DoctorProfile?       @relation(fields: [doctorId], references: [id], onDelete: Restrict)
   serviceRequest   ServiceRequest       @relation(fields: [serviceRequestId], references: [id], onDelete: Cascade)
   items            PrescriptionItem[]
@@ -2294,7 +2240,7 @@ model MilkRecord {
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
   customer       CustomerProfile @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  animal         AnimalProfile   @relation(fields: [animalId], references: [id], onDelete: Cascade)
+  animal         Animal          @relation(fields: [animalId], references: [id], onDelete: Cascade)
 
   @@unique([customerId, animalId, recordedDate, session])
   @@index([customerId, recordedDate])
@@ -2374,7 +2320,7 @@ model FeedRecord {
   createdAt              DateTime              @default(now())
   updatedAt              DateTime              @updatedAt
   customer               CustomerProfile       @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  animal                 AnimalProfile?        @relation(fields: [animalId], references: [id], onDelete: SetNull)
+  animal                 Animal?               @relation(fields: [animalId], references: [id], onDelete: SetNull)
   fatteningBatch         FatteningBatch?       @relation(fields: [fatteningBatchId], references: [id], onDelete: SetNull)
   inventoryItem          InventoryItem?        @relation(fields: [inventoryItemId], references: [id], onDelete: SetNull)
   inventoryTransaction   InventoryTransaction? @relation("FeedInventoryTransaction", fields: [inventoryTransactionId], references: [id], onDelete: SetNull)
@@ -2573,7 +2519,7 @@ model HealthEvent {
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
   customer       CustomerProfile @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  animal         AnimalProfile?  @relation(fields: [animalId], references: [id], onDelete: SetNull)
+  animal         Animal?         @relation(fields: [animalId], references: [id], onDelete: SetNull)
 
   @@index([customerId, recordedDate])
   @@index([animalId])
@@ -2603,7 +2549,7 @@ model VaccineRecord {
   createdAt        DateTime        @default(now())
   updatedAt        DateTime        @updatedAt
   customer         CustomerProfile @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  animal           AnimalProfile?  @relation(fields: [animalId], references: [id], onDelete: SetNull)
+  animal           Animal?         @relation(fields: [animalId], references: [id], onDelete: SetNull)
 
   @@index([customerId, scheduledDate])
   @@index([customerId, status])
@@ -2632,7 +2578,7 @@ model FarmTreatment {
   createdAt     DateTime            @default(now())
   updatedAt     DateTime            @updatedAt
   customer      CustomerProfile     @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  animal        AnimalProfile?      @relation(fields: [animalId], references: [id], onDelete: SetNull)
+  animal        Animal?             @relation(fields: [animalId], references: [id], onDelete: SetNull)
 
   @@index([customerId, startDate])
   @@index([customerId, status])
@@ -2730,6 +2676,8 @@ enum ServiceRequestType {
   EMERGENCY_DOCTOR
   AI_SERVICE
   ONLINE_CONSULTATION_LATER
+  /// Free Zone: free consultation question (quota-limited per customer).
+  FREE_CONSULTATION
 }
 
 enum ServiceRequestStatus {
@@ -3074,6 +3022,8 @@ enum AiPaymentStatus {
 
 /// Mobile multipart upload `purpose` (universal upload pipeline; COMMAND 03).
 enum MobileUploadPurpose {
+  /// Partner (doctor / AI technician / health worker) verification document.
+  PARTNER_DOCUMENT
   AI_TECHNICIAN_NID_FRONT
   AI_TECHNICIAN_NID_BACK
   AI_TECHNICIAN_PROFILE_PHOTO
@@ -3098,8 +3048,23 @@ enum MobileUploadPurpose {
   ADMIN_SEMEN_TEMPLATE_COVER
   /// Admin panel — semen service template gallery image.
   ADMIN_SEMEN_TEMPLATE_GALLERY
+  /// Admin panel — vaccine product label photo (packaging / insert evidence for verification).
+  ADMIN_VACCINE_LABEL
+  ADMIN_DEWORM_LABEL
+  /// Admin panel — photo of an animal breed, shown wherever a farmer picks a breed.
+  ADMIN_ANIMAL_BREED_IMAGE
+  /// Admin panel — photo / video / document of a প্রাণী ডাক্তার product (shown to farmers on the product page).
+  ADMIN_PD_PRODUCT_IMAGE
+  ADMIN_PD_PRODUCT_VIDEO
+  ADMIN_PD_PRODUCT_DOCUMENT
+  /// Owner's proof photo (medicine pack) when confirming a deworming dose.
+  DEWORM_DOSE_PROOF
   /// Technician profile banner / background (images only).
   AI_TECHNICIAN_COVER_IMAGE
+  /// Partner (doctor / AI technician / health worker) public profile photo — customers see it after admin approval.
+  PARTNER_PROFILE_PHOTO
+  /// Partner public profile cover / background — customers see it after admin approval.
+  PARTNER_PROFILE_COVER
   /// Admin panel — semen service template uploaded video (`SemenTemplateMediaKind.VIDEO_UPLOAD`).
   ADMIN_SEMEN_TEMPLATE_VIDEO
   /// AI technician — enterprise service instance listing cover image.
@@ -3112,6 +3077,17 @@ enum MobileUploadPurpose {
   AI_SERVICE_INSTANCE_DOCUMENT
   /// Customer support ticket attachment (images, PDF, documents).
   SUPPORT_ATTACHMENT
+  /// Provider service (gig) gallery image shown on the public profile after admin approval.
+  SERVICE_OFFERING_IMAGE
+  /// Service gallery video (provider custom clip or admin default); processed to HLS by the media worker.
+  SERVICE_OFFERING_VIDEO
+  GENERAL_MEDIA
+  MEDICAL_RECORD
+  DIAGNOSTIC_REPORT
+  PRESCRIPTION_ATTACHMENT
+  EDUCATIONAL_CONTENT
+  PRODUCT_MEDIA
+  LIVESTOCK_IMAGE
 }
 
 /// Enterprise moderation lifecycle for template-backed worker service submissions.
@@ -3347,113 +3323,6 @@ enum LivestockAuditAction {
   EXPENSE_CREATED
 }
 
-/// Phase 4 primary livestock registry (parallel to legacy AnimalProfile during migration).
-model Livestock {
-  id                      String                   @id @default(cuid())
-  customerId              String
-  farmRef                 String
-  deploymentBranch        String?
-  legacyAnimalProfileId   String?                  @unique
-  name                    String
-  species                 LivestockSpecies
-  customSpeciesLabel      String?
-  breedId                 String?
-  breedName               String?
-  gender                  LivestockGender
-  purpose                 LivestockPurpose?        @default(MIXED)
-  lifecycleStatus         LivestockLifecycleStatus @default(ACTIVE)
-  healthStatus            LivestockHealthStatus    @default(HEALTHY)
-  dateOfBirth             DateTime?                @db.Date
-  weightKg                Decimal?                 @db.Decimal(10, 3)
-  lastWeightAt            DateTime?
-  earTagNumber            String?
-  qrCodePayload           String?
-  pregnancyStatus         PregnancyStatus?
-  lactationNumber         Int?
-  lastCalvingDate         DateTime?                @db.Date
-  photoUrl                String?
-  purchaseDate            DateTime?                @db.Date
-  purchasePriceBdt        Decimal?                 @db.Decimal(12, 2)
-  saleDate                DateTime?                @db.Date
-  salePriceBdt            Decimal?                 @db.Decimal(12, 2)
-  notes                   String?
-  createdAt               DateTime                 @default(now())
-  updatedAt               DateTime                 @updatedAt
-  deletedAt               DateTime?
-  customer                CustomerProfile          @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  images                  LivestockImage[]
-  healthRecords           LivestockHealthRecord[]
-  vaccinations            LivestockVaccination[]
-  consumptions            FeedConsumption[]
-  expenses                LivestockExpense[]
-  recommendationLogs      FeedRecommendationLog[]
-  feedFormulationRequests FeedFormulationRequest[]
-
-  @@unique([customerId, earTagNumber])
-  @@index([customerId, farmRef, lifecycleStatus])
-  @@index([customerId, species])
-  @@index([customerId, updatedAt])
-  @@index([deploymentBranch])
-  @@index([deletedAt])
-}
-
-model LivestockImage {
-  id             String    @id @default(cuid())
-  livestockId    String
-  url            String
-  uploadedFileId String?
-  caption        String?
-  sortOrder      Int       @default(0)
-  createdAt      DateTime  @default(now())
-  livestock      Livestock @relation(fields: [livestockId], references: [id], onDelete: Cascade)
-
-  @@index([livestockId, sortOrder])
-}
-
-model LivestockHealthRecord {
-  id           String                    @id @default(cuid())
-  customerId   String
-  livestockId  String
-  farmRef      String?
-  recordType   LivestockHealthRecordType
-  title        String
-  symptoms     String?
-  diagnosis    String?
-  diseaseName  String?
-  treatmentRef String?
-  notes        String?
-  recordedDate DateTime                  @db.Date
-  createdAt    DateTime                  @default(now())
-  updatedAt    DateTime                  @updatedAt
-  livestock    Livestock                 @relation(fields: [livestockId], references: [id], onDelete: Cascade)
-
-  @@index([customerId, recordedDate])
-  @@index([livestockId, recordedDate])
-  @@index([recordType])
-}
-
-model LivestockVaccination {
-  id               String                     @id @default(cuid())
-  customerId       String
-  livestockId      String
-  farmRef          String?
-  vaccineName      String
-  vaccineType      String?
-  scheduledDate    DateTime                   @db.Date
-  administeredDate DateTime?                  @db.Date
-  nextDueDate      DateTime?                  @db.Date
-  status           LivestockVaccinationStatus @default(SCHEDULED)
-  batchNumber      String?
-  notes            String?
-  createdAt        DateTime                   @default(now())
-  updatedAt        DateTime                   @updatedAt
-  livestock        Livestock                  @relation(fields: [livestockId], references: [id], onDelete: Cascade)
-
-  @@index([customerId, scheduledDate])
-  @@index([customerId, status])
-  @@index([livestockId])
-}
-
 /// Platform feed master item (Phase 4 catalog; coexists with FeedCatalog).
 model FeedItem {
   id              String              @id @default(cuid())
@@ -3558,7 +3427,7 @@ model FeedConsumption {
   id              String          @id @default(cuid())
   customerId      String
   farmRef         String
-  livestockId     String?
+  animalId        String?
   feedInventoryId String?
   feedItemId      String?
   amount          Decimal         @db.Decimal(12, 3)
@@ -3571,13 +3440,13 @@ model FeedConsumption {
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
   customer        CustomerProfile @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  livestock       Livestock?      @relation(fields: [livestockId], references: [id], onDelete: SetNull)
+  animal          Animal?         @relation(fields: [animalId], references: [id], onDelete: SetNull)
   feedInventory   FeedInventory?  @relation(fields: [feedInventoryId], references: [id], onDelete: SetNull)
   feedItem        FeedItem?       @relation(fields: [feedItemId], references: [id], onDelete: SetNull)
 
   @@unique([customerId, idempotencyKey])
   @@index([customerId, recordedDate])
-  @@index([livestockId])
+  @@index([animalId])
   @@index([feedInventoryId])
   @@index([feedItemId])
 }
@@ -3621,7 +3490,7 @@ model FeedVendorProduct {
 model FeedRecommendationLog {
   id           String          @id @default(cuid())
   customerId   String
-  livestockId  String
+  animalId     String
   planDate     DateTime        @db.Date
   ruleVersion  String
   itemsJson    Json
@@ -3630,16 +3499,16 @@ model FeedRecommendationLog {
   accepted     Boolean         @default(false)
   createdAt    DateTime        @default(now())
   customer     CustomerProfile @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  livestock    Livestock       @relation(fields: [livestockId], references: [id], onDelete: Cascade)
+  animal       Animal          @relation(fields: [animalId], references: [id], onDelete: Cascade)
 
-  @@index([livestockId, planDate])
+  @@index([animalId, planDate])
   @@index([customerId, planDate])
 }
 
 model LivestockExpense {
   id           String          @id @default(cuid())
   customerId   String
-  livestockId  String?
+  animalId     String?
   farmRef      String?
   category     ExpenseCategory
   amountBdt    Decimal         @db.Decimal(12, 2)
@@ -3648,10 +3517,10 @@ model LivestockExpense {
   createdAt    DateTime        @default(now())
   updatedAt    DateTime        @updatedAt
   customer     CustomerProfile @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  livestock    Livestock?      @relation(fields: [livestockId], references: [id], onDelete: SetNull)
+  animal       Animal?         @relation(fields: [animalId], references: [id], onDelete: SetNull)
 
   @@index([customerId, recordedDate])
-  @@index([livestockId])
+  @@index([animalId])
   @@index([category])
 }
 
@@ -4741,9 +4610,9 @@ model VkSeasonalFeedCalendar {
 }
 
 model FeedFormulationRequest {
-  id          String  @id @default(cuid())
-  customerId  String
-  livestockId String?
+  id         String  @id @default(cuid())
+  customerId String
+  animalId   String?
 
   species         LivestockSpecies
   productionStage ProductionStage
@@ -4770,7 +4639,7 @@ model FeedFormulationRequest {
   updatedAt DateTime @updatedAt
 
   customer       CustomerProfile       @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  livestock      Livestock?            @relation(fields: [livestockId], references: [id], onDelete: SetNull)
+  animal         Animal?               @relation(fields: [animalId], references: [id], onDelete: SetNull)
   advisorSession AiFeedAdvisorSession?
 
   @@index([customerId, createdAt])
@@ -4787,7 +4656,7 @@ model AiFeedAdvisorSession {
   species         LivestockSpecies
   productionStage ProductionStage?
   breedCategory   BreedCategory?
-  livestockId     String?
+  animalId        String?
   breedSlug       String?          @db.VarChar(64)
 
   state  FeedAdvisorSessionState @default(CREATED)
@@ -4907,8 +4776,11 @@ model VetCompany {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  brands    MedicineBrand[]
-  contracts MedicineContract[]
+  brands              MedicineBrand[]
+  contracts           MedicineContract[]
+  vaccineProducts     VaccineProduct[]
+  dewormProducts      DewormProduct[]
+  vaccineSponsorships VaccineSponsorship[]
 
   @@index([status])
   @@index([nameEn])
@@ -5377,7 +5249,7 @@ model AiSymptomCheckSession {
   id                String           @id @default(cuid())
   userId            String
   customerId        String?
-  livestockId       String?
+  animalId          String?
   species           LivestockSpecies
   symptomsJson      Json
   symptomCodes      String[]
@@ -5397,7 +5269,7 @@ model SmartRecommendation {
   id            String                    @id @default(cuid())
   customerId    String
   farmRef       String?
-  livestockId   String?
+  animalId      String?
   type          SmartRecommendationType
   priority      Int                       @default(2)
   titleBn       String
@@ -5421,7 +5293,7 @@ model SmartRecommendation {
 model DewormingRecord {
   id               String          @id @default(cuid())
   customerId       String
-  livestockId      String
+  animalId         String
   productName      String?
   administeredDate DateTime        @db.Date
   nextDueDate      DateTime?       @db.Date
@@ -5430,7 +5302,7 @@ model DewormingRecord {
   updatedAt        DateTime        @updatedAt
   customer         CustomerProfile @relation(fields: [customerId], references: [id], onDelete: Cascade)
 
-  @@index([livestockId])
+  @@index([animalId])
   @@index([customerId, nextDueDate])
 }
 
@@ -5877,7 +5749,7 @@ model DiCaseSession {
   id              String             @id @default(cuid())
   userId          String
   customerId      String?
-  livestockId     String?
+  animalId        String?
   species         LivestockSpecies
   locale          String             @default("bn") @db.VarChar(8)
   state           DiCaseSessionState @default(CREATED)
@@ -6246,20 +6118,20 @@ model AiSmartAlert {
 }
 
 model AiFollowUpSuggestion {
-  id          String    @id @default(cuid())
-  userId      String
-  customerId  String?
-  livestockId String?
-  sessionId   String?
-  triageId    String?
-  titleBn     String
-  titleEn     String
-  actionBn    String
-  actionEn    String
-  dueDate     DateTime? @db.Date
-  deepLink    String?
-  dismissed   Boolean   @default(false)
-  createdAt   DateTime  @default(now())
+  id         String    @id @default(cuid())
+  userId     String
+  customerId String?
+  animalId   String?
+  sessionId  String?
+  triageId   String?
+  titleBn    String
+  titleEn    String
+  actionBn   String
+  actionEn   String
+  dueDate    DateTime? @db.Date
+  deepLink   String?
+  dismissed  Boolean   @default(false)
+  createdAt  DateTime  @default(now())
 
   @@index([userId, dismissed])
   @@index([customerId])
@@ -6771,15 +6643,41 @@ enum ProviderKind {
 /// Hot, frequently-written online/offline state, kept out of the profile tables so
 /// heartbeat writes never contend with profile reads.
 model ProviderPresence {
-  id         String       @id @default(cuid())
-  kind       ProviderKind
-  providerId String
-  isOnline   Boolean      @default(false)
-  lastSeenAt DateTime     @default(now())
-  updatedAt  DateTime     @updatedAt
+  id                       String       @id @default(cuid())
+  kind                     ProviderKind
+  providerId               String
+  isOnline                 Boolean      @default(false)
+  /// App heartbeat. Toggle ON + fresh heartbeat = shown "active" to customers.
+  lastSeenAt               DateTime     @default(now())
+  updatedAt                DateTime     @updatedAt
+  /// Timed pause: while in the future the provider is OFFLINE; when it passes the toggle counts as ON again.
+  offlineUntil             DateTime?
+  /// Provider accepts emergency requests ("জরুরি সেবা দিই").
+  emergencyEnabled         Boolean      @default(false)
+  /// Emergency request the provider is currently on (busy lock).
+  activeEmergencyRequestId String?
+  lat                      Float?
+  lng                      Float?
+  locationUpdatedAt        DateTime?
 
   @@unique([kind, providerId])
   @@index([kind, isOnline, lastSeenAt])
+}
+
+/// Weekly availability window of a service partner (Asia/Dhaka local time).
+/// One schedule per user; applies to every service role the user provides.
+model PartnerScheduleSlot {
+  id          String   @id @default(cuid())
+  userId      String
+  /// 0 = Sunday … 6 = Saturday
+  weekday     Int
+  /// Minutes from local midnight, 0..1439
+  startMinute Int
+  /// Minutes from local midnight, 1..1440 (exclusive end)
+  endMinute   Int
+  createdAt   DateTime @default(now())
+
+  @@index([userId, weekday])
 }
 
 /// Animal health worker (injection, saline, deworming on a doctor's prescription).
@@ -6798,6 +6696,9 @@ model HealthWorkerProfile {
   servicesJson     Json?
   providerStatus   ProviderStatus            @default(PENDING_VERIFICATION)
   verifiedAt       DateTime?
+  /// Admin feedback when an application is rejected or needs changes (shown to the partner).
+  reviewNote       String?
+  reviewedAt       DateTime?
   ratingAvg        Decimal                   @default(0) @db.Decimal(3, 2)
   ratingCount      Int                       @default(0)
   createdAt        DateTime                  @default(now())
@@ -6845,10 +6746,100 @@ model Farm {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  customer CustomerProfile @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  customer       CustomerProfile     @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  flocks         Flock[]
+  animals        Animal[]
+  profile        FarmProfile?
+  sheds          FarmShed[]
+  members        FarmMember[]
+  tasks          FarmTask[]
+  dailyLogs      FarmDailyLog[]
+  changeRequests FarmChangeRequest[]
+  ledger         FarmLedgerEntry[]
+  dayCloses      FarmDayClose[]
 
   @@index([customerId, active])
   @@index([unionId])
+}
+
+/// Enterprise details of a farm (all optional; "জানি না" = null).
+model FarmProfile {
+  farmId       String   @id
+  capacityHead Int?
+  /// OWN | LEASE | PARTNER
+  ownership    String?  @db.VarChar(12)
+  licenseNo    String?  @db.VarChar(60)
+  waterSource  String?  @db.VarChar(24)
+  feedSource   String?  @db.VarChar(24)
+  note         String?  @db.VarChar(300)
+  updatedAt    DateTime @updatedAt
+
+  farm Farm @relation(fields: [farmId], references: [id], onDelete: Cascade)
+}
+
+/// A shed / pen group inside a farm.
+model FarmShed {
+  id           String   @id @default(cuid())
+  farmId       String
+  name         String   @db.VarChar(60)
+  capacityHead Int?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  farm    Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  animals Animal[]
+
+  @@index([farmId, isActive])
+}
+
+/// A person who works on someone else's farm. Joined by mobile number (invite → active when that person signs in).
+model FarmMember {
+  id              String               @id @default(cuid())
+  farmId          String
+  /// Canonical 8801XXXXXXXXX.
+  phone           String               @db.VarChar(20)
+  displayName     String?              @db.VarChar(80)
+  customerId      String?
+  /// MANAGER | WORKER | VET
+  role            String               @db.VarChar(10)
+  /// INVITED | ACTIVE | REMOVED
+  status          String               @default("INVITED") @db.VarChar(10)
+  invitedById     String
+  /// Monthly salary in taka; null = not set. Only owner/manager see it.
+  monthlySalaryTk Decimal?             @db.Decimal(10, 2)
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  attendance      FarmAttendance[]
+  payments        FarmPayrollPayment[]
+
+  farm Farm @relation(fields: [farmId], references: [id], onDelete: Cascade)
+
+  @@unique([farmId, phone])
+  @@index([customerId, status])
+  @@index([phone])
+}
+
+/// A job given to a worker ("shed 2 feed", "vaccinate these 5"). Append-only history: done tasks stay.
+model FarmTask {
+  id                  String    @id @default(cuid())
+  farmId              String
+  animalId            String?
+  shedId              String?
+  title               String    @db.VarChar(160)
+  detail              String?   @db.VarChar(400)
+  dueOn               DateTime  @db.Date
+  assignedToMemberId  String?
+  /// OPEN | DONE | CANCELLED
+  status              String    @default("OPEN") @db.VarChar(10)
+  doneByCustomerId    String?
+  doneAt              DateTime?
+  createdByCustomerId String
+  createdAt           DateTime  @default(now())
+
+  farm Farm @relation(fields: [farmId], references: [id], onDelete: Cascade)
+
+  @@index([farmId, status, dueOn])
+  @@index([assignedToMemberId, status])
 }
 
 /// Admin-managed catalog of farm types (parentCode null) and sub types (parentCode = type code).
@@ -6871,34 +6862,2517 @@ model FarmTypeConfig {
   @@index([parentCode, sortOrder])
 }
 
+// ─── Vaccination engine — Phase 1 (groups, flocks, disease catalog) ──────────
+// Clinical schedules/intervals are NOT stored here; they arrive in Phase 2 as versioned, vet-approved rules.
+
+enum VaccinationUnit {
+  ANIMAL
+  FLOCK
+}
+
+/// Review lifecycle for catalog rows: seeded as DRAFT, reviewed, then PUBLISHED; ARCHIVED = retired (never hard-deleted while referenced).
+enum VaccinationCatalogStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum FlockStatus {
+  ACTIVE
+  CLOSED
+}
+
+/// A vaccination group = the unit a schedule belongs to (e.g. CATTLE_DAIRY, CHICKEN_LAYER, CHICKEN_SONALI_COCK).
+model VaccinationGroup {
+  id            String                   @id @default(cuid())
+  code          String                   @unique @db.VarChar(48)
+  /// Normalized species code: CATTLE, DUCK, CHICKEN, DOG, CAT, ...
+  speciesCode   String                   @db.VarChar(24)
+  unit          VaccinationUnit
+  nameBn        String
+  nameEn        String
+  descriptionBn String?
+  /// Optional link to FarmTypeConfig.code (e.g. CATTLE_DAIRY).
+  farmTypeCode  String?                  @db.VarChar(64)
+  status        VaccinationCatalogStatus @default(DRAFT)
+  sortOrder     Int                      @default(0)
+  publishedAt   DateTime?
+  createdAt     DateTime                 @default(now())
+  updatedAt     DateTime                 @updatedAt
+
+  diseases VaccinationGroupDisease[]
+  flocks   Flock[]
+  setups   VaccinationSubjectSetup[]
+
+  @@index([speciesCode, status])
+  @@index([status, sortOrder])
+}
+
+/// Disease / antigen catalog (names only — no schedule data).
+model VaccineDisease {
+  id          String                   @id @default(cuid())
+  code        String                   @unique @db.VarChar(32)
+  nameBn      String
+  nameEn      String
+  aliases     String[]
+  notesBn     String?
+  status      VaccinationCatalogStatus @default(DRAFT)
+  sortOrder   Int                      @default(0)
+  publishedAt DateTime?
+  createdAt   DateTime                 @default(now())
+  updatedAt   DateTime                 @updatedAt
+
+  groups        VaccinationGroupDisease[]
+  rules         VaccineRule[]
+  events        VaccinationEvent[]
+  planItems     VaccinationPlanItem[]
+  coAdminRulesA VaccineCoAdminRule[]      @relation("CoAdminDiseaseA")
+  coAdminRulesB VaccineCoAdminRule[]      @relation("CoAdminDiseaseB")
+
+  @@index([status, sortOrder])
+}
+
+/// Which diseases are candidates for a group. A candidate is NOT a recommendation; rules arrive in Phase 2.
+model VaccinationGroupDisease {
+  id        String                   @id @default(cuid())
+  groupId   String
+  diseaseId String
+  status    VaccinationCatalogStatus @default(DRAFT)
+  sortOrder Int                      @default(0)
+  notesBn   String?
+  createdAt DateTime                 @default(now())
+  updatedAt DateTime                 @updatedAt
+
+  group   VaccinationGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  disease VaccineDisease   @relation(fields: [diseaseId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, diseaseId])
+  @@index([diseaseId])
+  @@index([groupId, status])
+}
+
+/// A poultry/duck flock or batch. Age is entered by the farmer as chick age on the placement day.
+model Flock {
+  id                 String      @id @default(cuid())
+  customerId         String
+  farmId             String?
+  groupId            String
+  name               String
+  quantity           Int
+  /// Day the chicks/ducklings were brought to the farm.
+  placementDate      DateTime    @db.Date
+  /// Age of the chicks (days) on placementDate, as told by the farmer.
+  ageAtPlacementDays Int
+  status             FlockStatus @default(ACTIVE)
+  closedAt           DateTime?
+  notes              String?
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+  deletedAt          DateTime?
+
+  customer CustomerProfile  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  farm     Farm?            @relation(fields: [farmId], references: [id], onDelete: SetNull)
+  group    VaccinationGroup @relation(fields: [groupId], references: [id], onDelete: Restrict)
+
+  @@index([customerId, status])
+  @@index([farmId])
+  @@index([groupId])
+  @@index([deletedAt])
+}
+
+// ─── Vaccination engine — core (rules, products, history, plans, reminders, sponsorship, co-admin) ───
+// Clinical numbers live ONLY in reviewed rule versions authored by the owner; code never invents them.
+
+enum VaccinationSubjectKind {
+  ANIMAL
+  FLOCK
+}
+
+enum VaccineRuleStatus {
+  DRAFT
+  IN_REVIEW
+  APPROVED
+  ACTIVE
+  SUPERSEDED
+  WITHDRAWN
+}
+
+enum VaccineRuleSex {
+  ALL
+  MALE
+  FEMALE
+}
+
+enum VaccineRulePregnancyPolicy {
+  NO_RESTRICTION
+  DEFER
+  CONTRAINDICATED
+}
+
+/// Same shape as the pregnancy policy: may a lactating (milking) female be vaccinated?
+enum VaccineRuleLactationPolicy {
+  NO_RESTRICTION
+  DEFER
+  CONTRAINDICATED
+}
+
+/// What to do when it is not known whether this vaccine was given before.
+enum VaccineUnknownHistoryPolicy {
+  ALLOW_CATCH_UP
+  VET_REVIEW
+  DO_NOT_GIVE
+}
+
+enum VaccinationLactationState {
+  LACTATING
+  NOT_LACTATING
+}
+
+enum VaccineCatchUpAction {
+  START_PRIMARY
+  BOOSTER_ONLY
+  SKIP
+  VET_REVIEW
+}
+
+enum VaccinationHistoryDeclaration {
+  NONE_GIVEN
+  SOME_GIVEN
+  UNKNOWN
+}
+
+enum VaccinationRecordSource {
+  OWNER
+  TECHNICIAN
+  VET
+  IMPORTED
+}
+
+enum VaccinationVerification {
+  UNVERIFIED
+  VERIFIED
+  REJECTED
+}
+
+enum VaccineProductVerification {
+  UNVERIFIED
+  VERIFIED
+  WITHDRAWN
+}
+
+enum VaccinationPlanStatus {
+  DRAFT
+  AUTHORIZED
+  SUPERSEDED
+  CANCELLED
+}
+
+enum VaccinationPlanItemStatus {
+  PLANNED
+  DEFERRED
+  REMOVED
+  COMPLETED
+}
+
+enum VaccineReminderKind {
+  UPCOMING
+  DUE_TODAY
+  OVERDUE
+}
+
+enum VaccineReminderStatus {
+  PENDING
+  SENT
+  FAILED
+  CANCELLED
+  SKIPPED
+}
+
+enum VaccineCoAdminState {
+  ALLOWED_SAME_VISIT
+  ALLOWED_WITH_CONDITIONS
+  SEPARATE_VISIT_REQUIRED
+  DO_NOT_COADMINISTER
+  EVIDENCE_INSUFFICIENT
+}
+
+/// Stable identity of a schedule rule (one disease for one or more groups); content lives in versions.
+model VaccineRule {
+  id        String   @id @default(cuid())
+  code      String   @unique @db.VarChar(96)
+  diseaseId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  disease  VaccineDisease       @relation(fields: [diseaseId], references: [id], onDelete: Restrict)
+  versions VaccineRuleVersion[]
+
+  @@index([diseaseId])
+}
+
+/// Version of a rule. Only ACTIVE + inside its effective dates is ever evaluated.
+model VaccineRuleVersion {
+  id                    String                       @id @default(cuid())
+  ruleId                String
+  versionNo             Int
+  status                VaccineRuleStatus            @default(DRAFT)
+  groupCodes            String[]
+  sex                   VaccineRuleSex               @default(ALL)
+  /// First-dose window (days of age). Null = not decided yet (blocks activation).
+  minAgeDays            Int?
+  maxAgeDays            Int?
+  /// [{ "doseNo": 1, "offsetDays": null, "graceDays": 0 }, { "doseNo": 2, "offsetDays": 21, "graceDays": 7 }]
+  doses                 Json                         @default("[]")
+  recurringIntervalDays Int?
+  recurringGraceDays    Int?
+  pregnancyPolicy       VaccineRulePregnancyPolicy?
+  /// null = rule does not restrict by lactation.
+  lactationPolicy       VaccineRuleLactationPolicy?
+  /// null = use the catch-up bands as before.
+  unknownHistoryPolicy  VaccineUnknownHistoryPolicy?
+  instructionsBn        String?
+  sourceNote            String?
+  authorUserId          String?
+  reviewerUserId        String?
+  reviewedAt            DateTime?
+  activatedAt           DateTime?
+  effectiveFrom         DateTime?                    @db.Date
+  effectiveUntil        DateTime?                    @db.Date
+  createdAt             DateTime                     @default(now())
+  updatedAt             DateTime                     @updatedAt
+
+  rule      VaccineRule           @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  catchUps  VaccineRuleCatchUp[]
+  events    VaccinationEvent[]
+  planItems VaccinationPlanItem[]
+
+  @@unique([ruleId, versionNo])
+  @@index([status])
+}
+
+/// "History unknown" policy: by current age band, what may be started now.
+model VaccineRuleCatchUp {
+  id         String               @id @default(cuid())
+  versionId  String
+  minAgeDays Int
+  maxAgeDays Int?
+  action     VaccineCatchUpAction
+  /// Which dose to begin at when action is START_PRIMARY (default 1).
+  doseNo     Int?
+  noteBn     String?
+
+  version VaccineRuleVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+
+  @@index([versionId])
+}
+
+/// A vaccine product (brand). Selectable only when VERIFIED, active and registration not expired.
+model VaccineProduct {
+  id                   String                     @id @default(cuid())
+  code                 String                     @unique @db.VarChar(64)
+  brandNameBn          String
+  brandNameEn          String
+  genericNameBn        String
+  genericNameEn        String
+  companyId            String?
+  diseaseCodes         String[]
+  groupCodes           String[]
+  routeBn              String?
+  doseText             String?
+  ageRestrictionText   String?
+  storageText          String?
+  registrationNumber   String?                    @db.VarChar(64)
+  registrationExpiry   DateTime?                  @db.Date
+  labelVersion         String?                    @db.VarChar(64)
+  labelUrl             String?
+  /// Reproductive-safety label policy. UNKNOWN is fail-safe: treated as NOT allowed for pregnant/lactating/unknown-state animals.
+  /// Values: ALLOWED | DEFER | CONTRAINDICATED | UNKNOWN
+  pregnancyPolicy      String                     @default("UNKNOWN") @db.VarChar(16)
+  lactationPolicy      String                     @default("UNKNOWN") @db.VarChar(16)
+  /// Label wording / gestation-stage limits / vet note (Bangla).
+  reproNoteBn          String?
+  milkWithdrawalDays   Int?
+  meatWithdrawalDays   Int?
+  /// Where a farmer can get it (admin-entered, never guessed). Values: LOCAL_SHOP | GOVT_FACILITY | VET_CLINIC | COMPANY_DEALER. Empty = unknown.
+  availabilityChannels String[]                   @default([])
+  availabilityNoteBn   String?
+  /// UploadedFile ids (purpose ADMIN_VACCINE_LABEL): photos of the product label/insert used as verification evidence.
+  labelImageFileIds    String[]                   @default([])
+  verification         VaccineProductVerification @default(UNVERIFIED)
+  verifiedByUserId     String?
+  verifiedAt           DateTime?
+  isActive             Boolean                    @default(true)
+  createdAt            DateTime                   @default(now())
+  updatedAt            DateTime                   @updatedAt
+
+  company      VetCompany?           @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  events       VaccinationEvent[]
+  planItems    VaccinationPlanItem[]
+  sponsorships VaccineSponsorship[]
+
+  @@index([companyId])
+  @@index([verification, isActive])
+}
+
+/// BACKEND-ONLY. Never serialized to owner/vet apps. Boosts order only among clinically eligible products.
+model VaccineSponsorship {
+  id               String    @id @default(cuid())
+  productId        String
+  sponsorCompanyId String
+  boostScore       Decimal   @default(0) @db.Decimal(5, 2)
+  regionScope      String[]
+  effectiveFrom    DateTime  @db.Date
+  effectiveUntil   DateTime? @db.Date
+  isActive         Boolean   @default(true)
+  approvedByUserId String?
+  noteInternal     String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  product        VaccineProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sponsorCompany VetCompany     @relation(fields: [sponsorCompanyId], references: [id], onDelete: Cascade)
+
+  @@index([productId, isActive])
+  @@index([sponsorCompanyId])
+}
+
+/// BACKEND-ONLY audit of which products were offered and why.
+model VaccineProductSuggestionLog {
+  id              String   @id @default(cuid())
+  planItemId      String?
+  diseaseCode     String   @db.VarChar(32)
+  groupCode       String   @db.VarChar(48)
+  shownProductIds String[]
+  rankingJson     Json
+  actorUserId     String?
+  createdAt       DateTime @default(now())
+
+  @@index([planItemId])
+  @@index([createdAt])
+}
+
+/// Per-subject vaccination setup: chosen group (when ambiguous) and the owner's history declaration.
+model VaccinationSubjectSetup {
+  id                  String                         @id @default(cuid())
+  customerId          String
+  subjectKind         VaccinationSubjectKind
+  subjectId           String
+  groupId             String?
+  /// null = not answered yet (never read as "none given").
+  historyDeclaration  VaccinationHistoryDeclaration?
+  /// Owner-declared; null = not answered (never read as "not lactating").
+  lactationState      VaccinationLactationState?
+  /// Owner-declared: PREGNANT | NOT_PREGNANT; null = not answered (never read as "not pregnant").
+  pregnancyState      String?                        @db.VarChar(16)
+  /// Day the pregnancy answer was given; an old answer is treated as unknown (see PREGNANCY_ANSWER_FRESH_DAYS).
+  pregnancyAnsweredOn DateTime?                      @db.Date
+  trackingStartOn     DateTime?                      @db.Date
+  updatedByUserId     String?
+  createdAt           DateTime                       @default(now())
+  updatedAt           DateTime                       @updatedAt
+
+  group VaccinationGroup? @relation(fields: [groupId], references: [id], onDelete: SetNull)
+
+  @@unique([subjectKind, subjectId])
+  @@index([customerId])
+}
+
+/// One administered (or reported) vaccination. Subject is polymorphic (animal profile / livestock / flock).
+model VaccinationEvent {
+  id                   String                  @id @default(cuid())
+  customerId           String
+  subjectKind          VaccinationSubjectKind
+  subjectId            String
+  diseaseId            String
+  productId            String?
+  ruleVersionId        String?
+  doseNo               Int?
+  administeredOn       DateTime                @db.Date
+  batchNo              String?
+  expiryOn             DateTime?               @db.Date
+  doseText             String?
+  route                String?
+  site                 String?
+  administeredByUserId String?
+  administeredByName   String?
+  /// Flocks: how many birds were covered.
+  coveredCount         Int?
+  source               VaccinationRecordSource
+  verification         VaccinationVerification @default(UNVERIFIED)
+  verifiedByUserId     String?
+  verifiedAt           DateTime?
+  evidenceUploadId     String?
+  /// Product label / rule facts frozen at entry time.
+  snapshotJson         Json?
+  notes                String?
+  dedupeKey            String                  @unique @db.VarChar(160)
+  createdAt            DateTime                @default(now())
+  updatedAt            DateTime                @updatedAt
+  deletedAt            DateTime?
+
+  disease     VaccineDisease      @relation(fields: [diseaseId], references: [id], onDelete: Restrict)
+  product     VaccineProduct?     @relation(fields: [productId], references: [id], onDelete: SetNull)
+  ruleVersion VaccineRuleVersion? @relation(fields: [ruleVersionId], references: [id], onDelete: SetNull)
+
+  @@index([subjectKind, subjectId, administeredOn])
+  @@index([customerId])
+  @@index([diseaseId])
+}
+
+/// Versioned plan. Only an AUTHORIZED plan is ever shown to the owner or drives reminders.
+model VaccinationPlan {
+  id                 String                 @id @default(cuid())
+  customerId         String
+  subjectKind        VaccinationSubjectKind
+  subjectId          String
+  versionNo          Int
+  status             VaccinationPlanStatus  @default(DRAFT)
+  evaluatedOn        DateTime               @db.Date
+  engineVersion      String                 @db.VarChar(32)
+  /// Full engine output at generation time (traceability).
+  snapshotJson       Json
+  vetNoteBn          String?
+  createdByUserId    String?
+  authorizedByUserId String?
+  authorizedAt       DateTime?
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt
+
+  items VaccinationPlanItem[]
+
+  @@unique([subjectKind, subjectId, versionNo])
+  @@index([customerId, status])
+}
+
+model VaccinationPlanItem {
+  id               String                    @id @default(cuid())
+  planId           String
+  diseaseId        String
+  ruleVersionId    String?
+  doseNo           Int?
+  plannedOn        DateTime                  @db.Date
+  windowEndOn      DateTime?                 @db.Date
+  engineStatus     String                    @db.VarChar(32)
+  status           VaccinationPlanItemStatus @default(PLANNED)
+  productId        String?
+  visitKey         String?                   @db.VarChar(32)
+  vetNoteBn        String?
+  overrideReason   String?
+  completedEventId String?
+  createdAt        DateTime                  @default(now())
+  updatedAt        DateTime                  @updatedAt
+
+  plan        VaccinationPlan     @relation(fields: [planId], references: [id], onDelete: Cascade)
+  disease     VaccineDisease      @relation(fields: [diseaseId], references: [id], onDelete: Restrict)
+  ruleVersion VaccineRuleVersion? @relation(fields: [ruleVersionId], references: [id], onDelete: SetNull)
+  product     VaccineProduct?     @relation(fields: [productId], references: [id], onDelete: SetNull)
+  reminders   VaccineReminder[]
+
+  @@index([planId])
+  @@index([diseaseId])
+}
+
+model VaccineReminder {
+  id              String                @id @default(cuid())
+  planItemId      String
+  recipientUserId String
+  kind            VaccineReminderKind
+  leadDays        Int                   @default(0)
+  scheduledFor    DateTime              @db.Date
+  status          VaccineReminderStatus @default(PENDING)
+  attempts        Int                   @default(0)
+  sentAt          DateTime?
+  failureReason   String?
+  dedupeKey       String                @unique @db.VarChar(160)
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+
+  planItem VaccinationPlanItem @relation(fields: [planItemId], references: [id], onDelete: Cascade)
+
+  @@index([status, scheduledFor])
+  @@index([planItemId])
+}
+
+/// Which vaccines may share a visit. Empty by default; unknown pairs are treated as EVIDENCE_INSUFFICIENT.
+model VaccineCoAdminRule {
+  id             String                   @id @default(cuid())
+  diseaseAId     String
+  diseaseBId     String
+  /// Optional narrowing to one group.
+  groupCode      String?                  @db.VarChar(48)
+  state          VaccineCoAdminState
+  conditionsBn   String?
+  sourceNote     String?
+  status         VaccinationCatalogStatus @default(DRAFT)
+  reviewerUserId String?
+  createdAt      DateTime                 @default(now())
+  updatedAt      DateTime                 @updatedAt
+
+  diseaseA VaccineDisease @relation("CoAdminDiseaseA", fields: [diseaseAId], references: [id], onDelete: Cascade)
+  diseaseB VaccineDisease @relation("CoAdminDiseaseB", fields: [diseaseBId], references: [id], onDelete: Cascade)
+
+  @@unique([diseaseAId, diseaseBId, groupCode])
+  @@index([status])
+}
+
 /// How a provider delivers one of their services.
+/// CLINIC_VISIT and EMERGENCY are retired (kept so old rows stay valid); EMERGENCY is read as EMERGENCY_HOME.
 enum ProviderServiceMode {
   ONLINE_CONSULTATION
   HOME_VISIT
   CLINIC_VISIT
   EMERGENCY
   FIELD_SERVICE
+  EMERGENCY_CALL
+  EMERGENCY_HOME
 }
 
 /// A "gig": one concrete service a provider offers (title, price, mode, species).
 /// Polymorphic on (kind, providerId) like ProviderPresence — no FK, so one table serves
 /// doctors, AI technicians and health workers. Shown on the public profile.
 model ProviderServiceOffering {
-  id              String              @id @default(cuid())
+  id              String                  @id @default(cuid())
   kind            ProviderKind
   providerId      String
-  title           String              @db.VarChar(120)
-  description     String?             @db.VarChar(1000)
+  title           String                  @db.VarChar(120)
+  description     String?                 @db.Text
   mode            ProviderServiceMode
-  priceBdt        Decimal             @db.Decimal(12, 2)
+  priceBdt        Decimal                 @db.Decimal(12, 2)
   durationMinutes Int?
-  species         String[]            @default([])
-  isActive        Boolean             @default(true)
+  species         String[]                @default([])
+  /// Online consultation timing the provider offers: INSTANT and/or SCHEDULED (empty = both).
+  bookingModes    String[]                @default([])
+  isActive        Boolean                 @default(true)
   /// Set by an admin to hide a gig without deleting it.
-  adminHidden     Boolean             @default(false)
-  sortOrder       Int                 @default(0)
-  createdAt       DateTime            @default(now())
-  updatedAt       DateTime            @updatedAt
+  adminHidden     Boolean                 @default(false)
+  sortOrder       Int                     @default(0)
+  /// Master-catalog item this gig was created from (null for a custom service).
+  catalogId       String?
+  /// Catalog gigs are pre-approved; custom ones wait for an admin before customers see them.
+  approval        OfferingApproval        @default(APPROVED)
+  approvalNote    String?
+  /// What the service includes (bullet list shown on the detail page).
+  includes        String[]                @default([])
+  /// Edited title / description / includes waiting for admin; the live copy stays visible meanwhile.
+  pendingEdit     Json?
+  pendingEditAt   DateTime?
+  pendingEditNote String?
+  ratingAvg       Decimal                 @default(0) @db.Decimal(3, 2)
+  ratingCount     Int                     @default(0)
+  createdAt       DateTime                @default(now())
+  updatedAt       DateTime                @updatedAt
+  images          ProviderServiceImage[]
+  video           ProviderServiceVideo?
+  reviews         ProviderServiceReview[]
+  serviceRequests ServiceRequest[]
 
   @@index([kind, providerId, isActive, sortOrder])
+  @@index([approval])
+  @@index([pendingEditAt])
+}
+
+/// Gallery image of a provider service. New images wait for admin approval; only APPROVED ones are public.
+model ProviderServiceImage {
+  id             String                  @id @default(cuid())
+  offeringId     String
+  uploadedFileId String                  @unique
+  isCover        Boolean                 @default(false)
+  sortOrder      Int                     @default(0)
+  approval       OfferingApproval        @default(PENDING)
+  approvalNote   String?
+  createdAt      DateTime                @default(now())
+  offering       ProviderServiceOffering @relation(fields: [offeringId], references: [id], onDelete: Cascade)
+  uploadedFile   UploadedFile            @relation(fields: [uploadedFileId], references: [id], onDelete: Cascade)
+
+  @@index([offeringId, approval, sortOrder])
+  @@index([approval])
+}
+
+/// Customer rating for one completed booking of a provider service (one review per service request).
+model ProviderServiceReview {
+  id               String                  @id @default(cuid())
+  offeringId       String
+  serviceRequestId String                  @unique
+  customerId       String
+  rating           Int
+  tags             String[]                @default([])
+  comment          String?                 @db.VarChar(1000)
+  /// APPROVED by default; an admin sets HIDDEN to take it off the public profile.
+  status           ReviewStatus            @default(APPROVED)
+  reply            String?                 @db.VarChar(500)
+  repliedAt        DateTime?
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
+  offering         ProviderServiceOffering @relation(fields: [offeringId], references: [id], onDelete: Cascade)
+  serviceRequest   ServiceRequest          @relation(fields: [serviceRequestId], references: [id], onDelete: Cascade)
+  customer         CustomerProfile         @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([offeringId, status, createdAt])
+  @@index([customerId])
+}
+
+enum PartnerApplicantRole {
+  DOCTOR
+  AI_TECHNICIAN
+  HEALTH_WORKER
+}
+
+enum PartnerDocumentType {
+  NID_FRONT
+  NID_BACK
+  SELFIE
+  BVC_CERTIFICATE
+  DEGREE_CERTIFICATE
+  TRAINING_CERTIFICATE
+  AI_CERTIFICATE
+  EXPERIENCE_PROOF
+  SIGNATURE
+  STAMP_SEAL
+  ORGANIZATION_ID
+  OTHER
+  PET_EXPERIENCE_CERTIFICATE
+  PET_PRACTICE_PROOF
+  PET_CLINIC_PHOTO
+}
+
+enum PartnerDocumentReviewStatus {
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+}
+
+/// Verification document uploaded by a partner applicant for one role (file lives on `UploadedFile`).
+model PartnerDocument {
+  id             String                      @id @default(cuid())
+  userId         String
+  role           PartnerApplicantRole
+  type           PartnerDocumentType
+  title          String?
+  uploadedFileId String                      @unique
+  reviewStatus   PartnerDocumentReviewStatus @default(PENDING_REVIEW)
+  reviewNote     String?
+  reviewedAt     DateTime?
+  createdAt      DateTime                    @default(now())
+  updatedAt      DateTime                    @updatedAt
+  user           User                        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  uploadedFile   UploadedFile                @relation(fields: [uploadedFileId], references: [id])
+
+  @@index([userId, role])
+  @@index([reviewStatus])
+}
+
+enum DoctorTrackKind {
+  CATTLE_GOAT
+  POULTRY_DUCK
+  PET
+}
+
+/// One practice track of a doctor. Cattle/goat and poultry/duck are approved with the doctor;
+/// the pet track needs its own details, documents and admin approval.
+model DoctorTrack {
+  id                String          @id @default(cuid())
+  doctorProfileId   String
+  kind              DoctorTrackKind
+  status            ProviderStatus  @default(PENDING_VERIFICATION)
+  reviewNote        String?
+  reviewedAt        DateTime?
+  /// Pet track only — where the doctor practises.
+  practiceName      String?
+  practiceType      String?
+  practiceAddress   String?
+  practiceLicenseNo String?
+  /// Pet track only — approved pet species: cat | dog | bird | other_pet.
+  petSpecies        String[]        @default([])
+  yearsPracticing   Int?
+  monthlyCases      Int?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  doctorProfile     DoctorProfile   @relation(fields: [doctorProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([doctorProfileId, kind])
+  @@index([kind, status])
+}
+
+enum OfferingApproval {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+/// Admin-managed master list of services providers can pick from.
+model ServiceCatalogItem {
+  id                       String                   @id @default(cuid())
+  key                      String                   @unique
+  titleBn                  String                   @db.VarChar(120)
+  description              String?                  @db.Text
+  /// CONSULTATION | SURGERY | TREATMENT | VACCINATION | FIELD
+  category                 String
+  providerKinds            ProviderKind[]
+  /// Practice tracks it applies to: cattle_goat | poultry_duck | pet.
+  species                  String[]
+  mode                     ProviderServiceMode
+  minPriceBdt              Decimal?                 @db.Decimal(12, 2)
+  maxPriceBdt              Decimal?                 @db.Decimal(12, 2)
+  suggestedDurationMinutes Int?
+  isActive                 Boolean                  @default(true)
+  sortOrder                Int                      @default(0)
+  /// Default "what is included" bullets; offerings that have none of their own show these.
+  includes                 String[]                 @default([])
+  /// Archived items are hidden from providers and admin lists but keep existing offerings intact.
+  archivedAt               DateTime?
+  createdAt                DateTime                 @default(now())
+  updatedAt                DateTime                 @updatedAt
+  categories               ServiceCatalogCategory[]
+  media                    ServiceCatalogMedia[]
+
+  @@index([isActive, sortOrder])
+}
+
+/// Category tree for the service catalog (root = animal group, then up to two sub-levels).
+model CatalogCategory {
+  id           String                   @id @default(cuid())
+  parentId     String?
+  key          String                   @unique @db.VarChar(64)
+  nameBn       String                   @db.VarChar(80)
+  description  String?                  @db.VarChar(300)
+  icon         String?                  @db.VarChar(40)
+  /// Practice track for root nodes (children inherit): cattle_goat | poultry_duck | pet.
+  speciesTrack String?                  @db.VarChar(24)
+  isActive     Boolean                  @default(true)
+  sortOrder    Int                      @default(0)
+  createdAt    DateTime                 @default(now())
+  updatedAt    DateTime                 @updatedAt
+  parent       CatalogCategory?         @relation("CatalogCategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children     CatalogCategory[]        @relation("CatalogCategoryTree")
+  items        ServiceCatalogCategory[]
+
+  @@index([parentId, sortOrder])
+}
+
+model ServiceCatalogCategory {
+  catalogId  String
+  categoryId String
+  catalog    ServiceCatalogItem @relation(fields: [catalogId], references: [id], onDelete: Cascade)
+  category   CatalogCategory    @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([catalogId, categoryId])
+  @@index([categoryId])
+}
+
+/// Default photos/video an admin attaches to a catalog service. Offerings without their own media show these.
+model ServiceCatalogMedia {
+  id             String             @id @default(cuid())
+  catalogId      String
+  kind           MediaKind
+  uploadedFileId String?            @unique
+  mediaAssetId   String?            @unique
+  isCover        Boolean            @default(false)
+  sortOrder      Int                @default(0)
+  createdAt      DateTime           @default(now())
+  catalog        ServiceCatalogItem @relation(fields: [catalogId], references: [id], onDelete: Cascade)
+  uploadedFile   UploadedFile?      @relation(fields: [uploadedFileId], references: [id], onDelete: Cascade)
+  mediaAsset     MediaAsset?        @relation(fields: [mediaAssetId], references: [id], onDelete: Cascade)
+
+  @@index([catalogId, kind, sortOrder])
+}
+
+/// One optional short clip per provider service (admin approves before customers see it).
+model ProviderServiceVideo {
+  id           String                  @id @default(cuid())
+  offeringId   String                  @unique
+  mediaAssetId String                  @unique
+  approval     OfferingApproval        @default(PENDING)
+  approvalNote String?
+  createdAt    DateTime                @default(now())
+  offering     ProviderServiceOffering @relation(fields: [offeringId], references: [id], onDelete: Cascade)
+  mediaAsset   MediaAsset              @relation(fields: [mediaAssetId], references: [id], onDelete: Cascade)
+
+  @@index([approval])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Centralized media management (images, video/HLS, audio, documents)
+// Extends UploadedFile (kept as the stable FK target for existing features).
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum MediaKind {
+  IMAGE
+  VIDEO
+  AUDIO
+  DOCUMENT
+}
+
+/// UPLOADING → UPLOADED → QUEUED → PROCESSING → READY | FAILED (images/documents go UPLOADED → READY).
+enum MediaAssetStatus {
+  UPLOADING
+  UPLOADED
+  QUEUED
+  PROCESSING
+  READY
+  FAILED
+  DELETED
+}
+
+enum MediaUploadMode {
+  SINGLE
+  MULTIPART
+}
+
+enum MediaUploadStatus {
+  INITIATED
+  UPLOADING
+  COMPLETING
+  COMPLETED
+  ABORTED
+  EXPIRED
+  FAILED
+}
+
+enum MediaJobType {
+  IMAGE_OPTIMIZE
+  VIDEO_HLS
+  AUDIO_OPTIMIZE
+}
+
+enum MediaJobStatus {
+  QUEUED
+  ACTIVE
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum MediaVariantKind {
+  HLS_RENDITION
+  THUMBNAIL
+  OPTIMIZED_IMAGE
+  POSTER
+  AUDIO_PLAYBACK
+}
+
+enum MediaAccessLevel {
+  VIEW
+  DOWNLOAD
+  MANAGE
+}
+
+/// One logical media item. `uploadedFileId` is set when the upload completes (the legacy UploadedFile row is
+/// only created once the object exists in storage). Sizes are BigInt so files above 2 GiB are representable.
+model MediaAsset {
+  id                 String                  @id @default(cuid())
+  uploadedFileId     String?                 @unique
+  kind               MediaKind
+  status             MediaAssetStatus        @default(UPLOADING)
+  purpose            MobileUploadPurpose
+  ownerUserId        String
+  uploadedByUserId   String
+  displayName        String
+  mimeType           String
+  sizeBytes          BigInt
+  originalKey        String                  @unique
+  sha256             String?                 @db.VarChar(64)
+  relatedType        String?                 @db.VarChar(64)
+  relatedId          String?                 @db.VarChar(64)
+  durationMs         Int?
+  width              Int?
+  height             Int?
+  videoCodec         String?                 @db.VarChar(32)
+  audioCodec         String?                 @db.VarChar(32)
+  bitRate            Int?
+  hlsMasterKey       String?
+  posterKey          String?
+  processingProgress Int                     @default(0)
+  processingError    String?
+  processedAt        DateTime?
+  deletedAt          DateTime?
+  createdAt          DateTime                @default(now())
+  updatedAt          DateTime                @updatedAt
+  uploadedFile       UploadedFile?           @relation(fields: [uploadedFileId], references: [id], onDelete: SetNull)
+  variants           MediaVariant[]
+  uploads            MediaUpload[]
+  jobs               MediaProcessingJob[]
+  permissions        MediaAccessPermission[]
+  catalogMedia       ServiceCatalogMedia?
+  serviceVideo       ProviderServiceVideo?
+  auditLogs          MediaAuditLog[]
+
+  @@index([ownerUserId, createdAt])
+  @@index([status])
+  @@index([kind, status])
+  @@index([purpose])
+  @@index([relatedType, relatedId])
+  @@index([createdAt])
+}
+
+/// Derived renditions: HLS ladder rungs, thumbnails, optimized images, posters, audio playback copies.
+model MediaVariant {
+  id           String           @id @default(cuid())
+  assetId      String
+  kind         MediaVariantKind
+  label        String           @db.VarChar(32)
+  key          String
+  width        Int?
+  height       Int?
+  bitrateKbps  Int?
+  sizeBytes    BigInt?
+  segmentCount Int?
+  durationMs   Int?
+  createdAt    DateTime         @default(now())
+  asset        MediaAsset       @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@unique([assetId, kind, label])
+  @@index([assetId])
+}
+
+/// Upload session (single presigned PUT or S3 multipart). Idempotent per (owner, idempotencyKey).
+model MediaUpload {
+  id              String            @id @default(cuid())
+  assetId         String
+  ownerUserId     String
+  mode            MediaUploadMode
+  status          MediaUploadStatus @default(INITIATED)
+  storageKey      String
+  storageUploadId String?
+  declaredMime    String?
+  sizeBytes       BigInt
+  partSizeBytes   Int?
+  partCount       Int?
+  clientSha256    String?           @db.VarChar(64)
+  idempotencyKey  String?           @db.VarChar(80)
+  expiresAt       DateTime
+  completedAt     DateTime?
+  abortedAt       DateTime?
+  failureReason   String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  asset           MediaAsset        @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@unique([ownerUserId, idempotencyKey])
+  @@index([assetId])
+  @@index([status, expiresAt])
+}
+
+/// Background processing job (FFmpeg/sharp). `idempotencyKey` makes enqueue + retry safe.
+model MediaProcessingJob {
+  id             String         @id @default(cuid())
+  assetId        String
+  type           MediaJobType
+  status         MediaJobStatus @default(QUEUED)
+  attempt        Int            @default(0)
+  maxAttempts    Int            @default(3)
+  progress       Int            @default(0)
+  idempotencyKey String         @unique
+  queueJobId     String?
+  error          String?
+  startedAt      DateTime?
+  finishedAt     DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  asset          MediaAsset     @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@index([assetId])
+  @@index([status, createdAt])
+}
+
+/// Explicit grants beyond ownership/role rules (e.g. a doctor viewing a farmer's diagnostic attachment).
+model MediaAccessPermission {
+  id              String           @id @default(cuid())
+  assetId         String
+  granteeUserId   String?
+  granteeRole     String?          @db.VarChar(32)
+  access          MediaAccessLevel @default(VIEW)
+  grantedByUserId String
+  expiresAt       DateTime?
+  createdAt       DateTime         @default(now())
+  asset           MediaAsset       @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@index([assetId])
+  @@index([granteeUserId])
+}
+
+/// Append-only audit trail for media access and lifecycle events (no secrets, no signed URLs).
+model MediaAuditLog {
+  id          String      @id @default(cuid())
+  assetId     String?
+  actorUserId String?
+  action      String      @db.VarChar(48)
+  detail      Json?
+  createdAt   DateTime    @default(now())
+  asset       MediaAsset? @relation(fields: [assetId], references: [id], onDelete: SetNull)
+
+  @@index([assetId, createdAt])
+  @@index([actorUserId, createdAt])
+  @@index([action, createdAt])
+}
+
+/// Contact Guard: detected personal contact info (phone/email/messenger) in provider content.
+model ContactViolation {
+  id                  String    @id @default(cuid())
+  userId              String
+  source              String
+  field               String?
+  entityType          String?
+  entityId            String?
+  kinds               String[]
+  samples             String[]
+  imageUrl            String?
+  strikeNo            Int       @default(1)
+  status              String    @default("OPEN") // OPEN | PENDING_REVIEW | CONFIRMED | DISMISSED
+  verificationRemoved Boolean   @default(false)
+  reviewedById        String?
+  reviewedAt          DateTime?
+  reviewNote          String?
+  createdAt           DateTime  @default(now())
+
+  @@index([userId, status])
+  @@index([status, createdAt])
+  @@index([source])
+}
+
+/// Customer-facing public profile of a partner (shared by doctor / AI technician / health worker).
+/// Photo and cover go live only after admin approval; until then the previous approved image stays visible.
+model PartnerPublicProfile {
+  id                  String    @id @default(cuid())
+  userId              String    @unique
+  /// Approved images (UploadedFile ids) shown to customers.
+  photoFileId         String?
+  coverFileId         String?
+  /// Awaiting admin review.
+  pendingPhotoFileId  String?
+  pendingCoverFileId  String?
+  photoNote           String?
+  coverNote           String?
+  mediaSubmittedAt    DateTime?
+  workplaceName       String?
+  workplaceAddress    String?
+  /// Permanent / present address: district + upazila come from the Area master, the rest is free text.
+  permanentDistrictId String?
+  permanentUpazilaId  String?
+  permanentAddress    String?
+  presentDistrictId   String?
+  presentUpazilaId    String?
+  presentAddress      String?
+  languages           String[]  @default([])
+  specialities        String[]  @default([])
+  /// [{ title, organization, from, to, description }]
+  experiences         Json?
+  /// [{ degree, institute, year }]
+  education           Json?
+  /// PRIVATE (admin verification only, never shown to customers): { facebook, youtube, instagram, whatsapp, tiktok, linkedin, telegram, website }
+  links               Json?
+  /// { workplace, experience, education, address, links, languages } -> boolean
+  visibility          Json?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([pendingPhotoFileId])
+  @@index([pendingCoverFileId])
+}
+
+// ─── Service flow: wallet, payments, proofs, disputes, location ───────────
+
+/// Customer wallet. Spend-only: money can be spent on platform services but never withdrawn.
+model WalletAccount {
+  id           String              @id @default(cuid())
+  userId       String              @unique
+  balanceBdt   Decimal             @default(0) @db.Decimal(14, 2)
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  transactions WalletTransaction[]
+}
+
+/// Append-only ledger. `idempotencyKey` makes every credit/debit safe to retry.
+model WalletTransaction {
+  id               String        @id @default(cuid())
+  accountId        String
+  /// CREDIT | DEBIT
+  kind             String
+  /// REFUND | TOPUP | ADMIN_ADJUST | PAYMENT
+  reason           String
+  amountBdt        Decimal       @db.Decimal(14, 2)
+  balanceAfterBdt  Decimal       @db.Decimal(14, 2)
+  idempotencyKey   String        @unique
+  serviceRequestId String?
+  paymentId        String?
+  note             String?
+  createdAt        DateTime      @default(now())
+  account          WalletAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId, createdAt])
+  @@index([serviceRequestId])
+}
+
+/// One online payment for a service request. Fee rates are snapshotted when captured.
+model ServicePayment {
+  id               String         @id @default(cuid())
+  serviceRequestId String
+  customerUserId   String
+  amountBdt        Decimal        @db.Decimal(12, 2)
+  /// WALLET | GATEWAY
+  method           String
+  provider         String?
+  externalId       String?
+  /// PENDING | CAPTURED | SETTLED | REFUNDED | FAILED
+  status           String         @default("PENDING")
+  processingPct    Decimal        @db.Decimal(5, 2)
+  platformPct      Decimal        @db.Decimal(5, 2)
+  processingFeeBdt Decimal        @db.Decimal(12, 2)
+  platformFeeBdt   Decimal        @db.Decimal(12, 2)
+  providerNetBdt   Decimal        @db.Decimal(12, 2)
+  refundedBdt      Decimal        @default(0) @db.Decimal(12, 2)
+  idempotencyKey   String         @unique
+  capturedAt       DateTime?
+  settledAt        DateTime?
+  refundedAt       DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  serviceRequest   ServiceRequest @relation(fields: [serviceRequestId], references: [id], onDelete: Cascade)
+
+  @@index([serviceRequestId])
+  @@index([customerUserId])
+  @@index([status])
+  @@index([externalId])
+}
+
+/// Photo evidence a provider submits for a home visit (taken in-app, with time and GPS).
+model ServiceVisitProof {
+  id               String         @id @default(cuid())
+  serviceRequestId String
+  providerUserId   String
+  /// HOME_PHOTO | ANIMAL_PHOTO | OTHER
+  kind             String
+  mediaUrl         String
+  lat              Float?
+  lng              Float?
+  takenAt          DateTime
+  createdAt        DateTime       @default(now())
+  serviceRequest   ServiceRequest @relation(fields: [serviceRequestId], references: [id], onDelete: Cascade)
+
+  @@index([serviceRequestId])
+}
+
+/// Opposing claims about an online-paid home service; an admin decides.
+model ServiceDispute {
+  id               String         @id @default(cuid())
+  serviceRequestId String
+  /// OPEN | RESOLVED
+  status           String         @default("OPEN")
+  providerClaim    String?
+  customerClaim    String?
+  /// RELEASE_TO_PROVIDER | REFUND_TO_CUSTOMER
+  decision         String?
+  decisionNote     String?
+  decidedByAdminId String?
+  decidedAt        DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  serviceRequest   ServiceRequest @relation(fields: [serviceRequestId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([serviceRequestId])
+}
+
+/// Time-limited location trail of a provider on an active request (proof + live map).
+model ProviderLocationPoint {
+  id               String       @id @default(cuid())
+  kind             ProviderKind
+  providerId       String
+  serviceRequestId String?
+  lat              Float
+  lng              Float
+  accuracyM        Float?
+  recordedAt       DateTime     @default(now())
+
+  @@index([serviceRequestId, recordedAt])
+  @@index([recordedAt])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Feed formulation engine (LP): versioned requirement sets, main price table with
+// admin-approved changes, and the farmer's active ration plan. Additive only.
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum FeedRequirementSetStatus {
+  DRAFT
+  IN_REVIEW
+  ACTIVE
+  SUPERSEDED
+  WITHDRAWN
+}
+
+enum FeedPriceProposerKind {
+  FARMER
+  VENDOR
+}
+
+enum FeedPriceChangeStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum FeedPriceAuditSource {
+  ADMIN_DIRECT
+  APPROVED_REQUEST
+}
+
+enum FeedRationPlanStatus {
+  ACTIVE
+  SUPERSEDED
+  CANCELLED
+}
+
+/// One versioned set of requirement coefficients (incl. ADG ceilings). Only one row may be ACTIVE (partial unique index in the migration).
+model FeedRequirementSet {
+  id             String                   @id @default(cuid())
+  versionNo      Int                      @unique
+  status         FeedRequirementSetStatus @default(DRAFT)
+  /// RequirementCoefficients (src/modules/feed-formulation/core/requirement.ts), validated before save.
+  coefficients   Json
+  sourceNote     String?
+  authorUserId   String?
+  reviewerUserId String?
+  reviewedAt     DateTime?
+  activatedAt    DateTime?
+  createdAt      DateTime                 @default(now())
+  updatedAt      DateTime                 @updatedAt
+
+  plans FeedRationPlan[]
+
+  @@index([status])
+}
+
+/// Main price table, set up by admin. regionKey '' = nationwide default.
+model FeedPriceMain {
+  id              String   @id @default(cuid())
+  ingredientCode  String   @db.VarChar(96)
+  regionKey       String   @default("") @db.VarChar(64)
+  priceBdtPerKg   Decimal  @db.Decimal(10, 2)
+  confirmedAt     DateTime @default(now())
+  updatedByUserId String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([ingredientCode, regionKey])
+  @@index([ingredientCode])
+}
+
+/// Farmer / vendor proposal. Never touches FeedPriceMain until an admin approves it.
+model FeedPriceChangeRequest {
+  id                    String                @id @default(cuid())
+  ingredientCode        String                @db.VarChar(96)
+  regionKey             String                @default("") @db.VarChar(64)
+  proposerKind          FeedPriceProposerKind
+  proposerUserId        String
+  proposedPriceBdtPerKg Decimal               @db.Decimal(10, 2)
+  note                  String?
+  status                FeedPriceChangeStatus @default(PENDING)
+  reviewedByUserId      String?
+  reviewedAt            DateTime?
+  reviewNote            String?
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+
+  @@index([status, createdAt])
+  @@index([ingredientCode, regionKey])
+}
+
+/// Every change of FeedPriceMain (who, from what, to what).
+model FeedPriceAudit {
+  id               String               @id @default(cuid())
+  ingredientCode   String               @db.VarChar(96)
+  regionKey        String               @default("") @db.VarChar(64)
+  oldPriceBdtPerKg Decimal?             @db.Decimal(10, 2)
+  newPriceBdtPerKg Decimal              @db.Decimal(10, 2)
+  source           FeedPriceAuditSource
+  requestId        String?
+  changedByUserId  String
+  createdAt        DateTime             @default(now())
+
+  @@index([ingredientCode, createdAt])
+}
+
+/// The ration the farmer selected for one animal; becomes the active plan until superseded (monthly recompute).
+model FeedRationPlan {
+  id               String               @id @default(cuid())
+  customerId       String
+  animalId         String?
+  requirementSetId String
+  status           FeedRationPlanStatus @default(ACTIVE)
+  /// AnimalProfile + budget + ingredient list/limits as submitted.
+  input            Json
+  /// RationRequirement + breakdown computed from the set.
+  requirement      Json
+  /// ECONOMY | BALANCED | HIGH
+  selectedTier     String               @db.VarChar(16)
+  recommendedTier  String?              @db.VarChar(16)
+  /// Full FormulationResult of the selected ration.
+  ration           Json
+  costBdtPerDay    Decimal              @db.Decimal(10, 2)
+  validFrom        DateTime             @default(now())
+  validUntil       DateTime?
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+  /// QURBANI for the Qurbani project plan of one animal; null for an ordinary ration.
+  kind             String?              @db.VarChar(16)
+  /// HIGH | MEDIUM | LOW (Qurbani plans only).
+  packageKey       String?              @db.VarChar(16)
+  /// 1, 2, 3 ... per animal and kind; older versions stay as SUPERSEDED history.
+  versionNo        Int                  @default(1)
+  /// FARMER | SPECIALIST — who made this version.
+  source           String               @default("FARMER") @db.VarChar(16)
+  createdByUserId  String?
+  /// What is needed to rebuild the plan for another animal (feed choices, prices, age ...). Never trusted: re-validated on use.
+  meta             Json?
+
+  customer       CustomerProfile    @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  animal         Animal?            @relation(fields: [animalId], references: [id], onDelete: SetNull)
+  requirementSet FeedRequirementSet @relation(fields: [requirementSetId], references: [id], onDelete: Restrict)
+
+  @@index([customerId, status])
+  @@index([animalId, status])
+  @@index([animalId, kind, status])
+}
+
+/// Doctor-published free consultation windows (Free Zone). Booking against a slot is a later phase.
+model PartnerFreeSlot {
+  id          String            @id @default(cuid())
+  userId      String
+  startsAt    DateTime
+  endsAt      DateTime
+  capacity    Int               @default(1)
+  /// TEXT | AUDIO | VIDEO
+  mode        String            @default("TEXT")
+  animalTypes String[]          @default([])
+  note        String?           @db.VarChar(300)
+  createdAt   DateTime          @default(now())
+  bookings    FreeSlotBooking[]
+
+  @@index([userId, startsAt])
+  @@index([startsAt])
+}
+
+/// A customer's reservation of a doctor's free slot. status: BOOKED | CANCELLED
+model FreeSlotBooking {
+  id          String          @id @default(cuid())
+  slotId      String
+  customerId  String
+  status      String          @default("BOOKED")
+  createdAt   DateTime        @default(now())
+  cancelledAt DateTime?
+  slot        PartnerFreeSlot @relation(fields: [slotId], references: [id], onDelete: Cascade)
+
+  @@unique([slotId, customerId])
+  @@index([customerId, status])
+  @@index([slotId, status])
+}
+
+/// Append-only points ledger. (userId, eventType, refId) is unique so awards are idempotent.
+model PointLedger {
+  id        String   @id @default(cuid())
+  userId    String
+  eventType String
+  refId     String
+  points    Int
+  createdAt DateTime @default(now())
+
+  @@unique([userId, eventType, refId])
+  @@index([userId, createdAt])
+  @@index([createdAt])
+}
+
+/// Public Q&A thread on a free question. authorRole: DOCTOR | CUSTOMER.
+/// status: VISIBLE | HIDDEN_BY_OWNER (asker hid it) | AUTO_HIDDEN (report threshold) | HIDDEN_BY_ADMIN.
+model FreeQuestionComment {
+  id           String    @id @default(cuid())
+  requestId    String
+  authorUserId String
+  authorRole   String    @db.VarChar(16)
+  body         String    @db.VarChar(1000)
+  status       String    @default("VISIBLE") @db.VarChar(24)
+  hiddenAt     DateTime?
+  createdAt    DateTime  @default(now())
+
+  reports FreeQuestionCommentReport[]
+
+  @@index([requestId, createdAt])
+  @@index([status])
+}
+
+/// One report per (comment, reporter). status: OPEN | DISMISSED | ACTIONED.
+model FreeQuestionCommentReport {
+  id             String    @id @default(cuid())
+  commentId      String
+  reporterUserId String
+  reason         String?   @db.VarChar(300)
+  status         String    @default("OPEN") @db.VarChar(16)
+  createdAt      DateTime  @default(now())
+  resolvedAt     DateTime?
+
+  comment FreeQuestionComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@unique([commentId, reporterUserId])
+  @@index([status, createdAt])
+}
+
+/// Admin-defined reward period for the Free Zone doctor leaderboard. status: DRAFT | ACTIVE | CLOSED.
+model FreeZoneRewardPeriod {
+  id        String                 @id @default(cuid())
+  title     String
+  startsAt  DateTime
+  endsAt    DateTime
+  topN      Int                    @default(3)
+  minPoints Int                    @default(1)
+  status    String                 @default("DRAFT")
+  note      String?                @db.VarChar(500)
+  createdAt DateTime               @default(now())
+  closedAt  DateTime?
+  prizes    FreeZoneRewardPrize[]
+  winners   FreeZoneRewardWinner[]
+  appeals   FreeZoneRewardAppeal[]
+
+  @@index([status, endsAt])
+}
+
+model FreeZoneRewardPrize {
+  id          String               @id @default(cuid())
+  periodId    String
+  rank        Int
+  title       String
+  description String?              @db.VarChar(300)
+  period      FreeZoneRewardPeriod @relation(fields: [periodId], references: [id], onDelete: Cascade)
+
+  @@unique([periodId, rank])
+}
+
+/// status: PENDING | AWARDED | REVOKED.
+model FreeZoneRewardWinner {
+  id         String               @id @default(cuid())
+  periodId   String
+  userId     String
+  rank       Int
+  points     Int
+  prizeTitle String?
+  status     String               @default("PENDING")
+  adminNote  String?              @db.VarChar(300)
+  awardedAt  DateTime?
+  createdAt  DateTime             @default(now())
+  period     FreeZoneRewardPeriod @relation(fields: [periodId], references: [id], onDelete: Cascade)
+
+  @@unique([periodId, userId])
+  @@index([userId])
+}
+
+/// status: OPEN | ACCEPTED | REJECTED. One appeal per doctor per period.
+model FreeZoneRewardAppeal {
+  id        String               @id @default(cuid())
+  periodId  String
+  userId    String
+  note      String               @db.VarChar(1000)
+  status    String               @default("OPEN")
+  adminNote String?              @db.VarChar(300)
+  createdAt DateTime             @default(now())
+  period    FreeZoneRewardPeriod @relation(fields: [periodId], references: [id], onDelete: Cascade)
+
+  @@unique([periodId, userId])
+}
+
+/// Customer review of a completed free consultation (once per request).
+model FreeZoneReview {
+  id           String   @id @default(cuid())
+  requestId    String   @unique
+  customerId   String
+  doctorUserId String
+  rating       Int
+  comment      String?  @db.VarChar(1000)
+  /// APPROVED | HIDDEN
+  status       String   @default("APPROVED")
+  createdAt    DateTime @default(now())
+
+  @@index([doctorUserId, status])
+}
+
+// ─── Deworming engine — rule library (versioned, reviewed; clinical numbers live only in reviewed versions) ───
+
+enum DewormScheduleMode {
+  ROUTINE
+  ON_INDICATION
+}
+
+enum DewormReproPolicy {
+  NO_RESTRICTION
+  PRODUCT_CHECK
+  VET_REVIEW
+  DEFER
+  CONTRAINDICATED
+}
+
+enum DewormUnknownHistoryPolicy {
+  DUE_NOW
+  VET_REVIEW
+}
+
+/// What is being treated (e.g. GI_HELMINTHS). Names only; schedules live in rule versions.
+model DewormTarget {
+  id        String                   @id @default(cuid())
+  code      String                   @unique @db.VarChar(48)
+  nameBn    String
+  nameEn    String
+  notesBn   String?
+  status    VaccinationCatalogStatus @default(DRAFT)
+  sortOrder Int                      @default(0)
+  createdAt DateTime                 @default(now())
+  updatedAt DateTime                 @updatedAt
+
+  rules     DewormRule[]
+  events    DewormEvent[]
+  planItems DewormPlanItem[]
+
+  @@index([status, sortOrder])
+}
+
+/// Stable identity of a deworming rule; content lives in versions.
+model DewormRule {
+  id        String   @id @default(cuid())
+  code      String   @unique @db.VarChar(96)
+  targetId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  target   DewormTarget        @relation(fields: [targetId], references: [id], onDelete: Restrict)
+  versions DewormRuleVersion[]
+
+  @@index([targetId])
+}
+
+/// Version of a deworming rule. Only ACTIVE + inside its effective dates is ever evaluated.
+model DewormRuleVersion {
+  id                   String                      @id @default(cuid())
+  ruleId               String
+  versionNo            Int
+  status               VaccineRuleStatus           @default(DRAFT)
+  groupCodes           String[]
+  scheduleMode         DewormScheduleMode          @default(ROUTINE)
+  sex                  VaccineRuleSex              @default(ALL)
+  minAgeDays           Int?
+  maxAgeDays           Int?
+  /// [{ "fromAgeDays": 60, "toAgeDays": null, "intervalDays": 180, "graceDays": 30 }]
+  bands                Json                        @default("[]")
+  weightRequired       Boolean                     @default(true)
+  weightMaxAgeDays     Int?
+  pregnancyPolicy      DewormReproPolicy?
+  lactationPolicy      DewormReproPolicy?
+  unknownHistoryPolicy DewormUnknownHistoryPolicy?
+  instructionsBn       String?
+  sourceNote           String?
+  authorUserId         String?
+  reviewerUserId       String?
+  reviewedAt           DateTime?
+  vetReviewedByUserId  String?
+  vetReviewedAt        DateTime?
+  vetReviewHash        String?                     @db.VarChar(64)
+  activatedAt          DateTime?
+  effectiveFrom        DateTime?                   @db.Date
+  effectiveUntil       DateTime?                   @db.Date
+  createdAt            DateTime                    @default(now())
+  updatedAt            DateTime                    @updatedAt
+
+  rule      DewormRule       @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  events    DewormEvent[]
+  planItems DewormPlanItem[]
+
+  @@unique([ruleId, versionNo])
+  @@index([status])
+}
+
+// ─── Deworming engine — owner history, plans and reminders (mirrors the vaccination plan layer) ───
+
+/// Per-subject deworming setup: the owner's history declaration. null = not answered (never "none given").
+model DewormSubjectSetup {
+  id                 String                         @id @default(cuid())
+  customerId         String
+  subjectKind        VaccinationSubjectKind
+  subjectId          String
+  historyDeclaration VaccinationHistoryDeclaration?
+  updatedByUserId    String?
+  createdAt          DateTime                       @default(now())
+  updatedAt          DateTime                       @updatedAt
+
+  @@unique([subjectKind, subjectId])
+  @@index([customerId])
+}
+
+/// One administered (or reported) deworming. Subject is polymorphic (animal profile / livestock / flock).
+model DewormEvent {
+  id                    String                  @id @default(cuid())
+  customerId            String
+  subjectKind           VaccinationSubjectKind
+  subjectId             String
+  targetId              String
+  ruleVersionId         String?
+  administeredOn        DateTime                @db.Date
+  /// Body weight on the day of treatment (kg) when the owner/vet recorded it.
+  weightKg              Decimal?                @db.Decimal(8, 2)
+  doseText              String?
+  batchNo               String?
+  administeredByUserId  String?
+  administeredByName    String?
+  /// Flocks: how many birds were covered.
+  coveredCount          Int?
+  source                VaccinationRecordSource
+  verification          VaccinationVerification @default(UNVERIFIED)
+  verifiedByUserId      String?
+  verifiedAt            DateTime?
+  notes                 String?
+  dedupeKey             String                  @unique @db.VarChar(160)
+  createdAt             DateTime                @default(now())
+  updatedAt             DateTime                @updatedAt
+  deletedAt             DateTime?
+  productId             String?
+  /// Medicine name typed by the owner (optional); kept as entered, never auto-mapped to the product catalog.
+  ownerTypedName        String?                 @db.VarChar(80)
+  /// EXACT = a known day; APPROX = picked from a rough "how long ago" answer.
+  datePrecision         String                  @default("EXACT") @db.VarChar(8)
+  /// Owner's rough count of treatments in the last 12 months (reported, not verified).
+  reportedTimesLastYear Int?                    @db.SmallInt
+  /// UploadedFile ids (purpose DEWORM_DOSE_PROOF): the owner's photo of the medicine given.
+  proofUploadIds        String[]                @default([])
+
+  target      DewormTarget       @relation(fields: [targetId], references: [id], onDelete: Restrict)
+  product     DewormProduct?     @relation(fields: [productId], references: [id], onDelete: SetNull)
+  ruleVersion DewormRuleVersion? @relation(fields: [ruleVersionId], references: [id], onDelete: SetNull)
+
+  @@index([subjectKind, subjectId, administeredOn])
+  @@index([customerId])
+  @@index([targetId])
+  @@index([productId])
+}
+
+/// Versioned plan. Only an AUTHORIZED plan is ever shown to the owner or drives reminders.
+model DewormPlan {
+  id                 String                 @id @default(cuid())
+  customerId         String
+  subjectKind        VaccinationSubjectKind
+  subjectId          String
+  versionNo          Int
+  status             VaccinationPlanStatus  @default(DRAFT)
+  evaluatedOn        DateTime               @db.Date
+  engineVersion      String                 @db.VarChar(32)
+  /// Full engine output at generation time (traceability).
+  snapshotJson       Json
+  vetNoteBn          String?
+  createdByUserId    String?
+  authorizedByUserId String?
+  authorizedAt       DateTime?
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt
+
+  items DewormPlanItem[]
+
+  @@unique([subjectKind, subjectId, versionNo])
+  @@index([customerId, status])
+}
+
+model DewormPlanItem {
+  id               String                    @id @default(cuid())
+  planId           String
+  targetId         String
+  ruleVersionId    String?
+  treatmentNo      Int?
+  plannedOn        DateTime                  @db.Date
+  windowEndOn      DateTime?                 @db.Date
+  engineStatus     String                    @db.VarChar(32)
+  status           VaccinationPlanItemStatus @default(PLANNED)
+  vetNoteBn        String?
+  overrideReason   String?
+  completedEventId String?
+  productId        String?
+  createdAt        DateTime                  @default(now())
+  updatedAt        DateTime                  @updatedAt
+
+  plan        DewormPlan         @relation(fields: [planId], references: [id], onDelete: Cascade)
+  target      DewormTarget       @relation(fields: [targetId], references: [id], onDelete: Restrict)
+  product     DewormProduct?     @relation(fields: [productId], references: [id], onDelete: SetNull)
+  ruleVersion DewormRuleVersion? @relation(fields: [ruleVersionId], references: [id], onDelete: SetNull)
+  reminders   DewormReminder[]
+
+  @@index([planId])
+  @@index([targetId])
+  @@index([productId])
+}
+
+model DewormReminder {
+  id              String                @id @default(cuid())
+  planItemId      String
+  recipientUserId String
+  kind            VaccineReminderKind
+  leadDays        Int                   @default(0)
+  scheduledFor    DateTime              @db.Date
+  status          VaccineReminderStatus @default(PENDING)
+  attempts        Int                   @default(0)
+  sentAt          DateTime?
+  failureReason   String?
+  dedupeKey       String                @unique @db.VarChar(160)
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+
+  planItem DewormPlanItem @relation(fields: [planItemId], references: [id], onDelete: Cascade)
+
+  @@index([status, scheduledFor])
+  @@index([planItemId])
+}
+
+/// Deworming product (brand). Label dose + withdrawal come only from here. null withdrawal = unknown (never zero).
+model DewormProduct {
+  id                   String                     @id @default(cuid())
+  code                 String                     @unique @db.VarChar(64)
+  brandNameBn          String
+  brandNameEn          String
+  genericNameBn        String
+  genericNameEn        String
+  companyId            String?
+  targetCodes          String[]
+  groupCodes           String[]
+  /// Drug class label used for rotation advice (e.g. the chemical family); free text set by the reviewer.
+  drugClass            String?                    @db.VarChar(64)
+  routeBn              String?
+  /// Dose exactly as printed on the registered label. The engine never computes a dose.
+  labelDoseText        String?
+  ageRestrictionText   String?
+  meatDays             Int?
+  meatProhibited       Boolean                    @default(false)
+  milkHours            Int?
+  milkProhibited       Boolean                    @default(false)
+  eggDays              Int?
+  eggProhibited        Boolean                    @default(false)
+  registrationNumber   String?                    @db.VarChar(64)
+  registrationExpiry   DateTime?                  @db.Date
+  labelVersion         String?                    @db.VarChar(64)
+  labelUrl             String?
+  verification         VaccineProductVerification @default(UNVERIFIED)
+  verifiedByUserId     String?
+  verifiedAt           DateTime?
+  /// Review pipeline: submitted -> vet review -> final approval. Any content edit clears these.
+  /// Per-stage pregnancy policies (label). pregnancyPolicy above is DERIVED from these when any is set (strictest combination).
+  pregnancyEarlyPolicy String                     @default("UNKNOWN") @db.VarChar(16)
+  pregnancyMidPolicy   String                     @default("UNKNOWN") @db.VarChar(16)
+  pregnancyLatePolicy  String                     @default("UNKNOWN") @db.VarChar(16)
+  submittedByUserId    String?
+  submittedAt          DateTime?
+  vetReviewedByUserId  String?
+  vetReviewedAt        DateTime?
+  vetReviewHash        String?                    @db.VarChar(64)
+  isActive             Boolean                    @default(true)
+  /// Reproductive safety from the registered label. UNKNOWN blocks pregnant / lactating / unknown-state animals.
+  pregnancyPolicy      String                     @default("UNKNOWN") @db.VarChar(16)
+  lactationPolicy      String                     @default("UNKNOWN") @db.VarChar(16)
+  reproNoteBn          String?
+  /// CATTLE_BUFFALO | GOAT_SHEEP | POULTRY | DOG_CAT | HORSE | OTHER
+  useCategories        String[]                   @default([])
+  /// NEMATODE | CESTODE | TREMATODE | ECTO
+  parasiteClasses      String[]                   @default([])
+  dosageForm           String?                    @db.VarChar(24)
+  strengthText         String?
+  labelImageFileIds    String[]                   @default([])
+  sourceNote           String?
+  sourceConfidence     String?                    @db.VarChar(16)
+  /// Structured label dose (see deworm.dose.rules.ts DoseSpec). null = not set -> the app shows the label text only. Part of the review content hash.
+  doseSpec             Json?
+  createdAt            DateTime                   @default(now())
+  updatedAt            DateTime                   @updatedAt
+
+  company        VetCompany?          @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  events         DewormEvent[]
+  planItems      DewormPlanItem[]
+  packs          DewormProductPack[]
+  sponsorEntries DewormSponsorEntry[]
+
+  @@index([companyId])
+  @@index([verification, isActive])
+}
+
+// ─── Unified animal registry (replaces AnimalProfile + Livestock) ─────────────
+// Only individually registered animals: LARGE (cattle, buffalo, goat, sheep, ...) and PET.
+// Flock-reared birds (chicken, duck, pigeon, quail, turkey) are NOT animals here; they stay Flocks.
+
+enum AnimalKind {
+  LARGE
+  PET
+}
+
+enum AnimalSex {
+  MALE
+  FEMALE
+  UNKNOWN
+}
+
+enum AnimalLifeStatus {
+  ACTIVE
+  SOLD
+  DECEASED
+  ARCHIVED
+}
+
+enum AnimalPhotoAngle {
+  LEFT
+  RIGHT
+  FRONT
+  REAR
+  TOP
+  BOTTOM
+  OTHER
+}
+
+enum AnimalWeightSource {
+  TAPE
+  KNOWN
+  ESTIMATE
+  AI
+}
+
+enum AnimalAnalysisStatus {
+  PENDING
+  PROCESSING
+  DONE
+  FAILED
+}
+
+/// Admin-managed species catalog. Labels are always stored in both languages.
+model AnimalSpecies {
+  id             String             @id @default(cuid())
+  /// Stable machine key (COW, GOAT, DOG ...). Never changed after creation.
+  code           String             @unique
+  kind           AnimalKind
+  labelBn        String
+  labelEn        String
+  /// Photo angles the owner must provide at registration. Empty = no mandatory angle.
+  requiredAngles AnimalPhotoAngle[]
+  /// Minimum number of photos at registration (LARGE: 4, PET: 1).
+  minPhotos      Int                @default(1)
+  /// FarmTypeConfig codes (top-level) whose farms may hold this species. Empty for pets.
+  farmTypeCodes  String[]           @default([])
+  sortOrder      Int                @default(0)
+  isActive       Boolean            @default(true)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  breeds         AnimalBreed[]
+  animals        Animal[]
+
+  @@index([kind, sortOrder])
+}
+
+model AnimalBreed {
+  id        String        @id @default(cuid())
+  speciesId String
+  code      String
+  labelBn   String
+  labelEn   String
+  /// Photo of the breed shown to farmers when they pick a breed (optional).
+  imageUrl  String?
+  sortOrder Int           @default(0)
+  isActive  Boolean       @default(true)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  species   AnimalSpecies @relation(fields: [speciesId], references: [id], onDelete: Cascade)
+  animals   Animal[]
+
+  @@unique([speciesId, code])
+}
+
+model Animal {
+  id               String           @id @default(cuid())
+  ownerId          String
+  /// Set when the animal lives in a registered farm; null for a pet or an unassigned animal.
+  farmId           String?
+  shedId           String?
+  /// Production stage (DAIRY_MILKING, DRY, CLOSE_UP, HEIFER, CALF, FATTENING, BREEDING_BULL, SICK_ISOLATED); null = not set.
+  stage            String?          @db.VarChar(16)
+  stageSince       DateTime?        @db.Date
+  kind             AnimalKind
+  speciesId        String
+  breedId          String?
+  /// Free text when the owner knows the breed but it is not in the catalog.
+  breedNote        String?
+  name             String?
+  sex              AnimalSex        @default(UNKNOWN)
+  dateOfBirth      DateTime?        @db.Date
+  /// True when dateOfBirth was derived from an age the owner typed.
+  dobIsApproximate Boolean          @default(false)
+  color            String?
+  tagNumber        String?
+  qrCodePayload    String?
+  notes            String?
+  status           AnimalLifeStatus @default(ACTIVE)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  deletedAt        DateTime?
+
+  owner                   CustomerProfile          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  farm                    Farm?                    @relation(fields: [farmId], references: [id], onDelete: SetNull)
+  shed                    FarmShed?                @relation(fields: [shedId], references: [id], onDelete: SetNull)
+  stageEvents             AnimalStageEvent[]
+  species                 AnimalSpecies            @relation(fields: [speciesId], references: [id])
+  breed                   AnimalBreed?             @relation(fields: [breedId], references: [id], onDelete: SetNull)
+  photos                  AnimalPhoto[]
+  measurements            AnimalMeasurement[]
+  dailyCheckins           AnimalDailyCheckin[]
+  analyses                AnimalAnalysis[]
+  serviceRequests         ServiceRequest[]
+  treatmentCases          TreatmentCase[]
+  prescriptions           Prescription[]
+  fatteningMemberships    FatteningBatchAnimal[]
+  milkRecords             MilkRecord[]
+  feedRecords             FeedRecord[]
+  healthEvents            HealthEvent[]
+  vaccineRecords          VaccineRecord[]
+  farmTreatments          FarmTreatment[]
+  weightRecords           WeightRecord[]
+  feedConsumptions        FeedConsumption[]
+  feedRecommendationLogs  FeedRecommendationLog[]
+  expenses                LivestockExpense[]
+  feedFormulationRequests FeedFormulationRequest[]
+  feedRationPlans         FeedRationPlan[]
+
+  @@unique([ownerId, tagNumber])
+  @@index([ownerId, status])
+  @@index([farmId])
+  @@index([shedId])
+  @@index([speciesId])
+  @@index([deletedAt])
+}
+
+model AnimalPhoto {
+  id           String           @id @default(cuid())
+  animalId     String
+  angle        AnimalPhotoAngle
+  /// Reference to the media system asset (private). `url` is only a display fallback.
+  mediaAssetId String?
+  url          String?
+  sortOrder    Int              @default(0)
+  createdAt    DateTime         @default(now())
+  animal       Animal           @relation(fields: [animalId], references: [id], onDelete: Cascade)
+
+  @@index([animalId, angle])
+}
+
+/// Any weight/size data: tape (heart girth + body length), a known weight, an owner estimate, or the AI result.
+model AnimalMeasurement {
+  id           String             @id @default(cuid())
+  animalId     String
+  source       AnimalWeightSource
+  weightKg     Decimal?           @db.Decimal(10, 3)
+  heartGirthCm Decimal?           @db.Decimal(8, 2)
+  bodyLengthCm Decimal?           @db.Decimal(8, 2)
+  /// 0..1; only meaningful for AI / TAPE-derived values.
+  confidence   Decimal?           @db.Decimal(5, 4)
+  note         String?
+  measuredAt   DateTime           @default(now())
+  createdAt    DateTime           @default(now())
+  animal       Animal             @relation(fields: [animalId], references: [id], onDelete: Cascade)
+
+  @@index([animalId, measuredAt])
+}
+
+/// Owner's one-tap daily condition report. One row per animal per Asia/Dhaka calendar day (re-saving replaces it).
+model AnimalDailyCheckin {
+  id        String   @id @default(cuid())
+  animalId  String
+  ownerId   String
+  /// `YYYY-MM-DD` on the Asia/Dhaka calendar.
+  dayKey    String   @db.VarChar(10)
+  /// WELL | LESS_APPETITE | SICK (validated in care-plan/checkin.rules.ts)
+  status    String   @db.VarChar(16)
+  /// Sign codes the owner ticked (see CHECKIN_SIGNS); empty for WELL.
+  signs     String[] @default([])
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  animal    Animal   @relation(fields: [animalId], references: [id], onDelete: Cascade)
+
+  @@unique([animalId, dayKey])
+  @@index([ownerId, dayKey])
+}
+
+/// AI analysis run after registration, when the owner opens the animal profile.
+model AnimalAnalysis {
+  id                String               @id @default(cuid())
+  animalId          String
+  status            AnimalAnalysisStatus @default(PENDING)
+  modelId           String?
+  estimatedWeightKg Decimal?             @db.Decimal(10, 3)
+  confidence        Decimal?             @db.Decimal(5, 4)
+  detectedBreedCode String?
+  detectedColor     String?
+  bodyCondition     String?
+  /// Full structured model output.
+  result            Json?
+  /// Ordered "what to do next" guidance shown on the profile.
+  nextSteps         Json?
+  errorCode         String?
+  createdAt         DateTime             @default(now())
+  completedAt       DateTime?
+  animal            Animal               @relation(fields: [animalId], references: [id], onDelete: Cascade)
+
+  @@index([animalId, createdAt])
+}
+
+/// A sellable pack of a deworming product (e.g. 100 ml vial, box of 4 boluses).
+model DewormProductPack {
+  id        String   @id @default(cuid())
+  productId String
+  /// VIAL | BOTTLE | SACHET | BLISTER | BOX | BOLUS_BOX | TUBE | JAR | OTHER
+  packType  String   @db.VarChar(16)
+  quantity  Decimal  @db.Decimal(10, 2)
+  /// ML | L | G | KG | TABLET | BOLUS | SACHET | DOSE | PIECE
+  unit      String   @db.VarChar(12)
+  packLabel String?
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  product DewormProduct        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  prices  DewormProductPrice[]
+
+  @@unique([productId, packType, quantity, unit])
+  @@index([productId])
+}
+
+/// Price history per pack. The current price is the latest effectiveFrom <= today. Never edited in place.
+model DewormProductPrice {
+  id              String   @id @default(cuid())
+  packId          String
+  /// MRP | TRADE
+  priceKind       String   @default("MRP") @db.VarChar(8)
+  amountBdt       Decimal  @db.Decimal(10, 2)
+  effectiveFrom   DateTime @db.Date
+  source          String?  @db.VarChar(160)
+  note            String?
+  createdByUserId String?
+  createdAt       DateTime @default(now())
+
+  pack DewormProductPack @relation(fields: [packId], references: [id], onDelete: Cascade)
+
+  @@unique([packId, priceKind, effectiveFrom])
+  @@index([packId, effectiveFrom])
+}
+
+// ─── Clinical verification center (maker-checker; first domain: DEWORMING) ───
+
+/// Who may sign off clinical content. VET_REVIEWER checks against the label/source; FINAL_APPROVER gives the last sign-off.
+model ClinicalReviewer {
+  id              String   @id @default(cuid())
+  userId          String
+  domain          String   @default("DEWORMING") @db.VarChar(24)
+  role            String   @db.VarChar(16)
+  vetLicenseNo    String?  @db.VarChar(64)
+  isActive        Boolean  @default(true)
+  grantedByUserId String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([userId, domain, role])
+  @@index([domain, role, isActive])
+}
+
+/// Append-only audit trail of every verification step. contentHash binds a sign-off to the exact content reviewed.
+model ClinicalVerificationEvent {
+  id          String   @id @default(cuid())
+  domain      String   @default("DEWORMING") @db.VarChar(24)
+  entityType  String   @db.VarChar(16)
+  entityId    String
+  entityLabel String?
+  action      String   @db.VarChar(24)
+  actorUserId String
+  actorRole   String   @db.VarChar(16)
+  checklist   Json?
+  note        String?
+  contentHash String?  @db.VarChar(64)
+  createdAt   DateTime @default(now())
+
+  @@index([domain, entityType, entityId, createdAt])
+  @@index([actorUserId, createdAt])
+}
+
+/// Gestation length and stage boundaries per species. Used only when status = VERIFIED (a final approver confirms the numbers).
+model PregnancyStageProfile {
+  id               String    @id @default(cuid())
+  speciesCode      String    @unique @db.VarChar(24)
+  gestationDays    Int
+  /// EARLY while days pregnant <= earlyUntilDay
+  earlyUntilDay    Int
+  /// LATE once days pregnant >= lateFromDay; MID in between
+  lateFromDay      Int
+  status           String    @default("DRAFT") @db.VarChar(12)
+  noteBn           String?
+  verifiedByUserId String?
+  verifiedAt       DateTime?
+  updatedByUserId  String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+/// Backend-only brand priority for a (generic or combination, dosage form, species family). Rank 1 is offered first
+/// among products that are ALREADY eligible (verified, active, registered for target+group, repro-safe). It never
+/// makes an ineligible product appear and is never shown to the vet or owner.
+model DewormSponsorList {
+  id              String    @id @default(cuid())
+  /// Normalized active ingredient(s), sorted and joined by "+", e.g. "albendazole", "levamisole+triclabendazole".
+  genericKey      String    @db.VarChar(160)
+  /// Same vocabulary as DewormProduct.dosageForm (BOLUS, SUSPENSION, INJECTION, POWDER ...).
+  dosageForm      String    @db.VarChar(24)
+  /// CATTLE | SMALL_RUMINANT | POULTRY | PET | HORSE | other species code.
+  speciesFamily   String    @db.VarChar(24)
+  isActive        Boolean   @default(true)
+  effectiveFrom   DateTime? @db.Date
+  effectiveUntil  DateTime? @db.Date
+  noteInternal    String?
+  updatedByUserId String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  entries DewormSponsorEntry[]
+
+  @@unique([genericKey, dosageForm, speciesFamily])
+}
+
+model DewormSponsorEntry {
+  id        String   @id @default(cuid())
+  listId    String
+  productId String
+  /// 1 = first choice.
+  rank      Int
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  list    DewormSponsorList @relation(fields: [listId], references: [id], onDelete: Cascade)
+  product DewormProduct     @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([listId, productId])
+  @@index([productId])
+}
+
+/// Append-only change log for brand priority lists (who changed what, when). Never exposed outside admin.
+model DewormSponsorEvent {
+  id            String   @id @default(cuid())
+  genericKey    String   @db.VarChar(160)
+  dosageForm    String   @db.VarChar(24)
+  speciesFamily String   @db.VarChar(24)
+  /// SAVE | DELETE | COPY
+  action        String   @db.VarChar(16)
+  actorUserId   String?
+  beforeJson    Json?
+  afterJson     Json?
+  createdAt     DateTime @default(now())
+
+  @@index([genericKey, dosageForm, speciesFamily, createdAt])
+  @@index([createdAt])
+}
+
+/// Prani Doctor own-product catalogue (200-500+ items). One row per product; the full sheet
+/// (recipe, steps, farmer guide, dose tables) lives in `profile`, the list columns are plain
+/// columns so list pages filter, sort and page in the database.
+/// The three built-in engine products (PD_FATTENING_GURU, PD_DUDH_MASTER, PD_CALCIUM_MASTER)
+/// are copied here from the old Setting row `feed.pd.products` by the seed script.
+model PdCatalogProduct {
+  id              String    @id @default(cuid())
+  code            String    @unique @db.VarChar(64)
+  nameBn          String    @db.VarChar(200)
+  nameEn          String    @db.VarChar(200)
+  taglineBn       String?   @db.VarChar(300)
+  category        String    @db.VarChar(32)
+  /// FIXED_DOSE | GAP_FILL (wired into the ration engine) | CATALOG
+  kind            String    @default("CATALOG") @db.VarChar(16)
+  /// ACTIVE | DISABLED
+  status          String    @default("ACTIVE") @db.VarChar(16)
+  /// DRAFT | VET_APPROVED
+  vetStatus       String    @default("DRAFT") @db.VarChar(16)
+  priceTkPerKg    Decimal   @default(0) @db.Decimal(10, 2)
+  /// Landed cost of 1 kg from the recipe; null when there is no recipe.
+  costTkPerKg     Decimal?  @db.Decimal(10, 2)
+  revision        Int       @default(1)
+  profile         Json
+  archivedAt      DateTime?
+  createdByUserId String?
+  updatedByUserId String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([archivedAt, category, status])
+  @@index([archivedAt, kind])
+  @@index([archivedAt, vetStatus])
+  @@index([nameEn])
+  @@index([updatedAt])
+}
+
+/// Every change of a PdCatalogProduct: who, what, why, and the full before/after sheet.
+model PdCatalogProductAudit {
+  id            String   @id @default(cuid())
+  productCode   String   @db.VarChar(64)
+  /// CREATE | UPDATE | VET_APPROVE | REVERT | ARCHIVE | RESTORE | DUPLICATE
+  action        String   @db.VarChar(16)
+  revision      Int
+  actorUserId   String?
+  reason        String?
+  changedFields Json
+  before        Json?
+  after         Json?
+  createdAt     DateTime @default(now())
+
+  @@index([productCode, createdAt])
+  @@index([createdAt])
+}
+
+/// Photos, videos and documents of a প্রাণী ডাক্তার product, in display order. Files live in UploadedFile.
+model PdCatalogProductMedia {
+  id          String   @id @default(cuid())
+  productCode String   @db.VarChar(64)
+  /// IMAGE | VIDEO | DOCUMENT
+  kind        String   @db.VarChar(12)
+  fileId      String
+  titleBn     String?  @db.VarChar(200)
+  captionBn   String?  @db.VarChar(500)
+  sortOrder   Int      @default(0)
+  isCover     Boolean  @default(false)
+  createdBy   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([productCode, sortOrder])
+  @@index([fileId])
+}
+
+/// A farmer's order request for a প্রাণী ডাক্তার product (cash on delivery; the team calls back to confirm). No payment here.
+model PdProductOrder {
+  id                String   @id @default(cuid())
+  /// Short reference the farmer can quote, e.g. PD-20261130-4821.
+  orderNo           String   @unique @db.VarChar(32)
+  userId            String
+  customerProfileId String?
+  productCode       String   @db.VarChar(64)
+  productNameBn     String   @db.VarChar(200)
+  packKg            Decimal  @db.Decimal(8, 2)
+  quantity          Int
+  unitPriceTk       Decimal  @db.Decimal(10, 2)
+  totalTk           Decimal  @db.Decimal(12, 2)
+  contactName       String   @db.VarChar(120)
+  contactPhone      String   @db.VarChar(32)
+  address           String   @db.VarChar(400)
+  note              String?  @db.VarChar(500)
+  /// NEW | CONFIRMED | DELIVERED | CANCELLED
+  status            String   @default("NEW") @db.VarChar(16)
+  adminNote         String?  @db.VarChar(500)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+  @@index([productCode])
+}
+
+/// One feed a farm keeps in its store: the farmer's own price and the stock on hand (kg as fed). Stock changes ONLY through FarmFeedLedger.
+model FarmFeedStock {
+  id           String   @id @default(cuid())
+  customerId   String
+  /// Engine ingredient code (BD_…) or CUSTOM_… for a feed the farmer typed in.
+  feedCode     String   @db.VarChar(96)
+  nameBn       String   @db.VarChar(160)
+  /// Ingredient class when known (GREEN_FODDER, DRY_ROUGHAGE, …), for grouping.
+  klass        String?  @db.VarChar(32)
+  /// The farmer's own price per kg (used for his cost figures and, when set, for his rations).
+  priceTkPerKg Decimal? @db.Decimal(10, 2)
+  /// Cache of the ledger sum; recomputable from the ledger.
+  onHandKg     Decimal  @default(0) @db.Decimal(12, 3)
+  /// Buy again when the stock covers fewer days than this.
+  reorderDays  Int      @default(5)
+  /// kg per bag / pack when the feed is bought in bags (optional).
+  bagKg        Decimal? @db.Decimal(8, 3)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  ledger FarmFeedLedger[]
+
+  @@unique([customerId, feedCode])
+  @@index([customerId, isActive])
+}
+
+/// Every movement of a farm's feed stock: bought, used, wasted, counted. deltaKg is signed (+ in, − out).
+model FarmFeedLedger {
+  id             String   @id @default(cuid())
+  customerId     String
+  stockId        String
+  /// OPENING | PURCHASE | USE | WASTE | ADJUST
+  kind           String   @db.VarChar(12)
+  deltaKg        Decimal  @db.Decimal(12, 3)
+  unitPriceTk    Decimal? @db.Decimal(10, 2)
+  totalTk        Decimal? @db.Decimal(12, 2)
+  supplier       String?  @db.VarChar(120)
+  note           String?  @db.VarChar(300)
+  occurredOn     DateTime @db.Date
+  /// Makes a repeated request (or the daily "use as per ration" button) safe to send twice.
+  idempotencyKey String?  @db.VarChar(80)
+  createdAt      DateTime @default(now())
+
+  stock FarmFeedStock @relation(fields: [stockId], references: [id], onDelete: Cascade)
+
+  @@unique([customerId, idempotencyKey])
+  @@index([customerId, occurredOn])
+  @@index([stockId, occurredOn])
+}
+
+/// Append-only history of an animal's production stage. A wrong entry is hidden (deletedAt), never edited.
+model AnimalStageEvent {
+  id                   String    @id @default(cuid())
+  animalId             String
+  stage                String    @db.VarChar(16)
+  fromStage            String?   @db.VarChar(16)
+  setOn                DateTime  @db.Date
+  /// OWNER = chosen by a person; SUGGESTION = system suggestion a person confirmed.
+  source               String    @default("OWNER") @db.VarChar(12)
+  note                 String?   @db.VarChar(200)
+  recordedByCustomerId String
+  createdAt            DateTime  @default(now())
+  deletedAt            DateTime?
+
+  animal Animal @relation(fields: [animalId], references: [id], onDelete: Cascade)
+
+  @@index([animalId, setOn])
+}
+
+/// A daily update from the farm floor (milk, feed given, medicine given, a problem). Owner, manager and worker may write.
+model FarmDailyLog {
+  id                   String    @id @default(cuid())
+  farmId               String
+  /// MILK | FEED | MEDICINE | HEALTH | NOTE
+  kind                 String    @db.VarChar(10)
+  animalId             String?
+  shedId               String?
+  stage                String?   @db.VarChar(16)
+  /// MORNING | EVENING
+  session              String?   @db.VarChar(8)
+  quantity             Decimal?  @db.Decimal(10, 3)
+  /// L | KG | COUNT
+  unit                 String?   @db.VarChar(6)
+  /// Feed given exactly as per the ration.
+  asPerRation          Boolean   @default(false)
+  /// Typed feed / medicine name (optional).
+  title                String?   @db.VarChar(120)
+  note                 String?   @db.VarChar(300)
+  loggedOn             DateTime  @db.Date
+  recordedByCustomerId String
+  createdAt            DateTime  @default(now())
+  deletedAt            DateTime?
+
+  farm Farm @relation(fields: [farmId], references: [id], onDelete: Cascade)
+
+  @@index([farmId, loggedOn])
+  @@index([animalId])
+}
+
+/// A change a manager/worker proposes; the owner approves or rejects. Approved changes are applied by the server.
+model FarmChangeRequest {
+  id                    String    @id @default(cuid())
+  farmId                String
+  /// ANIMAL_CREATE | STAGE_CHANGE
+  kind                  String    @db.VarChar(16)
+  animalId              String?
+  payload               Json
+  /// PENDING | APPROVED | REJECTED | CANCELLED
+  status                String    @default("PENDING") @db.VarChar(10)
+  requestedByCustomerId String
+  decidedByCustomerId   String?
+  decidedAt             DateTime?
+  decisionNote          String?   @db.VarChar(200)
+  createdAt             DateTime  @default(now())
+
+  farm Farm @relation(fields: [farmId], references: [id], onDelete: Cascade)
+
+  @@index([farmId, status])
+}
+
+/// Money in / out of a farm. Milk sales carry quantity, unit price and buyer. A wrong entry is hidden, never edited.
+model FarmLedgerEntry {
+  id                   String    @id @default(cuid())
+  farmId               String
+  /// INCOME | EXPENSE
+  direction            String    @db.VarChar(8)
+  /// MILK_SALE | ANIMAL_SALE | OTHER_INCOME | FEED | MEDICINE | VET | WAGE | UTILITY | TRANSPORT | REPAIR | OTHER_EXPENSE
+  category             String    @db.VarChar(16)
+  amountTk             Decimal   @db.Decimal(12, 2)
+  occurredOn           DateTime  @db.Date
+  shedId               String?
+  stage                String?   @db.VarChar(16)
+  animalId             String?
+  /// Buyer (income) or supplier (expense).
+  counterparty         String?   @db.VarChar(120)
+  quantity             Decimal?  @db.Decimal(12, 3)
+  unit                 String?   @db.VarChar(8)
+  unitPriceTk          Decimal?  @db.Decimal(10, 2)
+  note                 String?   @db.VarChar(300)
+  recordedByCustomerId String
+  /// Set when the entry was created from another record (e.g. feed purchase) — makes the link idempotent.
+  sourceKey            String?   @db.VarChar(80)
+  createdAt            DateTime  @default(now())
+  deletedAt            DateTime?
+
+  farm Farm @relation(fields: [farmId], references: [id], onDelete: Cascade)
+
+  @@unique([farmId, sourceKey])
+  @@index([farmId, occurredOn])
+  @@index([farmId, category])
+}
+
+/// One mark per member per day (correcting a day overwrites that day's mark).
+model FarmAttendance {
+  id                   String   @id @default(cuid())
+  farmId               String
+  memberId             String
+  day                  DateTime @db.Date
+  /// PRESENT | ABSENT | LEAVE | HALF
+  status               String   @db.VarChar(8)
+  note                 String?  @db.VarChar(120)
+  recordedByCustomerId String
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  member FarmMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([memberId, day])
+  @@index([farmId, day])
+}
+
+/// A month's salary actually paid; also written to the ledger as WAGE.
+model FarmPayrollPayment {
+  id                   String   @id @default(cuid())
+  farmId               String
+  memberId             String
+  /// YYYY-MM
+  month                String   @db.VarChar(7)
+  amountTk             Decimal  @db.Decimal(10, 2)
+  ledgerEntryId        String?
+  recordedByCustomerId String
+  createdAt            DateTime @default(now())
+
+  member FarmMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([memberId, month])
+  @@index([farmId, month])
+}
+
+/// The end-of-day closing of a farm: a frozen summary the owner can look back on. One per farm per day.
+model FarmDayClose {
+  id                 String   @id @default(cuid())
+  farmId             String
+  day                DateTime @db.Date
+  summary            Json
+  note               String?  @db.VarChar(300)
+  closedByCustomerId String
+  createdAt          DateTime @default(now())
+
+  farm Farm @relation(fields: [farmId], references: [id], onDelete: Cascade)
+
+  @@unique([farmId, day])
 }

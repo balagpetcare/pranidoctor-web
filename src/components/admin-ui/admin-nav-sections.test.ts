@@ -30,4 +30,18 @@ describe("admin-nav-sections", () => {
     expect(aiCenterSection?.groups.map((g) => g.id)).toEqual(["ai-center"]);
     expect(aiOpsSection?.id).not.toBe(aiCenterSection?.id);
   });
+
+  it("keeps related items inside their own group", () => {
+    const where = (href: string) => ADMIN_NAV_GROUPS.find((g) => g.children.some((c) => c.href === href))?.id;
+    expect(where("/admin/care-plan/new-animal-policy")).toBe("engine-deworming");
+    expect(where("/admin/animal-weight")).toBe("customer-animal");
+    expect(where("/admin/feed-engine/nutrient-standards")).toBe("engine-feed");
+  });
+
+  it("has no duplicate links and no group mixes unrelated engines", () => {
+    const hrefs = ADMIN_NAV_GROUPS.flatMap((g) => g.children.map((c) => c.href));
+    expect(new Set(hrefs).size).toBe(hrefs.length);
+    const feed = ADMIN_NAV_GROUPS.find((g) => g.id === "engine-feed")!;
+    expect(feed.children.every((c) => c.href.startsWith("/admin/feed-engine/"))).toBe(true);
+  });
 });

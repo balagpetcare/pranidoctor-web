@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { cleanApiMessage, showToast } from "@/lib/admin/toast";
 
 import { AdminBadge, type AdminBadgeVariant } from "@/components/admin-ui/AdminBadge";
 import { adminFetch } from "@/lib/admin/admin-fetch";
@@ -106,6 +107,7 @@ export type RuleVersion = {
 };
 export type Rule = { id: string; code: string; disease: { code: string; nameBn: string }; versions: RuleVersion[] };
 
+export type ReproPolicy = "ALLOWED" | "DEFER" | "CONTRAINDICATED" | "UNKNOWN";
 export type Product = {
   id: string;
   code: string;
@@ -125,6 +127,14 @@ export type Product = {
   registrationExpiry: string | null;
   labelVersion: string | null;
   labelUrl: string | null;
+  pregnancyPolicy?: ReproPolicy;
+  lactationPolicy?: ReproPolicy;
+  reproNoteBn?: string | null;
+  milkWithdrawalDays?: number | null;
+  meatWithdrawalDays?: number | null;
+  labelImageFileIds?: string[];
+  availabilityChannels?: string[];
+  availabilityNoteBn?: string | null;
   verification: "UNVERIFIED" | "VERIFIED" | "WITHDRAWN";
   isActive: boolean;
   sponsorships: Sponsorship[];
@@ -199,9 +209,12 @@ export function useFlash() {
     try {
       await fn();
       setMsg(okMsg);
+      showToast(okMsg, "success", 4000);
       await reload?.();
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : "ব্যর্থ হয়েছে");
+      const text = cleanApiMessage(e instanceof Error ? e.message : "ব্যর্থ হয়েছে");
+      setMsg(text);
+      showToast(text, "error");
     } finally {
       setBusy(false);
     }

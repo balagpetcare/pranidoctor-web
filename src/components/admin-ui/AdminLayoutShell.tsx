@@ -5,6 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Toaster } from "sonner";
 
 import { AdminAuthProvider, useAdminAuth } from "@/lib/admin-auth/AdminAuthProvider";
+import { AdminLanguageProvider, useAdminI18n } from "@/lib/admin-i18n/AdminLanguageProvider";
+import type { AdminLang } from "@/lib/admin-i18n/messages";
 import { cn } from "@/lib/cn";
 
 import {
@@ -13,6 +15,7 @@ import {
   getSectionTitleFromPath,
 } from "./admin-nav";
 import { filterAdminNavGroupsForActor } from "./admin-nav-permissions";
+import { AdminDialogHost } from "./admin-dialogs";
 import { AdminFooter } from "./AdminFooter";
 import { AdminSidebar } from "./AdminSidebar";
 import { AdminThemeProvider } from "./AdminThemeProvider";
@@ -36,9 +39,11 @@ function AdminLayoutShellInner({
     setMobilePath(pathname);
     if (mobileOpen) setMobileOpen(false);
   }
-  const sectionTitle = getSectionTitleFromPath(pathname);
+  const { t, lang } = useAdminI18n();
+  const sectionTitle = getSectionTitleFromPath(pathname, lang);
   const authLoading = status === "loading";
-  const { appearance, sidebarMode, contentWidth, setSidebarMode } = useAdminTheme();
+  const { appearance, sidebarMode, sidebarTheme, topbarTheme, topbarSticky, footerVisible, contentWidth, setSidebarMode } =
+    useAdminTheme();
 
   const [systemDark, setSystemDark] = useState(false);
   const [narrow, setNarrow] = useState(false);
@@ -58,7 +63,15 @@ function AdminLayoutShellInner({
     };
   }, []);
   const isDark = appearance === "dark" || (appearance === "system" && systemDark);
-  const menuSize = narrow ? "hidden" : sidebarMode === "collapsed" ? "condensed" : "default";
+  const menuSize = narrow
+    ? "hidden"
+    : sidebarMode === "collapsed"
+      ? "condensed"
+      : sidebarMode === "hover"
+        ? "sm-hover"
+        : sidebarMode === "hover-active"
+          ? "sm-hover-active"
+          : "default";
 
   const navGroups = useMemo(() => {
     const base = filterAdminNavGroups(ADMIN_NAV_GROUPS);
@@ -81,8 +94,10 @@ function AdminLayoutShellInner({
       data-enterprise={isEnterprise ? "true" : "false"}
       data-admin-appearance={appearance}
       data-bs-theme={isDark ? "dark" : "light"}
-      data-menu-color={isDark ? "dark" : "light"}
-      data-topbar-color={isDark ? "dark" : "light"}
+      data-menu-color={isDark ? "dark" : sidebarTheme}
+      data-topbar-color={isDark ? "dark" : topbarTheme}
+      data-topbar-sticky={topbarSticky ? "true" : "false"}
+      lang={lang}
       data-menu-size={menuSize}
       data-content-width={contentWidth}
       className={cn(mobileOpen && "sidebar-enable")}
@@ -107,7 +122,7 @@ function AdminLayoutShellInner({
           <button
             type="button"
             className="pd-backdrop"
-            aria-label="মেনু বন্ধ করুন"
+            aria-label={t("shell.menuClose")}
             onClick={() => setMobileOpen(false)}
           />
         ) : null}
@@ -118,8 +133,9 @@ function AdminLayoutShellInner({
           >
             {children}
           </AdminWorkspace>
-          <AdminFooter />
+          {footerVisible ? <AdminFooter /> : null}
         </div>
+        <AdminDialogHost />
         <Toaster
           richColors
           closeButton
@@ -133,10 +149,13 @@ function AdminLayoutShellInner({
 
 export function AdminLayoutShell({
   children,
+  initialLang = "bn",
 }: Readonly<{
   children: React.ReactNode;
+  initialLang?: AdminLang;
 }>) {
   return (
+    <AdminLanguageProvider initialLang={initialLang}>
     <AdminThemeProvider>
       <AdminAuthProvider active>
         <AdminMonitoringProvider>
@@ -145,5 +164,6 @@ export function AdminLayoutShell({
         </AdminMonitoringProvider>
       </AdminAuthProvider>
     </AdminThemeProvider>
+    </AdminLanguageProvider>
   );
 }

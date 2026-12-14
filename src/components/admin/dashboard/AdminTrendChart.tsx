@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 
 import type { AdminDashboardTrendPoint } from "@/lib/admin/dashboard/dashboard-types";
+import { useAdminI18n } from "@/lib/admin-i18n/AdminLanguageProvider";
 
 const W = 640;
 const H = 220;
@@ -14,15 +15,14 @@ function niceMax(v: number): number {
   return Math.ceil(v / pow) * pow;
 }
 
-const nf = new Intl.NumberFormat("bn-BD");
-
 /** Larkon-style smooth area chart: requests per day vs completed (real data, no demo values). */
 export function AdminTrendChart({ points }: Readonly<{ points: AdminDashboardTrendPoint[] }>) {
+  const { t, n } = useAdminI18n();
   const gradId = useId().replace(/:/g, "");
   const [hover, setHover] = useState<number | null>(null);
 
   if (points.length === 0 || points.every((p) => p.total === 0)) {
-    return <p className="py-10 text-center text-sm text-[var(--pd-admin-muted)]">গত ১৪ দিনে কোনো অনুরোধ নেই</p>;
+    return <p className="py-10 text-center text-sm text-[var(--pd-admin-muted)]">{t("chart.trendEmpty")}</p>;
   }
 
   const max = niceMax(Math.max(...points.map((p) => p.total)));
@@ -50,7 +50,7 @@ export function AdminTrendChart({ points }: Readonly<{ points: AdminDashboardTre
 
   return (
     <div className="relative">
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="দৈনিক সেবা অনুরোধের ট্রেন্ড">
+      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={t("chart.trendAria")}>
         <defs>
           <linearGradient id={gradId} x1="0" x2="0" y1="0" y2="1">
             <stop offset="0%" stopColor="#ff6c2f" stopOpacity="0.28" />
@@ -58,14 +58,14 @@ export function AdminTrendChart({ points }: Readonly<{ points: AdminDashboardTre
           </linearGradient>
         </defs>
         <g className="pd-trend-grid">
-          {ticks.map((t) => (
-            <line key={t} x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} />
+          {ticks.map((tk) => (
+            <line key={tk} x1={PAD.left} x2={W - PAD.right} y1={y(tk)} y2={y(tk)} />
           ))}
         </g>
         <g className="pd-trend-axis">
-          {ticks.map((t) => (
-            <text key={t} x={PAD.left - 6} y={y(t) + 3} textAnchor="end">
-              {nf.format(t)}
+          {ticks.map((tk) => (
+            <text key={tk} x={PAD.left - 6} y={y(tk) + 3} textAnchor="end">
+              {n(tk)}
             </text>
           ))}
           {points.map((p, i) =>
@@ -93,14 +93,14 @@ export function AdminTrendChart({ points }: Readonly<{ points: AdminDashboardTre
       </svg>
       <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-[var(--pd-admin-muted)]">
         <span className="inline-flex items-center gap-1.5">
-          <i className="h-2 w-2 rounded-full bg-[#ff6c2f]" aria-hidden /> মোট অনুরোধ
+          <i className="h-2 w-2 rounded-full bg-[#ff6c2f]" aria-hidden /> {t("chart.totalRequests")}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <i className="h-2 w-2 rounded-full bg-[#22c55e]" aria-hidden /> সম্পন্ন
+          <i className="h-2 w-2 rounded-full bg-[#22c55e]" aria-hidden /> {t("chart.done")}
         </span>
         {active ? (
           <span className="ml-auto font-medium text-[var(--pd-admin-app-fg)]" aria-live="polite">
-            {active.date}: মোট {nf.format(active.total)} · সম্পন্ন {nf.format(active.completed)}
+            {active.date}: {t("chart.total")} {n(active.total)} · {t("chart.done")} {n(active.completed)}
           </span>
         ) : null}
       </div>

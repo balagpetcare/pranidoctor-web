@@ -4,9 +4,12 @@ export const ADMIN_THEME_SCHEMA_VERSION = 1 as const;
 
 export type AdminAppearance = "light" | "dark" | "system";
 
-export type AdminSidebarMode = "expanded" | "collapsed";
+/** `hover` = small sidebar that expands on hover; `hover-active` = the same sidebar pinned open (Larkon sm-hover / sm-hover-active). */
+export type AdminSidebarMode = "expanded" | "collapsed" | "hover" | "hover-active";
 
 export type AdminSidebarTheme = "dark" | "light";
+
+export type AdminTopbarTheme = "light" | "dark";
 
 export type AdminContentWidth = "contained" | "full";
 
@@ -15,6 +18,7 @@ export type AdminThemeState = Readonly<{
   appearance: AdminAppearance;
   sidebarMode: AdminSidebarMode;
   sidebarTheme: AdminSidebarTheme;
+  topbarTheme: AdminTopbarTheme;
   contentWidth: AdminContentWidth;
   topbarSticky: boolean;
   footerVisible: boolean;
@@ -25,9 +29,10 @@ export const DEFAULT_ADMIN_THEME: AdminThemeState = {
   appearance: "system",
   sidebarMode: "expanded",
   sidebarTheme: "light",
+  topbarTheme: "light",
   contentWidth: "contained",
-  topbarSticky: false,
-  footerVisible: false,
+  topbarSticky: true,
+  footerVisible: true,
 };
 
 function isAppearance(v: unknown): v is AdminAppearance {
@@ -35,7 +40,7 @@ function isAppearance(v: unknown): v is AdminAppearance {
 }
 
 function isSidebarMode(v: unknown): v is AdminSidebarMode {
-  return v === "expanded" || v === "collapsed";
+  return v === "expanded" || v === "collapsed" || v === "hover" || v === "hover-active";
 }
 
 function isSidebarTheme(v: unknown): v is AdminSidebarTheme {
@@ -68,6 +73,7 @@ export function parseAdminThemeFromStorage(raw: string | null): AdminThemeState 
       sidebarTheme: isSidebarTheme(o.sidebarTheme)
         ? o.sidebarTheme
         : DEFAULT_ADMIN_THEME.sidebarTheme,
+      topbarTheme: o.topbarTheme === "dark" || o.topbarTheme === "light" ? o.topbarTheme : DEFAULT_ADMIN_THEME.topbarTheme,
       contentWidth: isContentWidth(o.contentWidth)
         ? o.contentWidth
         : DEFAULT_ADMIN_THEME.contentWidth,

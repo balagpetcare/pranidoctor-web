@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { formatDistanceToNow } from "date-fns";
-import { bn } from "date-fns/locale";
+import { bn, enUS } from "date-fns/locale";
 import { RefreshCw } from "lucide-react";
 
 import type { AdminDashboardPageData } from "@/lib/admin/dashboard/dashboard-types";
@@ -15,6 +15,7 @@ import {
   AdminDashboardSectionSkeleton,
   AdminDashboardSkeleton,
 } from "@/components/admin/dashboard/AdminDashboardSkeleton";
+import { useAdminI18n } from "@/lib/admin-i18n/AdminLanguageProvider";
 import { useAdminDashboardRealtime } from "@/lib/admin/dashboard/use-admin-dashboard-realtime";
 import { cn } from "@/lib/cn";
 
@@ -65,21 +66,22 @@ export function AdminDashboardClient({
   initialData,
   sessionEmail,
 }: AdminDashboardClientProps) {
+  const { t, lang } = useAdminI18n();
   const { data, isRefreshing, lastUpdated, error, refresh } = useAdminDashboardRealtime({
     initialData,
   });
 
   return (
-    <div className="space-y-6" lang="bn">
+    <div className="pd-stack" lang={lang}>
       <AdminPageHeader
-        title="অপারেশন ড্যাশবোর্ড"
+        title={t("dash.title")}
         description={
           <>
             <span className="font-medium text-zinc-800 dark:text-zinc-200">
-              প্রাণী ডাক্তার অ্যাডমিন
+              {t("dash.subtitle")}
             </span>
             {" · "}
-            সাইন ইন:{" "}
+            {t("dash.signedIn")}:{" "}
             <span className="font-medium text-zinc-800 dark:text-zinc-200">
               {sessionEmail ?? "—"}
             </span>
@@ -98,8 +100,8 @@ export function AdminDashboardClient({
                 )}
                 aria-hidden
               />
-              লাইভ ·{" "}
-              {formatDistanceToNow(lastUpdated, { addSuffix: true, locale: bn })}
+              {t("dash.live")} ·{" "}
+              {formatDistanceToNow(lastUpdated, { addSuffix: true, locale: lang === "en" ? enUS : bn })}
             </span>
             <AdminActionButton
               variant="secondary"
@@ -110,12 +112,12 @@ export function AdminDashboardClient({
                 className={cn("mr-1.5 inline h-4 w-4", isRefreshing && "animate-spin")}
                 aria-hidden
               />
-              রিফ্রেশ
+              {t("dash.refresh")}
             </AdminActionButton>
             <AdminActionButton href="/admin/service-requests" variant="secondary">
-              সব অনুরোধ
+              {t("dash.allRequests")}
             </AdminActionButton>
-            <AdminActionButton href="/admin/billing">বিলিং</AdminActionButton>
+            <AdminActionButton href="/admin/billing">{t("dash.billing")}</AdminActionButton>
           </div>
         }
       />

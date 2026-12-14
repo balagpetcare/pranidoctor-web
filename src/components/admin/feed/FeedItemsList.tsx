@@ -26,6 +26,7 @@ import { Search, Plus, Edit, Trash2, AlertTriangle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { FeedCategoryType, FeedItemResponse, PaginatedResponse } from '@/types/feed';
 import { adminFetch, readAdminJson } from '@/lib/admin/fetch-with-auth';
+import { adminConfirm } from "@/components/admin-ui/admin-dialogs";
 
 interface FeedItemsListProps {
   initialData?: PaginatedResponse<FeedItemResponse>;
@@ -111,7 +112,7 @@ export function FeedItemsList({ initialData }: FeedItemsListProps) {
   };
 
   const handleDelete = async (id: string, name: string) => {
-    if (!confirm(`Are you sure you want to delete "${name}"?`)) {
+    if (!await adminConfirm(`“${name}” মুছে ফেলবেন?`)) {
       return;
     }
 

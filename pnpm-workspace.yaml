@@ -1,4 +1,17 @@
-allowBuilds:
+﻿allowBuilds:
   esbuild: true
   sharp: true
   unrs-resolver: true
+
+# Migrated from package.json "pnpm" field (ignored by pnpm 11).
+overrides:
+  "@tiptap/core": 3.23.6
+  "@tiptap/pm": 3.23.6
+
+peerDependencyRules:
+  allowedVersions:
+    next: "16"
+    react: "19"
+    react-dom: "19"
+  ignoreMissing:
+    - webpack

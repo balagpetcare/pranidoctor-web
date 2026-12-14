@@ -8,6 +8,7 @@ import type {
   AdminSidebarMode,
   AdminSidebarTheme,
   AdminThemeState,
+  AdminTopbarTheme,
 } from "./admin-theme-types";
 
 export type AdminThemeContextValue = Readonly<
@@ -15,6 +16,7 @@ export type AdminThemeContextValue = Readonly<
     setAppearance: (v: AdminAppearance) => void;
     setSidebarMode: (v: AdminSidebarMode) => void;
     setSidebarTheme: (v: AdminSidebarTheme) => void;
+    setTopbarTheme: (v: AdminTopbarTheme) => void;
     setContentWidth: (v: AdminContentWidth) => void;
     setTopbarSticky: (v: boolean) => void;
     setFooterVisible: (v: boolean) => void;

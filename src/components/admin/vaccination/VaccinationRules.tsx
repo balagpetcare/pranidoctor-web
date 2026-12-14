@@ -16,6 +16,7 @@ import {
   type Catalog, type CatchUp, type Rule, type RuleStatus, type RuleVersion,
 } from "./shared";
 import { Field, Toolbar, autoCode, humanDays } from "./ui";
+import { adminConfirm } from "@/components/admin-ui/admin-dialogs";
 
 const SEX_BN = { ALL: "সব", MALE: "পুরুষ", FEMALE: "স্ত্রী" } as const;
 const ACTION_BN: Record<CatchUp["action"], string> = { START_PRIMARY: "প্রাইমারি ডোজ থেকে শুরু", BOOSTER_ONLY: "শুধু বুস্টার", SKIP: "বাদ দিন", VET_REVIEW: "ডাক্তারের রিভিউ লাগবে" };
@@ -137,7 +138,7 @@ export function VaccinationRules() {
                     <span className="ml-auto flex flex-wrap gap-1">
                       {v.status === "DRAFT" ? <Link className={smallBtn} href={`/admin/vaccination/rules/${r.id}/versions/${v.id}`}>সম্পাদনা</Link> : null}
                       {TRANSITIONS[v.status].map(([to, label]) => <button key={to} className={smallBtn} disabled={busy} onClick={() => setTrans({ v, to, label, from: new Date().toISOString().slice(0, 10) })}>{label}</button>)}
-                      {v.status === "DRAFT" ? <button className={dangerBtn} disabled={busy} onClick={() => { if (confirm("এই ড্রাফট মুছবেন?")) void run(() => apiSend(`/rule-versions/${v.id}`, "DELETE"), "মুছে ফেলা হয়েছে", rules.reload); }}>মুছুন</button> : null}
+                      {v.status === "DRAFT" ? <button className={dangerBtn} disabled={busy} onClick={async () => { if (await adminConfirm("এই ড্রাফট মুছবেন?")) void run(() => apiSend(`/rule-versions/${v.id}`, "DELETE"), "মুছে ফেলা হয়েছে", rules.reload); }}>মুছুন</button> : null}
                     </span>
                   </div>
                   <ul className="mt-2 list-disc space-y-0.5 pl-5 text-xs text-[var(--pd-admin-muted)]">{summary(v, gname, speciesOf).map((l, i) => <li key={i}>{l}</li>)}</ul>
@@ -159,7 +160,7 @@ export function VaccinationRules() {
 
       {showImport ? (
         <AdminModal title="রুল প্যাক ইমপোর্ট" description="ক্লিনিক্যাল টিমের JSON ফাইল। আগে ‘যাচাই (ড্রাই-রান)’ করুন। ইমপোর্ট শুধু ড্রাফট তৈরি করে — কিছুই সক্রিয় করে না।" onClose={() => setShowImport(false)}
-          footer={<div className="flex flex-wrap justify-end gap-2"><AdminActionButton variant="secondary" disabled={!packText} onClick={() => void doImport(true)}>যাচাই (ড্রাই-রান)</AdminActionButton><AdminActionButton disabled={!packText || !report || !report.dryRun || report.structuralErrors.length > 0} onClick={() => { if (confirm("ড্রাফট হিসেবে ইমপোর্ট করবেন?")) void doImport(false); }}>ইমপোর্ট করুন</AdminActionButton></div>}>
+          footer={<div className="flex flex-wrap justify-end gap-2"><AdminActionButton variant="secondary" disabled={!packText} onClick={() => void doImport(true)}>যাচাই (ড্রাই-রান)</AdminActionButton><AdminActionButton disabled={!packText || !report || !report.dryRun || report.structuralErrors.length > 0} onClick={async () => { if (await adminConfirm("ড্রাফট হিসেবে ইমপোর্ট করবেন?")) void doImport(false); }}>ইমপোর্ট করুন</AdminActionButton></div>}>
           <div className="space-y-3 text-sm">
             <div className="flex flex-wrap gap-2">
               <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { setPackText(await f.text()); setReport(null); } }} />

@@ -9,6 +9,7 @@ import { AdminPageHeader } from "@/components/admin-ui/AdminPageHeader";
 import { AdminTable } from "@/components/admin-ui/AdminTable";
 
 import { StatusBadge, apiSend, dangerBtn, inputCls, smallBtn, useApi, useFlash, type Catalog, type CoAdmin } from "./shared";
+import { adminConfirm } from "@/components/admin-ui/admin-dialogs";
 
 const STATES: [string, string][] = [
   ["ALLOWED_SAME_VISIT", "একই ভিজিটে দেওয়া যাবে"],
@@ -43,7 +44,7 @@ export function VaccinationCoAdmin() {
             <StatusBadge key="s" status={r.status} />,
             <div key="a" className="flex gap-1">
               {r.status !== "PUBLISHED" ? <button className={smallBtn} disabled={busy} onClick={() => void run(() => apiSend(`/co-admin/${r.id}/status`, "POST", { status: "PUBLISHED" }), "প্রকাশিত", list.reload)}>প্রকাশ</button> : <button className={smallBtn} disabled={busy} onClick={() => void run(() => apiSend(`/co-admin/${r.id}/status`, "POST", { status: "ARCHIVED" }), "আর্কাইভ", list.reload)}>আর্কাইভ</button>}
-              <button className={dangerBtn} disabled={busy} onClick={() => { if (confirm("মুছবেন?")) void run(() => apiSend(`/co-admin/${r.id}`, "DELETE"), "মুছে ফেলা হয়েছে", list.reload); }}>মুছুন</button>
+              <button className={dangerBtn} disabled={busy} onClick={async () => { if (await adminConfirm("মুছবেন?")) void run(() => apiSend(`/co-admin/${r.id}`, "DELETE"), "মুছে ফেলা হয়েছে", list.reload); }}>মুছুন</button>
             </div>,
           ])}
         />

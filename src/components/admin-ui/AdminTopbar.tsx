@@ -1,14 +1,17 @@
 "use client";
 
-import { Menu, Moon, SlidersHorizontal, Sun } from "lucide-react";
 import { useState } from "react";
 
+import { useAdminI18n } from "@/lib/admin-i18n/AdminLanguageProvider";
+
 import type { AdminNavGroup } from "./admin-nav";
+import { AdminLanguageSwitch } from "./AdminLanguageSwitch";
 import { AdminNavSearch } from "./AdminNavSearch";
 import { AdminNotificationsMenu } from "./AdminNotificationsMenu";
 import { AdminPermissionMenu } from "./AdminPermissionMenu";
 import { AdminProfileMenu } from "./AdminProfileMenu";
 import { AdminThemeCustomizer } from "./AdminThemeCustomizer";
+import { SolarIcon } from "./SolarIcon";
 import { useAdminTheme } from "./useAdminTheme";
 
 export type AdminTopbarProps = Readonly<{
@@ -30,28 +33,20 @@ export function AdminTopbar({
 }: AdminTopbarProps) {
   const [themeOpen, setThemeOpen] = useState(false);
   const { setAppearance } = useAdminTheme();
+  const { t, lang } = useAdminI18n();
 
   return (
     <>
-      <header className="topbar" lang="bn">
+      <header className="topbar" lang={lang}>
         <div className="navbar-header">
-          <div className="flex items-center">
+          <div className="flex min-w-0 items-center">
             <div className="topbar-item">
-              <button
-                type="button"
-                className="button-toggle-menu me-2"
-                style={{ marginRight: "0.5rem" }}
-                onClick={onToggleMenu}
-                aria-label="মেনু টগল করুন"
-              >
-                <Menu aria-hidden />
+              <button type="button" className="button-toggle-menu me-2" onClick={onToggleMenu} aria-label={t("shell.menuToggle")}>
+                <SolarIcon name="hamburger-menu-broken" size={24} />
               </button>
             </div>
             <div className="topbar-item">
-              <h4
-                className="topbar-button pointer-events-none m-0 truncate text-base font-bold uppercase"
-                style={{ maxWidth: "40vw" }}
-              >
+              <h4 className="topbar-button pointer-events-none m-0 truncate text-base font-bold uppercase" style={{ maxWidth: "40vw" }}>
                 {sectionTitle}
               </h4>
             </div>
@@ -63,37 +58,40 @@ export function AdminTopbar({
                 className="topbar-button"
                 id="light-dark-mode"
                 onClick={() => setAppearance(isDark ? "light" : "dark")}
-                aria-label={isDark ? "লাইট মোড" : "ডার্ক মোড"}
-                title={isDark ? "লাইট মোড" : "ডার্ক মোড"}
+                aria-label={isDark ? t("shell.lightMode") : t("shell.darkMode")}
+                title={isDark ? t("shell.lightMode") : t("shell.darkMode")}
               >
-                {isDark ? <Sun aria-hidden /> : <Moon aria-hidden />}
+                <SolarIcon name={isDark ? "sun-bold-duotone" : "moon-bold-duotone"} size={24} />
               </button>
+            </div>
+            <div className="topbar-item">
+              <AdminLanguageSwitch />
             </div>
             <div className="topbar-item">
               <AdminNotificationsMenu />
             </div>
-            <div className="topbar-item">
+            <div className="topbar-item pd-hide-sm">
               <AdminPermissionMenu />
             </div>
-            <div className="topbar-item">
+            <div className="topbar-item pd-hide-sm">
               <button
                 type="button"
                 className="topbar-button"
                 onClick={() => setThemeOpen(true)}
-                aria-label="থিম সেটিংস"
-                title="থিম সেটিংস"
+                aria-label={t("shell.themeSettings")}
+                title={t("shell.themeSettings")}
               >
-                <SlidersHorizontal aria-hidden />
+                <SolarIcon name="settings-bold-duotone" size={24} />
               </button>
             </div>
             <div className="topbar-item">
               <AdminProfileMenu onSignOut={onSignOut} />
             </div>
-            <div className="app-search ms-2 hidden md:block" style={{ marginLeft: "0.5rem" }}>
-              <AdminNavSearch groups={navGroups} className="pd-larkon-search flex" />
+            <div className="app-search pd-topbar-search ms-2">
+              <AdminNavSearch groups={navGroups} className="pd-larkon-search" />
             </div>
-            <div className="md:hidden">
-              <AdminNavSearch groups={navGroups} compact />
+            <div className="topbar-item pd-topbar-search-compact">
+              <AdminNavSearch groups={navGroups} compact className="topbar-button" />
             </div>
           </div>
         </div>

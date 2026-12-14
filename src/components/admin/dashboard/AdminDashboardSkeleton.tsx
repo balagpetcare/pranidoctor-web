@@ -13,7 +13,7 @@ function Block({ className }: { className?: string }) {
 
 export function AdminDashboardSkeleton() {
   return (
-    <div className="space-y-10" lang="bn" aria-busy aria-label="ড্যাশবোর্ড লোড হচ্ছে">
+    <div className="space-y-10" aria-busy>
       <div className="space-y-2">
         <Block className="h-8 w-64" />
         <Block className="h-4 w-96 max-w-full" />

@@ -21,11 +21,11 @@ export function AdminEmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center rounded-[var(--pd-admin-radius,0.75rem)] border border-dashed border-zinc-300 bg-zinc-50/50 px-6 py-14 text-center dark:border-zinc-700 dark:bg-zinc-900/40",
+        "flex flex-col items-center justify-center rounded-[var(--pd-admin-radius,0.75rem)] bg-[var(--pd-admin-surface)] px-6 py-14 text-center shadow-[var(--pd-admin-card-shadow)]",
         className,
       )}
     >
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-zinc-200/80 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#ff6c2f]/15 text-[#ff6c2f]">
         <Icon className="h-6 w-6" aria-hidden />
       </div>
       <p className="text-base font-semibold text-zinc-900 dark:text-zinc-50">{title}</p>

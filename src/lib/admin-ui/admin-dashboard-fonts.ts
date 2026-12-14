@@ -1,20 +1,26 @@
-import { Hanken_Grotesk, Hind_Siliguri } from "next/font/google";
+import { Play } from "next/font/google";
+import localFont from "next/font/local";
 
 /**
- * Hanken Grotesk (Larkon Latin UI) + Hind Siliguri (Bengali-first). Variables are consumed by
- * `src/app/admin/admin-typography.css` and `admin-shell.css` under `#pd-admin-root`.
+ * Play (Larkon Latin UI, same as the shop admin) + Noto Sans Bengali (self-hosted variable font, SIL OFL —
+ * see src/fonts/noto-sans-bengali/OFL-LICENSE.txt). Noto's Bengali shaping keeps conjuncts and
+ * matras intact, and its taller line box avoids clipping. Variables are consumed by
+ * `src/app/admin/admin-typography.css` and `larkon-overrides.css` under `#pd-admin-root`.
  */
-export const adminFontLatin = Hanken_Grotesk({
+export const adminFontLatin = Play({
   subsets: ["latin"],
+  weight: ["400", "700"],
   variable: "--font-pd-admin-latin",
   display: "swap",
 });
 
-export const adminFontHindSiliguri = Hind_Siliguri({
-  subsets: ["latin", "bengali"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-pd-admin-hind",
+export const adminFontBengali = localFont({
+  src: "../../fonts/noto-sans-bengali/noto-sans-bengali-bengali-wght-normal.woff2",
+  weight: "100 900",
+  style: "normal",
+  variable: "--font-pd-admin-bn",
   display: "swap",
 });
 
-export const adminDashboardFontVariablesClassName = `${adminFontLatin.variable} ${adminFontHindSiliguri.variable}`.trim();
+export const adminDashboardFontVariablesClassName =
+  `${adminFontLatin.variable} ${adminFontBengali.variable}`.trim();

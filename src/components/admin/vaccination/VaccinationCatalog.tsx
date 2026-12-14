@@ -9,6 +9,7 @@ import { AdminPageHeader } from "@/components/admin-ui/AdminPageHeader";
 import { AdminTable } from "@/components/admin-ui/AdminTable";
 
 import { StatusBadge, apiSend, dangerBtn, inputCls, smallBtn, useApi, useFlash, type Catalog, type CatalogStatus } from "./shared";
+import { adminConfirm } from "@/components/admin-ui/admin-dialogs";
 
 const nextStatuses: CatalogStatus[] = ["DRAFT", "PUBLISHED", "ARCHIVED"];
 
@@ -43,7 +44,7 @@ export function VaccinationCatalog() {
                   {s === "PUBLISHED" ? "প্রকাশ" : s === "DRAFT" ? "ড্রাফট" : "আর্কাইভ"}
                 </button>
               ))}
-              <button className={dangerBtn} disabled={busy} onClick={() => { if (confirm(`${x.nameBn} মুছবেন?`)) void run(() => apiSend(`/groups/${x.code}`, "DELETE"), "মুছে ফেলা হয়েছে", reload); }}>মুছুন</button>
+              <button className={dangerBtn} disabled={busy} onClick={async () => { if (await adminConfirm(`${x.nameBn} মুছবেন?`)) void run(() => apiSend(`/groups/${x.code}`, "DELETE"), "মুছে ফেলা হয়েছে", reload); }}>মুছুন</button>
             </div>,
           ])}
         />
@@ -70,7 +71,7 @@ export function VaccinationCatalog() {
                   {s === "PUBLISHED" ? "প্রকাশ" : s === "DRAFT" ? "ড্রাফট" : "আর্কাইভ"}
                 </button>
               ))}
-              <button className={dangerBtn} disabled={busy} onClick={() => { if (confirm(`${x.nameBn} মুছবেন?`)) void run(() => apiSend(`/diseases/${x.code}`, "DELETE"), "মুছে ফেলা হয়েছে", reload); }}>মুছুন</button>
+              <button className={dangerBtn} disabled={busy} onClick={async () => { if (await adminConfirm(`${x.nameBn} মুছবেন?`)) void run(() => apiSend(`/diseases/${x.code}`, "DELETE"), "মুছে ফেলা হয়েছে", reload); }}>মুছুন</button>
             </div>,
           ])}
         />

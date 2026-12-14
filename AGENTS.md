@@ -1,3 +1,5 @@
+> Shared canonical policy: `.project-policy/shared-policy.md` | precedence: `.project-policy/skill-precedence.md`
+
 <!-- BEGIN:nextjs-agent-rules -->
 # This is NOT the Next.js you know
 

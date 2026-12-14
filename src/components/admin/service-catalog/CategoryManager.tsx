@@ -12,6 +12,7 @@ import { AdminIconButton, AdminRowActions } from "@/components/admin-ui/AdminRow
 import { cn } from "@/lib/cn";
 
 import { TRACKS, api, inputCls, type Category } from "./catalog-shared";
+import { adminConfirm } from "@/components/admin-ui/admin-dialogs";
 
 const MAX_DEPTH = 3;
 
@@ -82,7 +83,7 @@ export function CategoryManager() {
           <AdminRowActions>
             {d < MAX_DEPTH && <AdminIconButton icon={Plus} tone="success" label="উপ-ক্যাটাগরি যোগ" onClick={() => setEdit({ id: null, parentId: c.id, nameBn: "", speciesTrack: "", isActive: true })} />}
             <AdminIconButton icon={Pencil} tone="primary" label="সম্পাদনা" onClick={() => setEdit({ id: c.id, parentId: c.parentId, nameBn: c.nameBn, speciesTrack: c.speciesTrack ?? "", isActive: c.isActive })} />
-            <AdminIconButton icon={Trash2} tone="danger" label="মুছুন" disabled={busy} onClick={() => { if (window.confirm(`“${c.nameBn}” মুছবেন?`)) void run(() => api(`/api/admin/catalog/categories/${c.id}`, "DELETE")); }} />
+            <AdminIconButton icon={Trash2} tone="danger" label="মুছুন" disabled={busy} onClick={async () => { if (await adminConfirm(`“${c.nameBn}” মুছবেন?`)) void run(() => api(`/api/admin/catalog/categories/${c.id}`, "DELETE")); }} />
           </AdminRowActions>
         </div>
         {kids.length > 0 && <ul className="ml-5 border-l border-zinc-200 pl-2 dark:border-zinc-700">{kids.map(node)}</ul>}

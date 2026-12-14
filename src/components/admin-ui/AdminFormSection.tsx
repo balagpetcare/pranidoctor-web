@@ -7,6 +7,7 @@ export type AdminFormSectionProps = Readonly<{
   className?: string;
 }>;
 
+/** Larkon card with a header (title + description) and a padded body. */
 export function AdminFormSection({
   title,
   description,
@@ -14,23 +15,16 @@ export function AdminFormSection({
   className,
 }: AdminFormSectionProps) {
   return (
-    <section
-      className={cn(
-        "pd-larkon-panel space-y-5",
-        className,
-      )}
-    >
+    <section className={cn("pd-card", className)}>
       {title || description ? (
-        <div className="space-y-1 border-b border-dashed border-[var(--pd-admin-border)] pb-4">
-          {title ? (
-            <h2 className="pd-admin-section-title text-zinc-900 dark:text-zinc-50">{title}</h2>
-          ) : null}
-          {description ? (
-            <p className="pd-admin-page-description">{description}</p>
-          ) : null}
+        <div className="pd-card-header">
+          <div className="min-w-0">
+            {title ? <h4 className="pd-card-title">{title}</h4> : null}
+            {description ? <p className="pd-card-sub">{description}</p> : null}
+          </div>
         </div>
       ) : null}
-      <div className="space-y-4">{children}</div>
+      <div className="pd-card-body space-y-4">{children}</div>
     </section>
   );
 }

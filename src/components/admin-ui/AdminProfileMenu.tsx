@@ -1,17 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { LogOut } from "lucide-react";
+import { LogOut, UserCircle, Wallet } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { useAdminAuth } from "@/lib/admin-auth/AdminAuthProvider";
 import { cn } from "@/lib/cn";
+import { useAdminI18n } from "@/lib/admin-i18n/AdminLanguageProvider";
 
-const panelClass =
-  "absolute right-0 z-40 mt-1 w-64 min-w-[14rem] rounded-[var(--pd-admin-radius-sm)] border border-[var(--pd-admin-border)] bg-[var(--pd-admin-surface)] shadow-lg dark:border-zinc-700 dark:bg-zinc-900";
-
-const itemClass =
-  "block w-full px-3 py-2.5 text-left text-sm text-zinc-800 transition-colors hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:text-zinc-200 dark:hover:bg-zinc-800";
+const panelClass = "pd-dd-menu pd-profile-menu";
+const itemClass = "dropdown-item";
 
 export type AdminProfileMenuProps = Readonly<{
   onSignOut: () => void | Promise<void>;
@@ -19,6 +17,7 @@ export type AdminProfileMenuProps = Readonly<{
 
 export function AdminProfileMenu({ onSignOut }: AdminProfileMenuProps) {
   const { user, syncing, syncProfile } = useAdminAuth();
+  const { t, lang } = useAdminI18n();
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -56,82 +55,51 @@ export function AdminProfileMenu({ onSignOut }: AdminProfileMenuProps) {
   const secondaryLabel =
     user?.displayName?.trim() && user.email ? user.email : null;
 
+  const name = user?.displayName?.trim() || user?.email || t("profile.admin");
+
   return (
-    <div ref={rootRef} className="relative shrink-0">
+    <div ref={rootRef} className="pd-dropdown">
       <button
         type="button"
-        className={cn(
-          "pd-larkon-profile-btn",
-        )}
+        className="topbar-button pd-profile-btn"
         aria-expanded={open}
         aria-haspopup="menu"
         aria-controls={open ? menuId : undefined}
-        aria-label="প্রোফাইল মেনু"
-        title="প্রোফাইল ও সেটিংস"
+        aria-label={t("profile.menu")}
+        title={name}
         onClick={() => setOpen((v) => !v)}
       >
         <span className="pd-larkon-avatar" aria-hidden>
           {(primaryLabel ?? "A").trim().charAt(0).toUpperCase()}
         </span>
-        <span className="pd-larkon-profile-text">
-          <span className="pd-larkon-profile-name">{user?.displayName?.trim() || "অ্যাডমিন"}</span>
-          <span className="pd-larkon-profile-role">প্রাণী ডাক্তার</span>
-        </span>
       </button>
       {open ? (
-        <div id={menuId} role="menu" className={panelClass} lang="bn">
-          <div className="border-b border-[var(--pd-admin-border)] px-3 py-3 dark:border-zinc-700">
-            {syncing && !user ? (
-              <p className="text-sm text-[var(--pd-admin-muted)]">লোড হচ্ছে…</p>
-            ) : primaryLabel ? (
-              <>
-                <p className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-50">
-                  {primaryLabel}
-                </p>
-                {secondaryLabel ? (
-                  <p className="mt-0.5 truncate text-xs text-[var(--pd-admin-muted)]">{secondaryLabel}</p>
-                ) : null}
-                {user?.role ? (
-                  <p className="mt-1 text-xs text-[var(--pd-admin-muted)]">{user.role}</p>
-                ) : null}
-              </>
-            ) : (
-              <>
-                <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">Admin</p>
-                <p className="mt-0.5 text-xs text-[var(--pd-admin-muted)]">প্রাণী ডাক্তার</p>
-              </>
-            )}
-          </div>
-          <div className="py-1">
-            <Link
-              href="/admin/settings"
-              role="menuitem"
-              className={itemClass}
-              onClick={() => setOpen(false)}
-            >
-              সেটিংস
-            </Link>
-            <Link
-              href="/admin/settings/billing"
-              role="menuitem"
-              className={itemClass}
-              onClick={() => setOpen(false)}
-            >
-              বিলিং সেটিংস
-            </Link>
-            <button
-              type="button"
-              role="menuitem"
-              className={cn(itemClass, "flex items-center gap-2 font-medium text-zinc-800 dark:text-zinc-200")}
-              onClick={() => {
-                setOpen(false);
-                void onSignOut();
-              }}
-            >
-              <LogOut className="h-4 w-4 shrink-0 opacity-90" aria-hidden />
-              লগ আউট
-            </button>
-          </div>
+        <div id={menuId} role="menu" className={panelClass} lang={lang}>
+          <h6 className="dropdown-header">
+            {syncing && !user ? t("profile.loading") : t("profile.welcome", { name })}
+          </h6>
+          {secondaryLabel ? <p className="pd-profile-menu-sub">{secondaryLabel}</p> : null}
+          <Link href="/admin/settings" role="menuitem" className={itemClass} onClick={() => setOpen(false)}>
+            <UserCircle className="pd-dd-icon" aria-hidden />
+            <span className="align-middle">{t("profile.settings")}</span>
+          </Link>
+          <Link href="/admin/settings/billing" role="menuitem" className={itemClass} onClick={() => setOpen(false)}>
+            <Wallet className="pd-dd-icon" aria-hidden />
+            <span className="align-middle">{t("profile.billingSettings")}</span>
+          </Link>
+          <div className="dropdown-divider my-1" />
+          <button
+            type="button"
+            role="menuitem"
+            className={cn(itemClass, "text-danger")}
+            onClick={() => {
+              setOpen(false);
+              void onSignOut();
+            }}
+          >
+            <LogOut className="pd-dd-icon" aria-hidden />
+            <span className="align-middle">{t("profile.logout")}</span>
+          </button>
         </div>
       ) : null}
     </div>
