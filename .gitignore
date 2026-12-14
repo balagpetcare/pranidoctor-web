@@ -43,13 +43,8 @@ build.log
 *.bak
 *.patch
 tsconfig.tmpcheck.tsbuildinfo
+tsconfig.tsbuildinfo
 
-# scratch
-_to_delete/
-build.log
-*.bak
-*.patch
-tsconfig.tmpcheck.tsbuildinfo
 
 .phase2-build.log
 .*.log
