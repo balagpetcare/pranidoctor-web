@@ -10,6 +10,7 @@ import type { AdminLang } from "@/lib/admin-i18n/messages";
 import { cn } from "@/lib/cn";
 
 import {
+  ADMIN_NAV_GROUPS,
   getSectionTitleFromPath,
 } from "./admin-nav";
 import type { ShellNavGroup } from "./shell-nav";
@@ -88,7 +89,7 @@ function AdminLayoutShellInner({
           ? "sm-hover-active"
           : "default";
 
-  const navGroups = useMemo(() => providedNavGroups ?? [], [providedNavGroups]);
+  const navGroups = useMemo(() => providedNavGroups ?? (portalMode ? [] : ADMIN_NAV_GROUPS), [providedNavGroups, portalMode]);
 
   useEffect(() => {
     if (!mobileOpen) return;
