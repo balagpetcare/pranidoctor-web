@@ -4,11 +4,7 @@ import { AdminLayoutShell } from "@/components/admin-ui/AdminLayoutShell";
 import { ensureAdminDashboardAccess } from "@/lib/admin-auth/dashboard-guard";
 import { ADMIN_LANG_COOKIE, parseAdminLang } from "@/lib/admin-i18n/messages";
 
-import "../admin-shell.css";
-import "../admin-larkon-theme.css";
-import "../larkon-shell.css";
-import "../larkon-overrides.css";
-import "../larkon-components.css";
+import "../larkon-core";
 
 export default async function AdminDashboardLayout({
   children,

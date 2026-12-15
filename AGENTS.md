@@ -1,3 +1,10 @@
+# DESIGN LOCK - READ FIRST
+The Larkon-style /admin design is LOCKED. Do NOT modify, restyle, simplify or "clean up" the admin shell
+(src/app/admin/*.css, src/app/admin/larkon-core.ts, src/components/admin-ui/AdminSidebar*, AdminTopbar, AdminFooter,
+AdminLayoutShell, AdminThemeProvider, admin-nav-sections.ts) while doing any other work (portal, shop, features).
+Larkon CSS is imported only via src/app/admin/larkon-core.ts. Run `npm run check:admin-lock` before committing.
+Details and the approved-change procedure: docs/ADMIN_UI_DESIGN_LOCK.md
+
 > Shared canonical policy: `.project-policy/shared-policy.md` | precedence: `.project-policy/skill-precedence.md`
 
 <!-- BEGIN:nextjs-agent-rules -->

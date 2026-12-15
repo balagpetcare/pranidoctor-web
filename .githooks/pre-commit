@@ -1,0 +1,5 @@
+#!/bin/sh
+# Fast guard: Larkon admin design lock + static CSS-order test.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+node scripts/admin-ui-lock.mjs check || exit 1
+npx vitest run src/app/admin/larkon-css-order.test.ts --reporter=dot || exit 1

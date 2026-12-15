@@ -44,7 +44,10 @@
     "locations:dedupe": "tsx scripts/locations/dedupe-locations.ts",
     "locations:indexes:check": "tsx scripts/locations/check-location-unique-indexes.ts",
     "locations:migration:preflight": "tsx scripts/locations/location-migration-preflight.ts",
-    "locations:resolve-district-code-conflicts": "tsx scripts/locations/resolve-district-trim-code-conflicts.ts"
+    "locations:resolve-district-code-conflicts": "tsx scripts/locations/resolve-district-trim-code-conflicts.ts",
+    "check:admin-lock": "node scripts/admin-ui-lock.mjs check",
+    "admin-ui:lock-update": "node scripts/admin-ui-lock.mjs update",
+    "prepare": "git config core.hooksPath .githooks || exit 0"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1045.0",
