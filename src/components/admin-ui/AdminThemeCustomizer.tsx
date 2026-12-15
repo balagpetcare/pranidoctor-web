@@ -11,6 +11,7 @@ import { useAdminTheme } from "./useAdminTheme";
 export type AdminThemeCustomizerProps = Readonly<{
   open: boolean;
   onClose: () => void;
+  portalMode?: boolean;
 }>;
 
 type ChoiceProps = Readonly<{
@@ -42,7 +43,7 @@ function Group({ title, children }: Readonly<{ title: string; children: ReactNod
 }
 
 /** Larkon offcanvas "Theme Settings": primary header, grouped radios, red reset button in the footer. */
-export function AdminThemeCustomizer({ open, onClose }: AdminThemeCustomizerProps) {
+export function AdminThemeCustomizer({ open, onClose, portalMode = false }: AdminThemeCustomizerProps) {
   const baseId = useId();
   const { t, lang, setLang } = useAdminI18n();
   const {
@@ -177,13 +178,13 @@ export function AdminThemeCustomizer({ open, onClose }: AdminThemeCustomizerProp
             </div>
           </Group>
 
-          <Group title={t("theme.language")}>
+          {!portalMode ? <Group title={t("theme.language")}>
             {langs.map((l) => (
               <Choice key={l.code} name={`${baseId}-lang`} value={l.code} checked={lang === l.code} onChange={() => setLang(l.code)}>
                 {l.label}
               </Choice>
             ))}
-          </Group>
+          </Group> : null}
         </div>
 
         <div className="pd-offcanvas-footer">

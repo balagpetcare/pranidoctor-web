@@ -35,6 +35,8 @@ export function AdminTopbar({
   onToggleMenu,
   onSignOut,
   organizationName,
+  organizationType,
+  portalMode = false,
 }: AdminTopbarProps) {
   const [themeOpen, setThemeOpen] = useState(false);
   const { setAppearance } = useAdminTheme();
@@ -69,15 +71,15 @@ export function AdminTopbar({
                 <SolarIcon name={isDark ? "sun-bold-duotone" : "moon-bold-duotone"} size={24} />
               </button>
             </div>
-            <div className="topbar-item">
+      {!portalMode ? <div className="topbar-item">
               <AdminLanguageSwitch />
-            </div>
+            </div> : null}
             <div className="topbar-item">
               <AdminNotificationsMenu />
             </div>
-            <div className="topbar-item pd-hide-sm">
+            {!portalMode ? <div className="topbar-item pd-hide-sm">
               <AdminPermissionMenu />
-            </div>
+            </div> : null}
             <div className="topbar-item pd-hide-sm">
               <button
                 type="button"
@@ -90,7 +92,7 @@ export function AdminTopbar({
               </button>
             </div>
             <div className="topbar-item">
-              <AdminProfileMenu onSignOut={onSignOut} />
+              <AdminProfileMenu onSignOut={onSignOut} portalEmail={organizationName ? undefined : undefined} identity={organizationName ? { name: organizationName, email: "", role: organizationType, settingsHref: "/portal/settings" } : undefined} />
             </div>
             <div className="app-search pd-topbar-search ms-2">
               <AdminNavSearch groups={navGroups} className="pd-larkon-search" />
@@ -101,7 +103,7 @@ export function AdminTopbar({
           </div>
         </div>
       </header>
-      <AdminThemeCustomizer open={themeOpen} onClose={() => setThemeOpen(false)} />
+      <AdminThemeCustomizer open={themeOpen} onClose={() => setThemeOpen(false)} portalMode={portalMode} />
     </>
   );
 }

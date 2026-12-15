@@ -25,6 +25,7 @@ export type AdminSidebarProps = Readonly<{
   onNavigate?: () => void;
   brandHref?: string;
   brandName?: string;
+  portalMode?: boolean;
 }>;
 
 /**
@@ -48,7 +49,7 @@ function sectionedChildren(children: AdminNavItem[]): { title: string | null; it
   return parts.sort((a, b) => Number(a.title !== null) - Number(b.title !== null));
 }
 
-export function AdminSidebar({ groups, pathname, onNavigate, brandHref = "/admin", brandName }: AdminSidebarProps) {
+export function AdminSidebar({ groups, pathname, onNavigate, brandHref = "/admin", brandName, portalMode = false }: AdminSidebarProps) {
   const { t, lang, pick } = useAdminI18n();
   const { sidebarMode, setSidebarMode } = useAdminTheme();
   const subHeading = (bn: string) => (lang === "en" ? (NAV_SUBHEADING_EN[bn] ?? bn) : bn);
@@ -57,8 +58,8 @@ export function AdminSidebar({ groups, pathname, onNavigate, brandHref = "/admin
 
   const filteredGroups = useMemo(() => filterAdminNavGroups(groups), [groups]);
   const sections = useMemo(
-    () => getAdminNavSectionsForSidebar(filteredGroups),
-    [filteredGroups],
+    () => portalMode ? filteredGroups.map((group) => ({ id: group.id, titleBn: group.labelEn, titleKey: "sec.dash" as const, groups: [group] })) : getAdminNavSectionsForSidebar(filteredGroups),
+    [filteredGroups, portalMode],
   );
   const activeHref = useMemo(
     () => resolveAdminActiveHref(normalized, filteredGroups.flatMap((g) => g.children)),
@@ -82,7 +83,7 @@ export function AdminSidebar({ groups, pathname, onNavigate, brandHref = "/admin
   sections.forEach((section, idx) => {
     entries.push(
       <li key={`${section.id}-title`} className={cn("menu-title", idx !== 0 && "mt-2")}>
-        {t(section.titleKey)}
+        {portalMode ? section.titleBn : t(section.titleKey)}
       </li>,
     );
     for (const group of section.groups) {
@@ -138,7 +139,7 @@ export function AdminSidebar({ groups, pathname, onNavigate, brandHref = "/admin
                 <Fragment key={part.title ?? "_"}>
                   {part.title ? (
                     <li className="sub-nav-item" role="presentation" style={{ padding: "8px 14px 2px", fontSize: 11, letterSpacing: 0.3, opacity: 0.55, fontWeight: 600 }}>
-                      {subHeading(part.title)}
+                      {portalMode ? part.title : subHeading(part.title)}
                     </li>
                   ) : null}
                   {part.items.map((child) => (

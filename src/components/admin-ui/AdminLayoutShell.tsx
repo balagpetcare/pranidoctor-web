@@ -27,8 +27,22 @@ import { useAdminTheme } from "./useAdminTheme";
 
 function AdminLayoutShellInner({
   children,
+  navGroups: providedNavGroups,
+  portalMode = false,
+  organizationName,
+  organizationType,
+  brandHref,
+  brandName,
+  onPortalSignOut,
 }: Readonly<{
   children: React.ReactNode;
+  navGroups?: typeof ADMIN_NAV_GROUPS;
+  portalMode?: boolean;
+  organizationName?: string;
+  organizationType?: string;
+  brandHref?: string;
+  brandName?: string;
+  onPortalSignOut?: () => void | Promise<void>;
 }>) {
   const { logout, user, status } = useAdminAuth();
   const pathname = usePathname() ?? "/admin";
@@ -74,7 +88,7 @@ function AdminLayoutShellInner({
           : "default";
 
   const navGroups = useMemo(() => {
-    const base = filterAdminNavGroups(ADMIN_NAV_GROUPS);
+    const base = providedNavGroups ?? filterAdminNavGroups(ADMIN_NAV_GROUPS);
     return filterAdminNavGroupsForActor(base, user, { authLoading });
   }, [user, authLoading]);
 
@@ -111,12 +125,18 @@ function AdminLayoutShellInner({
             if (narrow) setMobileOpen((v) => !v);
             else setSidebarMode(sidebarMode === "collapsed" ? "expanded" : "collapsed");
           }}
-          onSignOut={() => void logout("manual")}
+          onSignOut={() => void (onPortalSignOut ? onPortalSignOut() : logout("manual"))}
+          portalMode={portalMode}
+          organizationName={organizationName}
+          organizationType={organizationType}
         />
         <AdminSidebar
           groups={navGroups}
           pathname={pathname}
           onNavigate={() => setMobileOpen(false)}
+          portalMode={portalMode}
+          brandHref={brandHref}
+          brandName={brandName}
         />
         {mobileOpen ? (
           <button
@@ -150,16 +170,30 @@ function AdminLayoutShellInner({
 export function AdminLayoutShell({
   children,
   initialLang = "bn",
+  navGroups,
+  portalMode = false,
+  organizationName,
+  organizationType,
+  brandHref,
+  brandName,
+  onPortalSignOut,
 }: Readonly<{
   children: React.ReactNode;
   initialLang?: AdminLang;
+  navGroups?: typeof ADMIN_NAV_GROUPS;
+  portalMode?: boolean;
+  organizationName?: string;
+  organizationType?: string;
+  brandHref?: string;
+  brandName?: string;
+  onPortalSignOut?: () => void | Promise<void>;
 }>) {
   return (
     <AdminLanguageProvider initialLang={initialLang}>
     <AdminThemeProvider>
-      <AdminAuthProvider active>
+      <AdminAuthProvider active={!portalMode}>
         <AdminMonitoringProvider>
-          <AdminLayoutShellInner>{children}</AdminLayoutShellInner>
+          <AdminLayoutShellInner navGroups={navGroups} portalMode={portalMode} organizationName={organizationName} organizationType={organizationType} brandHref={brandHref} brandName={brandName} onPortalSignOut={onPortalSignOut}>{children}</AdminLayoutShellInner>
           <AdminLegalGate />
         </AdminMonitoringProvider>
       </AdminAuthProvider>

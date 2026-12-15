@@ -13,9 +13,11 @@ const itemClass = "dropdown-item";
 
 export type AdminProfileMenuProps = Readonly<{
   onSignOut: () => void | Promise<void>;
+  identity?: { name: string; email: string; role?: string; settingsHref?: string };
+  portalEmail?: string;
 }>;
 
-export function AdminProfileMenu({ onSignOut }: AdminProfileMenuProps) {
+export function AdminProfileMenu({ onSignOut, identity, portalEmail }: AdminProfileMenuProps) {
   const { user, syncing, syncProfile } = useAdminAuth();
   const { t, lang } = useAdminI18n();
   const menuId = useId();
@@ -51,11 +53,10 @@ export function AdminProfileMenu({ onSignOut }: AdminProfileMenuProps) {
     };
   }, [open]);
 
-  const primaryLabel = user?.displayName?.trim() || user?.email || null;
-  const secondaryLabel =
-    user?.displayName?.trim() && user.email ? user.email : null;
+  const primaryLabel = identity?.name || user?.displayName?.trim() || user?.email || null;
+  const secondaryLabel = identity?.email || portalEmail || (user?.displayName?.trim() && user.email ? user.email : null);
 
-  const name = user?.displayName?.trim() || user?.email || t("profile.admin");
+  const name = identity?.name || user?.displayName?.trim() || user?.email || t("profile.admin");
 
   return (
     <div ref={rootRef} className="pd-dropdown">
@@ -79,11 +80,12 @@ export function AdminProfileMenu({ onSignOut }: AdminProfileMenuProps) {
             {syncing && !user ? t("profile.loading") : t("profile.welcome", { name })}
           </h6>
           {secondaryLabel ? <p className="pd-profile-menu-sub">{secondaryLabel}</p> : null}
-          <Link href="/admin/settings" role="menuitem" className={itemClass} onClick={() => setOpen(false)}>
+          <Link href={identity?.settingsHref ?? "/admin/settings"} role="menuitem" className={itemClass} onClick={() => setOpen(false)}>
             <UserCircle className="pd-dd-icon" aria-hidden />
             <span className="align-middle">{t("profile.settings")}</span>
           </Link>
-          <Link href="/admin/settings/billing" role="menuitem" className={itemClass} onClick={() => setOpen(false)}>
+          {identity?.role ? <p className="pd-profile-menu-sub">{identity.role}</p> : null}
+          <Link href={identity?.settingsHref ?? "/admin/settings/billing"} role="menuitem" className={itemClass} onClick={() => setOpen(false)}>
             <Wallet className="pd-dd-icon" aria-hidden />
             <span className="align-middle">{t("profile.billingSettings")}</span>
           </Link>
