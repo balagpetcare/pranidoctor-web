@@ -21,6 +21,10 @@ export type AdminTopbarProps = Readonly<{
   isDark: boolean;
   onToggleMenu: () => void;
   onSignOut: () => void | Promise<void>;
+  portalMode?: boolean;
+  organizationName?: string;
+  organizationType?: string;
+  portalEmail?: string;
 }>;
 
 /** Larkon topbar: `header.topbar > .navbar-header` with `.topbar-item` buttons. */
@@ -30,6 +34,7 @@ export function AdminTopbar({
   isDark,
   onToggleMenu,
   onSignOut,
+  organizationName,
 }: AdminTopbarProps) {
   const [themeOpen, setThemeOpen] = useState(false);
   const { setAppearance } = useAdminTheme();
@@ -47,7 +52,7 @@ export function AdminTopbar({
             </div>
             <div className="topbar-item">
               <h4 className="topbar-button pointer-events-none m-0 truncate text-base font-bold uppercase" style={{ maxWidth: "40vw" }}>
-                {sectionTitle}
+                {organizationName ? `${organizationName} · ` : ""}{sectionTitle}
               </h4>
             </div>
           </div>

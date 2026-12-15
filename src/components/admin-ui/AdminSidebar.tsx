@@ -23,6 +23,8 @@ export type AdminSidebarProps = Readonly<{
   pathname: string;
   /** Called after a link is followed (closes the mobile drawer). */
   onNavigate?: () => void;
+  brandHref?: string;
+  brandName?: string;
 }>;
 
 /**
@@ -46,7 +48,7 @@ function sectionedChildren(children: AdminNavItem[]): { title: string | null; it
   return parts.sort((a, b) => Number(a.title !== null) - Number(b.title !== null));
 }
 
-export function AdminSidebar({ groups, pathname, onNavigate }: AdminSidebarProps) {
+export function AdminSidebar({ groups, pathname, onNavigate, brandHref = "/admin", brandName }: AdminSidebarProps) {
   const { t, lang, pick } = useAdminI18n();
   const { sidebarMode, setSidebarMode } = useAdminTheme();
   const subHeading = (bn: string) => (lang === "en" ? (NAV_SUBHEADING_EN[bn] ?? bn) : bn);
@@ -164,11 +166,11 @@ export function AdminSidebar({ groups, pathname, onNavigate }: AdminSidebarProps
   return (
     <div className="main-nav" lang={lang}>
       <div className="logo-box">
-        <Link href="/admin" className="pd-logo-link" aria-label={t("shell.homeAria")} onClick={onNavigate}>
+        <Link href={brandHref} className="pd-logo-link" aria-label={t("shell.homeAria")} onClick={onNavigate}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/logo-sm.png" width={241} height={256} className="logo-sm" alt="" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/logo-full.png" width={900} height={253} className="logo-lg" alt={t("brand.name")} />
+          <img src="/brand/logo-full.png" width={900} height={253} className="logo-lg" alt={brandName ?? t("brand.name")} />
         </Link>
       </div>
       <button
