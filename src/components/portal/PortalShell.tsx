@@ -41,7 +41,7 @@ export function PortalShell({ children }: Readonly<{ children: React.ReactNode }
   const groups = getPortalNavGroups(me.organization.type);
   return <MeContext.Provider value={me}>
     <AdminLanguageProvider initialLang="en"><AdminThemeProvider>
-      <AdminLayoutShell navGroups={groups} portalMode initialLang="en" organizationName={me.organization.nameEn} organizationType={`${typeLabel[me.organization.type]} · ${me.orgRole}`} brandHref="/portal" brandName="Prani Doctor" onPortalSignOut={async () => { await post("auth/logout"); window.location.href = "/portal/login"; }}>
+      <AdminLayoutShell navGroups={groups} portalMode initialLang="en" organizationName={me.organization.nameEn} organizationType={`${typeLabel[me.organization.type]} · ${me.orgRole}`} portalEmail={me.user.email} brandHref="/portal" brandName="Prani Doctor" onPortalSignOut={async () => { await post("auth/logout"); window.location.href = "/portal/login"; }}>
         {children}
       </AdminLayoutShell>
     </AdminThemeProvider></AdminLanguageProvider>

@@ -10,16 +10,15 @@ import { cn } from "@/lib/cn";
 
 import { SolarIcon } from "./SolarIcon";
 import { useAdminTheme } from "./useAdminTheme";
-import { getAdminNavSectionsForSidebar } from "./admin-nav-sections";
 import {
-  filterAdminNavGroups,
-  resolveAdminActiveHref,
-  type AdminNavGroup,
-  type AdminNavItem,
-} from "./admin-nav";
+  filterShellNavGroups,
+  resolveShellActiveHref,
+  type ShellNavGroup,
+  type ShellNavItem,
+} from "./shell-nav";
 
 export type AdminSidebarProps = Readonly<{
-  groups: AdminNavGroup[];
+  groups: ShellNavGroup[];
   pathname: string;
   /** Called after a link is followed (closes the mobile drawer). */
   onNavigate?: () => void;
@@ -33,8 +32,8 @@ export type AdminSidebarProps = Readonly<{
  * Markup/class names mirror the template; menu data comes from ADMIN_NAV_GROUPS.
  */
 /** Items of one group split under their sub-headings (order of first appearance); items without a heading come first. */
-function sectionedChildren(children: AdminNavItem[]): { title: string | null; items: AdminNavItem[] }[] {
-  const parts: { title: string | null; items: AdminNavItem[] }[] = [];
+function sectionedChildren(children: ShellNavItem[]): { title: string | null; items: ShellNavItem[] }[] {
+  const parts: { title: string | null; items: ShellNavItem[] }[] = [];
   const index = new Map<string | null, number>();
   for (const c of children) {
     const key = c.section ?? null;
@@ -56,13 +55,13 @@ export function AdminSidebar({ groups, pathname, onNavigate, brandHref = "/admin
   const normalized =
     pathname.endsWith("/") && pathname !== "/" ? pathname.slice(0, -1) : pathname;
 
-  const filteredGroups = useMemo(() => filterAdminNavGroups(groups), [groups]);
+  const filteredGroups = useMemo(() => filterShellNavGroups(groups), [groups]);
   const sections = useMemo(
-    () => portalMode ? filteredGroups.map((group) => ({ id: group.id, titleBn: group.labelEn, titleKey: "sec.dash" as const, groups: [group] })) : getAdminNavSectionsForSidebar(filteredGroups),
-    [filteredGroups, portalMode],
+    () => filteredGroups.map((group) => ({ id: group.id, titleBn: group.labelEn, titleKey: "sec.dash" as const, groups: [group] })),
+    [filteredGroups],
   );
   const activeHref = useMemo(
-    () => resolveAdminActiveHref(normalized, filteredGroups.flatMap((g) => g.children)),
+    () => resolveShellActiveHref(normalized, filteredGroups.flatMap((g) => g.children)),
     [normalized, filteredGroups],
   );
   const activeGroupId = useMemo(
@@ -164,8 +163,7 @@ export function AdminSidebar({ groups, pathname, onNavigate, brandHref = "/admin
     }
   });
 
-  return (
-    <div className="main-nav" lang={lang}>
+  return <div className="main-nav" lang={lang}>
       <div className="logo-box">
         <Link href={brandHref} className="pd-logo-link" aria-label={t("shell.homeAria")} onClick={onNavigate}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -190,6 +188,5 @@ export function AdminSidebar({ groups, pathname, onNavigate, brandHref = "/admin
           </ul>
         </nav>
       </div>
-    </div>
-  );
+    </div>;
 }

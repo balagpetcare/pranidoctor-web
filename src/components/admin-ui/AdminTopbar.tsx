@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { useAdminI18n } from "@/lib/admin-i18n/AdminLanguageProvider";
 
-import type { AdminNavGroup } from "./admin-nav";
+import type { ShellNavGroup } from "./shell-nav";
 import { AdminLanguageSwitch } from "./AdminLanguageSwitch";
 import { AdminNavSearch } from "./AdminNavSearch";
 import { AdminNotificationsMenu } from "./AdminNotificationsMenu";
@@ -16,7 +16,7 @@ import { useAdminTheme } from "./useAdminTheme";
 
 export type AdminTopbarProps = Readonly<{
   sectionTitle: string;
-  navGroups: AdminNavGroup[];
+  navGroups: ShellNavGroup[];
   /** True when the resolved appearance is dark. */
   isDark: boolean;
   onToggleMenu: () => void;
@@ -92,7 +92,7 @@ export function AdminTopbar({
               </button>
             </div>
             <div className="topbar-item">
-              <AdminProfileMenu onSignOut={onSignOut} portalEmail={organizationName ? undefined : undefined} identity={organizationName ? { name: organizationName, email: "", role: organizationType, settingsHref: "/portal/settings" } : undefined} />
+              <AdminProfileMenu onSignOut={onSignOut} portalEmail={portalEmail} identity={organizationName ? { name: organizationName, email: portalEmail ?? "", role: organizationType, settingsHref: "/portal/settings" } : undefined} />
             </div>
             <div className="app-search pd-topbar-search ms-2">
               <AdminNavSearch groups={navGroups} className="pd-larkon-search" />

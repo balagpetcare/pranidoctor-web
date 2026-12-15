@@ -10,10 +10,9 @@ import type { AdminLang } from "@/lib/admin-i18n/messages";
 import { cn } from "@/lib/cn";
 
 import {
-  ADMIN_NAV_GROUPS,
-  filterAdminNavGroups,
   getSectionTitleFromPath,
 } from "./admin-nav";
+import type { ShellNavGroup } from "./shell-nav";
 import { filterAdminNavGroupsForActor } from "./admin-nav-permissions";
 import { AdminDialogHost } from "./admin-dialogs";
 import { AdminFooter } from "./AdminFooter";
@@ -34,15 +33,17 @@ function AdminLayoutShellInner({
   brandHref,
   brandName,
   onPortalSignOut,
+  portalEmail,
 }: Readonly<{
   children: React.ReactNode;
-  navGroups?: typeof ADMIN_NAV_GROUPS;
+  navGroups?: ShellNavGroup[];
   portalMode?: boolean;
   organizationName?: string;
   organizationType?: string;
   brandHref?: string;
   brandName?: string;
   onPortalSignOut?: () => void | Promise<void>;
+  portalEmail?: string;
 }>) {
   const { logout, user, status } = useAdminAuth();
   const pathname = usePathname() ?? "/admin";
@@ -54,7 +55,7 @@ function AdminLayoutShellInner({
     if (mobileOpen) setMobileOpen(false);
   }
   const { t, lang } = useAdminI18n();
-  const sectionTitle = getSectionTitleFromPath(pathname, lang);
+  const sectionTitle = portalMode ? "Workspace" : getSectionTitleFromPath(pathname, lang);
   const authLoading = status === "loading";
   const { appearance, sidebarMode, sidebarTheme, topbarTheme, topbarSticky, footerVisible, contentWidth, setSidebarMode } =
     useAdminTheme();
@@ -87,10 +88,7 @@ function AdminLayoutShellInner({
           ? "sm-hover-active"
           : "default";
 
-  const navGroups = useMemo(() => {
-    const base = providedNavGroups ?? filterAdminNavGroups(ADMIN_NAV_GROUPS);
-    return filterAdminNavGroupsForActor(base, user, { authLoading });
-  }, [user, authLoading]);
+  const navGroups = useMemo(() => providedNavGroups ?? [], [providedNavGroups]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -129,6 +127,7 @@ function AdminLayoutShellInner({
           portalMode={portalMode}
           organizationName={organizationName}
           organizationType={organizationType}
+          portalEmail={portalEmail}
         />
         <AdminSidebar
           groups={navGroups}
@@ -153,7 +152,7 @@ function AdminLayoutShellInner({
           >
             {children}
           </AdminWorkspace>
-          {footerVisible ? <AdminFooter /> : null}
+          {footerVisible ? <AdminFooter portalMode={portalMode} /> : null}
         </div>
         <AdminDialogHost />
         <Toaster
@@ -177,23 +176,25 @@ export function AdminLayoutShell({
   brandHref,
   brandName,
   onPortalSignOut,
+  portalEmail,
 }: Readonly<{
   children: React.ReactNode;
   initialLang?: AdminLang;
-  navGroups?: typeof ADMIN_NAV_GROUPS;
+  navGroups?: ShellNavGroup[];
   portalMode?: boolean;
   organizationName?: string;
   organizationType?: string;
   brandHref?: string;
   brandName?: string;
   onPortalSignOut?: () => void | Promise<void>;
+  portalEmail?: string;
 }>) {
   return (
     <AdminLanguageProvider initialLang={initialLang}>
     <AdminThemeProvider>
       <AdminAuthProvider active={!portalMode}>
         <AdminMonitoringProvider>
-          <AdminLayoutShellInner navGroups={navGroups} portalMode={portalMode} organizationName={organizationName} organizationType={organizationType} brandHref={brandHref} brandName={brandName} onPortalSignOut={onPortalSignOut}>{children}</AdminLayoutShellInner>
+          <AdminLayoutShellInner navGroups={navGroups} portalMode={portalMode} organizationName={organizationName} organizationType={organizationType} brandHref={brandHref} brandName={brandName} onPortalSignOut={onPortalSignOut} portalEmail={portalEmail}>{children}</AdminLayoutShellInner>
           <AdminLegalGate />
         </AdminMonitoringProvider>
       </AdminAuthProvider>
