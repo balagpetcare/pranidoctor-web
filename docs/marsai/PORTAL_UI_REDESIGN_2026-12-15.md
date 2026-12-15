@@ -35,6 +35,7 @@ The portal CSS is scoped under `#pd-portal-root`; admin pages do not receive por
 ## English-only change
 
 - Removed portal language hook and portal message module.
+
 - Removed localStorage language behavior from portal code.
 - Removed Bengali strings from portal app/components.
 - Added `npm run check:portal-english`, which scans portal source for Bengali characters and removed language code.
@@ -59,4 +60,5 @@ Not completed in this pass:
 
 ## Git
 
-Commit hashes are recorded after the redesign commit is created.
+- Web: `a8692df` (`feat(portal): redesign external portal in Larkon style`)
+- Backend documentation: `5ebfd00` (`docs(portal): record English Larkon redesign`)
