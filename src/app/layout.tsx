@@ -3,6 +3,13 @@ import { Geist, Geist_Mono } from "next/font/google";
 
 import "./globals.css";
 
+// Larkon admin CSS is loaded here, at the root, so it is always emitted after
+// globals.css on every route (/admin, /portal, /login, doctor). Loading it only
+// from the admin dashboard layout let Next.js reorder or drop the stylesheet when
+// navigating between route groups. Its rules are all scoped under #pd-admin-root.
+// Keep this single import; see docs/ADMIN_UI_DESIGN_LOCK.md.
+import "./admin/larkon-core";
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],

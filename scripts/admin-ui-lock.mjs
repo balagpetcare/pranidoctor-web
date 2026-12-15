@@ -6,7 +6,10 @@ import fs from "node:fs";
 import path from "node:path";
 
 const LOCK = path.resolve("scripts/admin-ui-lock.json");
+const ROOT_LAYOUT = "src/app/layout.tsx";
+const ROOT_CORE_IMPORT = 'import "./admin/larkon-core";';
 const PROTECTED = [
+  ROOT_LAYOUT,
   "src/app/admin/larkon-core.ts",
   "src/app/admin/admin-shell.css",
   "src/app/admin/admin-larkon-theme.css",
@@ -41,6 +44,11 @@ if (mode === "update") {
   const locked = JSON.parse(fs.readFileSync(LOCK, "utf8")).files;
   const now = current();
   const bad = PROTECTED.filter((f) => locked[f] !== now[f]);
+  // The root layout must keep exactly one larkon-core import; without it the Larkon CSS can be dropped on route change.
+  const rootSrc = fs.existsSync(ROOT_LAYOUT) ? fs.readFileSync(ROOT_LAYOUT, "utf8") : "";
+  if (rootSrc.split(ROOT_CORE_IMPORT).length - 1 !== 1) {
+    bad.push(`${ROOT_LAYOUT} (must import larkon-core exactly once)`);
+  }
   if (bad.length) {
     console.error("ADMIN DESIGN LOCK VIOLATION. Protected Larkon admin files changed:\n - " + bad.join("\n - ") +
       "\nIf you were working on portals, REVERT these files (git checkout -- <file>). Read docs/ADMIN_UI_DESIGN_LOCK.md.");

@@ -1,5 +1,6 @@
 {
   "files": {
+    "src/app/layout.tsx": "d3a479256b46a180425c2071c4927845327578fea121cf51f24c3b133db77ae6",
     "src/app/admin/larkon-core.ts": "b26e368bc6f28c7cd24f290cd9bfc2e46d6adcdcc96751e0f237e37308ec1182",
     "src/app/admin/admin-shell.css": "837780fe023e3c0b98cf833a3c5dec71429b0040a0116d97eee7a486da8f6b8a",
     "src/app/admin/admin-larkon-theme.css": "5ee3768a83a9722c4cf7031e09847622af5930c0cead9736ca6749efce38a03b",
@@ -19,6 +20,10 @@
     {
       "date": "2026-12-15",
       "reason": "Initial lock: single larkon-core CSS entry after sidebar regression; owner approved"
+    },
+    {
+      "date": "2026-12-15",
+      "reason": "Owner requested: add root layout (load order of larkon-core) to the admin design lock"
     }
   ]
 }
