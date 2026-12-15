@@ -40,10 +40,11 @@ import {
   Inbox,
   KeyRound,
   Layers,
+  ListTree,
   LayoutDashboard,
   Leaf,
   LineChart,
-  ListTree,
+  Mail,
   LifeBuoy,
   Lock,
   MapPin,
@@ -677,7 +678,9 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { href: "/admin/organizations", section: "প্রতিষ্ঠান", labelBn: "প্রতিষ্ঠান ও সদস্য", titleEn: "Organizations and members", icon: Building2, roles: [USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN] },
       { href: "/admin/unmatched-terms", section: "তথ্য", labelBn: "অমিল ওষুধ/রোগ", titleEn: "Unmatched medicine & disease terms", icon: ListTree, roles: [USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN] },
       { href: "/admin/semen-batches", section: "সিমেন", labelBn: "সিমেন ব্যাচ যাচাই", titleEn: "Semen batch verification", icon: Dna, roles: [USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN] },
+      { href: "/admin/portal-mail-outbox", section: "নিরাপত্তা ও অডিট", labelBn: "ডেভ মেইল আউটবক্স", titleEn: "Development mail outbox", icon: Mail, roles: [USER_ROLE.SUPER_ADMIN] },
       { href: "/admin/portal-audit", section: "নিরাপত্তা ও অডিট", labelBn: "পোর্টাল অডিট", titleEn: "Portal & admin audit", icon: FileText, roles: [USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN] },
+
     ],
   },
   {
