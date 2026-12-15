@@ -5,6 +5,7 @@ import { Bell } from "lucide-react";
 
 import { useAdminI18n } from "@/lib/admin-i18n/AdminLanguageProvider";
 
+import type { AdminNavGroup } from "./admin-nav";
 import type { ShellNavGroup } from "./shell-nav";
 import { AdminLanguageSwitch } from "./AdminLanguageSwitch";
 import { AdminNavSearch } from "./AdminNavSearch";
@@ -21,7 +22,7 @@ function PortalNotificationsMenu() {
 }
 export type AdminTopbarProps = Readonly<{
   sectionTitle: string;
-  navGroups: ShellNavGroup[];
+  navGroups: (AdminNavGroup | ShellNavGroup)[];
   /** True when the resolved appearance is dark. */
   isDark: boolean;
   onToggleMenu: () => void;

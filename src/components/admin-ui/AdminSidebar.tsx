@@ -11,14 +11,20 @@ import { cn } from "@/lib/cn";
 import { SolarIcon } from "./SolarIcon";
 import { useAdminTheme } from "./useAdminTheme";
 import {
-  filterShellNavGroups,
-  resolveShellActiveHref,
-  type ShellNavGroup,
-  type ShellNavItem,
-} from "./shell-nav";
+  getAdminNavSectionsForSidebar,
+} from "./admin-nav-sections";
+import type { ShellNavGroup, ShellNavItem } from "./shell-nav";
+import {
+  filterAdminNavGroups,
+  resolveAdminActiveHref,
+  type AdminNavGroup,
+  type AdminNavItem,
+} from "./admin-nav";
+
+type AdminSidebarGroup = AdminNavGroup & { iconName?: string };
 
 export type AdminSidebarProps = Readonly<{
-  groups: ShellNavGroup[];
+  groups: (AdminSidebarGroup | ShellNavGroup)[];
   pathname: string;
   /** Called after a link is followed (closes the mobile drawer). */
   onNavigate?: () => void;
@@ -32,8 +38,8 @@ export type AdminSidebarProps = Readonly<{
  * Markup/class names mirror the template; menu data comes from ADMIN_NAV_GROUPS.
  */
 /** Items of one group split under their sub-headings (order of first appearance); items without a heading come first. */
-function sectionedChildren(children: ShellNavItem[]): { title: string | null; items: ShellNavItem[] }[] {
-  const parts: { title: string | null; items: ShellNavItem[] }[] = [];
+function sectionedChildren(children: (AdminNavItem | ShellNavItem)[]): { title: string | null; items: (AdminNavItem | ShellNavItem)[] }[] {
+  const parts: { title: string | null; items: (AdminNavItem | ShellNavItem)[] }[] = [];
   const index = new Map<string | null, number>();
   for (const c of children) {
     const key = c.section ?? null;
@@ -55,13 +61,15 @@ export function AdminSidebar({ groups, pathname, onNavigate, brandHref = "/admin
   const normalized =
     pathname.endsWith("/") && pathname !== "/" ? pathname.slice(0, -1) : pathname;
 
-  const filteredGroups = useMemo(() => filterShellNavGroups(groups), [groups]);
+  const filteredGroups = useMemo(() => filterAdminNavGroups(groups as AdminNavGroup[]), [groups]);
   const sections = useMemo(
-    () => filteredGroups.map((group) => ({ id: group.id, titleBn: group.labelEn, titleKey: "sec.dash" as const, groups: [group] })),
-    [filteredGroups],
+    () => portalMode
+      ? filteredGroups.map((group) => ({ id: group.id, titleBn: group.labelEn, titleKey: "sec.dash" as const, groups: [group] }))
+      : getAdminNavSectionsForSidebar(filteredGroups),
+    [filteredGroups, portalMode],
   );
   const activeHref = useMemo(
-    () => resolveShellActiveHref(normalized, filteredGroups.flatMap((g) => g.children)),
+    () => resolveAdminActiveHref(normalized, filteredGroups.flatMap((g) => g.children)),
     [normalized, filteredGroups],
   );
   const activeGroupId = useMemo(
@@ -99,9 +107,9 @@ export function AdminSidebar({ groups, pathname, onNavigate, brandHref = "/admin
               title={pick(item.titleEn, item.labelBn)}
               onClick={onNavigate}
             >
-                <span className="nav-icon">
-                  {item.iconName ? <SolarIcon name={item.iconName} size={20} /> : ItemIcon ? <ItemIcon aria-hidden /> : null}
-                </span>
+              <span className="nav-icon">
+                {portalMode && (item as ShellNavItem).iconName ? <SolarIcon name={(item as ShellNavItem).iconName!} size={20} /> : <ItemIcon aria-hidden />}
+              </span>
               <span className="nav-text">{pick(item.labelBn, item.titleEn)}</span>
             </Link>
           </li>,
@@ -126,9 +134,9 @@ export function AdminSidebar({ groups, pathname, onNavigate, brandHref = "/admin
               }
             }}
           >
-            <span className="nav-icon">
-              {group.iconName ? <SolarIcon name={group.iconName} size={20} /> : Icon ? <Icon aria-hidden /> : null}
-            </span>
+              <span className="nav-icon">
+                {portalMode && (group as ShellNavGroup).iconName ? <SolarIcon name={(group as ShellNavGroup).iconName!} size={20} /> : <Icon aria-hidden />}
+              </span>
             <span className="nav-text">{pick(group.labelBn, group.labelEn)}</span>
             <ChevronDown className="menu-arrow ms-auto" aria-hidden />
           </div>

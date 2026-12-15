@@ -41,6 +41,33 @@ describe("admin-nav-permissions", () => {
     expect(navItemVisibleForActor(openItem, supportActor)).toBe(true);
   });
 
+  it("filters the full admin navigation by SUPER_ADMIN, ADMIN, and SUPPORT roles", () => {
+    const groups = [
+      {
+        id: "shared",
+        labelEn: "Shared",
+        labelBn: "Shared",
+        titleEn: "Shared",
+        icon: Stethoscope,
+        children: [openItem, gatedItem],
+      },
+    ];
+    const superAdmin = { ...supportActor, role: USER_ROLE.SUPER_ADMIN };
+    const admin = { ...supportActor, role: USER_ROLE.ADMIN };
+
+    expect(filterAdminNavGroupsForActor(groups, superAdmin).flatMap((g) => g.children).map((i) => i.href)).toEqual([
+      "/admin/doctors",
+      "/admin/audit",
+    ]);
+    expect(filterAdminNavGroupsForActor(groups, admin).flatMap((g) => g.children).map((i) => i.href)).toEqual([
+      "/admin/doctors",
+      "/admin/audit",
+    ]);
+    expect(filterAdminNavGroupsForActor(groups, supportActor).flatMap((g) => g.children).map((i) => i.href)).toEqual([
+      "/admin/doctors",
+    ]);
+  });
+
   it("filter preserves open groups during auth loading", () => {
     const groups = filterAdminNavGroupsForActor(
       [

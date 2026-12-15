@@ -7,17 +7,18 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { useAdminI18n } from "@/lib/admin-i18n/AdminLanguageProvider";
 
+import type { AdminNavGroup, AdminNavItem } from "./admin-nav";
 import type { ShellNavGroup, ShellNavItem } from "./shell-nav";
 
 export type AdminNavSearchProps = Readonly<{
-  groups: ShellNavGroup[];
+  groups: (AdminNavGroup | ShellNavGroup)[];
   className?: string;
   /** Compact icon trigger for mobile topbar. */
   compact?: boolean;
   portalMode?: boolean;
 }>;
 
-type SearchEntry = { item: ShellNavItem; groupText: string };
+type SearchEntry = { item: AdminNavItem | ShellNavItem; groupText: string };
 
 function scoreItem(entry: SearchEntry, q: string): number {
   const { item, groupText } = entry;

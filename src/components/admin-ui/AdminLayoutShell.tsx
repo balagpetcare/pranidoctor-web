@@ -11,8 +11,10 @@ import { cn } from "@/lib/cn";
 
 import {
   ADMIN_NAV_GROUPS,
+  filterAdminNavGroups,
   getSectionTitleFromPath,
 } from "./admin-nav";
+import type { AdminNavGroup } from "./admin-nav";
 import type { ShellNavGroup } from "./shell-nav";
 import { filterAdminNavGroupsForActor } from "./admin-nav-permissions";
 import { AdminDialogHost } from "./admin-dialogs";
@@ -89,7 +91,11 @@ function AdminLayoutShellInner({
           ? "sm-hover-active"
           : "default";
 
-  const navGroups = useMemo(() => providedNavGroups ?? (portalMode ? [] : ADMIN_NAV_GROUPS), [providedNavGroups, portalMode]);
+  const navGroups = useMemo(() => {
+    if (portalMode) return providedNavGroups ?? [];
+    const base = filterAdminNavGroups(ADMIN_NAV_GROUPS);
+    return filterAdminNavGroupsForActor(base, user, { authLoading });
+  }, [providedNavGroups, portalMode, user, authLoading]);
 
   useEffect(() => {
     if (!mobileOpen) return;
