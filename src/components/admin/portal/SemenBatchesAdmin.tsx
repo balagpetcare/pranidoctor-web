@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { adminPrompt } from "@/components/admin-ui/admin-dialogs";
 
 import { adminGet, adminPost, fmt } from "./api";
 
@@ -36,7 +37,8 @@ export function SemenBatchesAdmin() {
   }, [load]);
 
   async function decide(b: Batch, decision: "APPROVE" | "REJECT") {
-    const reason = decision === "REJECT" ? window.prompt("বাতিলের কারণ") : undefined;
+    const reason = decision === "REJECT" ? await adminPrompt({ message: "বাতিলের কারণ", label: "কারণ", required: true, multiline: true }) : undefined;
+
     if (decision === "REJECT" && !reason) return;
     try {
       await adminPost(`semen/batches/${b.id}/decision`, { decision, ...(reason ? { reason } : {}) });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { adminPrompt } from "@/components/admin-ui/admin-dialogs";
 
 import { adminGet, adminPost, fmt } from "./api";
 
@@ -27,7 +28,8 @@ export function UnmatchedTermsAdmin() {
   async function resolve(t: Term, status: "MAPPED" | "REJECTED") {
     let mappedToId: string | undefined;
     if (status === "MAPPED") {
-      const v = window.prompt(t.kind === "MEDICINE" ? "ক্যাটালগ ওষুধের ID" : "রোগের কোড (যেমন FMD)");
+      const v = await adminPrompt({ message: t.kind === "MEDICINE" ? "ক্যাটালগ ওষুধের ID" : "রোগের কোড (যেমন FMD)", label: "ম্যাপিং আইডি", required: true });
+
       if (!v) return;
       mappedToId = v.trim();
     }

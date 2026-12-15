@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminBadge } from "@/components/admin-ui/AdminBadge";
+import { adminPrompt } from "@/components/admin-ui/admin-dialogs";
 import { AdminFormSection } from "@/components/admin-ui/AdminFormSection";
 
 import { adminGet, adminPost, fmt } from "./api";
@@ -59,8 +60,8 @@ export function OrganizationDetail({ orgId }: Readonly<{ orgId: string }>) {
     }
   }
 
-  const setStatus = (status: string) => {
-    const reason = status === "SUSPENDED" ? window.prompt("স্থগিত করার কারণ লিখুন") : null;
+  const setStatus = async (status: string) => {
+    const reason = status === "SUSPENDED" ? await adminPrompt({ message: "স্থগিত করার কারণ লিখুন", label: "কারণ", required: true, multiline: true }) : null;
     if (status === "SUSPENDED" && !reason) return;
     void act(() => adminPost(`organizations/${orgId}/status`, { status, ...(reason ? { reason } : {}) }));
   };
@@ -114,7 +115,7 @@ export function OrganizationDetail({ orgId }: Readonly<{ orgId: string }>) {
                 <td className="pr-3">{LEVELS[g.level] ?? g.level}{g.caseRef ? ` · ${g.caseRef}` : ""}</td>
                 <td className="pr-3">{g.legalBasis}</td>
                 <td className="pr-3">{g.revokedAt ? <AdminBadge variant="danger">প্রত্যাহার</AdminBadge> : g.validUntil ? fmt(g.validUntil) : "সীমাহীন"}</td>
-                <td>{g.revokedAt ? null : <button type="button" className="text-red-600 underline" onClick={() => { const reason = window.prompt("প্রত্যাহারের কারণ"); if (reason) void act(() => adminPost(`data-grants/${g.id}/revoke`, { reason })); }}>প্রত্যাহার</button>}</td>
+                <td>{g.revokedAt ? null : <button type="button" className="text-red-600 underline" onClick={async () => { const reason = await adminPrompt({ message: "প্রত্যাহারের কারণ", label: "কারণ", required: true, multiline: true }); if (reason) void act(() => adminPost(`data-grants/${g.id}/revoke`, { reason })); }}>প্রত্যাহার</button>}</td>
               </tr>
             ))}
             {d.grants.length === 0 ? <tr><td colSpan={5} className="py-3 text-[var(--pd-admin-muted)]">কোনো অনুমোদন নেই।</td></tr> : null}
