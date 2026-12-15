@@ -101,15 +101,15 @@ export function AdminTopbar({
               <AdminProfileMenu onSignOut={onSignOut} portalEmail={portalEmail} identity={organizationName ? { name: organizationName, email: portalEmail ?? "", role: organizationType, settingsHref: "/portal/settings" } : undefined} />
             </div>
             <div className="app-search pd-topbar-search ms-2">
-              <AdminNavSearch groups={navGroups} className="pd-larkon-search" />
+              <AdminNavSearch groups={navGroups} className="pd-larkon-search" portalMode={portalMode} />
             </div>
-            <div className="topbar-item pd-topbar-search-compact">
+            {!portalMode ? <div className="topbar-item pd-topbar-search-compact">
               <AdminNavSearch groups={navGroups} compact className="topbar-button" />
-            </div>
+            </div> : null}
           </div>
         </div>
       </header>
-      <AdminThemeCustomizer open={themeOpen} onClose={() => setThemeOpen(false)} portalMode={portalMode} />
+      <AdminThemeCustomizer open={themeOpen} onClose={() => setThemeOpen(false)} portalMode={portalMode} portalEmail={portalEmail} organizationName={organizationName} organizationType={organizationType} />
     </>
   );
 }

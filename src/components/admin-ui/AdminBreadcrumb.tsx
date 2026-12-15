@@ -12,11 +12,28 @@ import { buildAdminBreadcrumbs } from "./admin-breadcrumbs";
 export type AdminBreadcrumbProps = Readonly<{
   pathname: string;
   className?: string;
+  portalMode?: boolean;
 }>;
 
-export function AdminBreadcrumb({ pathname, className }: AdminBreadcrumbProps) {
+const PORTAL_LABELS: Record<string, string> = {
+  portal: "Portal", medicine: "Medicine", usage: "Usage", products: "Catalogue", reports: "Quality reports",
+  semen: "Semen", catalog: "Catalogue", tickets: "Support tickets", council: "Council", registry: "Doctor registry",
+  cases: "Council cases", authority: "Authority", "disease-surveillance": "Disease surveillance",
+};
+
+function buildPortalBreadcrumbs(pathname: string): { href?: string; label: string }[] {
+  const parts = pathname.replace(/^\/+/, "").split("/").filter(Boolean);
+  const crumbs: { href?: string; label: string }[] = [{ href: "/portal", label: "Portal" }];
+  if (parts.length <= 1) return [...crumbs, { label: "Dashboard" }];
+  parts.slice(1).forEach((part, index, list) => {
+    crumbs.push({ href: index === list.length - 1 ? undefined : `/${parts.slice(0, index + 2).join("/")}`, label: PORTAL_LABELS[part] ?? part.replace(/-/g, " ") });
+  });
+  return crumbs;
+}
+
+export function AdminBreadcrumb({ pathname, className, portalMode = false }: AdminBreadcrumbProps) {
   const { t, lang } = useAdminI18n();
-  const crumbs = useMemo(() => buildAdminBreadcrumbs(pathname), [pathname]);
+  const crumbs = useMemo(() => portalMode ? buildPortalBreadcrumbs(pathname) : buildAdminBreadcrumbs(pathname), [pathname, portalMode]);
 
   if (crumbs.length <= 1) {
     return null;

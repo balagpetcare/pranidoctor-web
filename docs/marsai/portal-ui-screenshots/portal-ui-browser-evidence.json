@@ -1,0 +1,871 @@
+{
+  "generatedAt": "2026-12-15T09:35:14.487Z",
+  "base": "http://localhost:3001",
+  "screenshots": [
+    {
+      "type": "MEDICINE_COMPANY",
+      "route": "/portal",
+      "status": 200,
+      "api": [
+        {
+          "url": "/api/portal/medicine/profile",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/products",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/reports",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/profile",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/products",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/reports",
+          "status": 403
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ],
+      "adminRequests": [],
+      "logos": [
+        {
+          "src": "/brand/logo-sm.png",
+          "natural": 0.94140625,
+          "rendered": 0
+        },
+        {
+          "src": "/brand/logo-full.png",
+          "natural": 3.5573122529644268,
+          "rendered": 3.557908669755129
+        }
+      ]
+    },
+    {
+      "type": "MEDICINE_COMPANY",
+      "route": "/portal/medicine",
+      "status": 200,
+      "api": [
+        {
+          "url": "/api/portal/medicine/profile",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/products",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/reports",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/profile",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/products",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/reports",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/usage?from=2026-07&to=2026-12&groupBy=month",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/usage?from=2026-07&to=2026-12&groupBy=month",
+          "status": 403
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ],
+      "adminRequests": [],
+      "logos": [
+        {
+          "src": "/brand/logo-sm.png",
+          "natural": 0.94140625,
+          "rendered": 0
+        },
+        {
+          "src": "/brand/logo-full.png",
+          "natural": 3.5573122529644268,
+          "rendered": 3.557908669755129
+        }
+      ]
+    },
+    {
+      "type": "MEDICINE_COMPANY",
+      "route": "/portal/medicine/products",
+      "status": 200,
+      "api": [
+        {
+          "url": "/api/portal/medicine/profile",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/products",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/reports",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/profile",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/products",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/reports",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/usage?from=2026-07&to=2026-12&groupBy=month",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/usage?from=2026-07&to=2026-12&groupBy=month",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/products",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/products",
+          "status": 403
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ],
+      "adminRequests": [],
+      "logos": [
+        {
+          "src": "/brand/logo-sm.png",
+          "natural": 0.94140625,
+          "rendered": 0
+        },
+        {
+          "src": "/brand/logo-full.png",
+          "natural": 3.5573122529644268,
+          "rendered": 3.557908669755129
+        }
+      ]
+    },
+    {
+      "type": "MEDICINE_COMPANY",
+      "route": "/portal/medicine/reports",
+      "status": 200,
+      "api": [
+        {
+          "url": "/api/portal/medicine/profile",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/products",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/reports",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/profile",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/products",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/reports",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/usage?from=2026-07&to=2026-12&groupBy=month",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/usage?from=2026-07&to=2026-12&groupBy=month",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/products",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/products",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/reports",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/reports",
+          "status": 403
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ],
+      "adminRequests": [],
+      "logos": [
+        {
+          "src": "/brand/logo-sm.png",
+          "natural": 0.94140625,
+          "rendered": 0
+        },
+        {
+          "src": "/brand/logo-full.png",
+          "natural": 3.5573122529644268,
+          "rendered": 3.557908669755129
+        }
+      ]
+    },
+    {
+      "type": "SEMEN_COMPANY",
+      "route": "/portal",
+      "status": 200,
+      "api": [
+        {
+          "url": "/api/portal/medicine/reports",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/products",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/profile",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/reports",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/products",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/profile",
+          "status": 403
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ],
+      "adminRequests": [],
+      "logos": [
+        {
+          "src": "/brand/logo-sm.png",
+          "natural": 0.94140625,
+          "rendered": 0
+        },
+        {
+          "src": "/brand/logo-full.png",
+          "natural": 3.5573122529644268,
+          "rendered": 3.557908669755129
+        }
+      ]
+    },
+    {
+      "type": "SEMEN_COMPANY",
+      "route": "/portal/semen",
+      "status": 200,
+      "api": [
+        {
+          "url": "/api/portal/medicine/reports",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/products",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/profile",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/reports",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/products",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/profile",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/semen/usage?from=2026-07&to=2026-12&groupBy=month",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/semen/usage?from=2026-07&to=2026-12&groupBy=month",
+          "status": 403
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ],
+      "adminRequests": [],
+      "logos": [
+        {
+          "src": "/brand/logo-sm.png",
+          "natural": 0.94140625,
+          "rendered": 0
+        },
+        {
+          "src": "/brand/logo-full.png",
+          "natural": 3.5573122529644268,
+          "rendered": 3.557908669755129
+        }
+      ]
+    },
+    {
+      "type": "SEMEN_COMPANY",
+      "route": "/portal/semen/catalog",
+      "status": 200,
+      "api": [
+        {
+          "url": "/api/portal/medicine/reports",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/products",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/profile",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/reports",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/products",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/profile",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/semen/usage?from=2026-07&to=2026-12&groupBy=month",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/semen/usage?from=2026-07&to=2026-12&groupBy=month",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/semen/catalog",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/semen/catalog",
+          "status": 403
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ],
+      "adminRequests": [],
+      "logos": [
+        {
+          "src": "/brand/logo-sm.png",
+          "natural": 0.94140625,
+          "rendered": 0
+        },
+        {
+          "src": "/brand/logo-full.png",
+          "natural": 3.5573122529644268,
+          "rendered": 3.557908669755129
+        }
+      ]
+    },
+    {
+      "type": "SEMEN_COMPANY",
+      "route": "/portal/semen/tickets",
+      "status": 200,
+      "api": [
+        {
+          "url": "/api/portal/medicine/reports",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/products",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/profile",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/reports",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/products",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/profile",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/semen/usage?from=2026-07&to=2026-12&groupBy=month",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/semen/usage?from=2026-07&to=2026-12&groupBy=month",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/semen/catalog",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/semen/catalog",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/semen/tickets",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/semen/tickets",
+          "status": 403
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ],
+      "adminRequests": [],
+      "logos": [
+        {
+          "src": "/brand/logo-sm.png",
+          "natural": 0.94140625,
+          "rendered": 0
+        },
+        {
+          "src": "/brand/logo-full.png",
+          "natural": 3.5573122529644268,
+          "rendered": 3.557908669755129
+        }
+      ]
+    },
+    {
+      "type": "REGULATOR",
+      "route": "/portal",
+      "status": 200,
+      "api": [
+        {
+          "url": "/api/portal/medicine/profile",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/products",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/reports",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/reports",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/products",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/profile",
+          "status": 403
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ],
+      "adminRequests": [],
+      "logos": [
+        {
+          "src": "/brand/logo-sm.png",
+          "natural": 0.94140625,
+          "rendered": 0
+        },
+        {
+          "src": "/brand/logo-full.png",
+          "natural": 3.5573122529644268,
+          "rendered": 3.557908669755129
+        }
+      ]
+    },
+    {
+      "type": "REGULATOR",
+      "route": "/portal/council/registry",
+      "status": 200,
+      "api": [
+        {
+          "url": "/api/portal/medicine/profile",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/products",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/reports",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/reports",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/products",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/profile",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/council/registry",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/council/registry",
+          "status": 403
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ],
+      "adminRequests": [],
+      "logos": [
+        {
+          "src": "/brand/logo-sm.png",
+          "natural": 0.94140625,
+          "rendered": 0
+        },
+        {
+          "src": "/brand/logo-full.png",
+          "natural": 3.5573122529644268,
+          "rendered": 3.557908669755129
+        }
+      ]
+    },
+    {
+      "type": "REGULATOR",
+      "route": "/portal/council/cases",
+      "status": 200,
+      "api": [
+        {
+          "url": "/api/portal/medicine/profile",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/products",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/reports",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/reports",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/products",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/profile",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/council/registry",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/council/registry",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/council/cases",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/council/cases",
+          "status": 403
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ],
+      "adminRequests": [],
+      "logos": [
+        {
+          "src": "/brand/logo-sm.png",
+          "natural": 0.94140625,
+          "rendered": 0
+        },
+        {
+          "src": "/brand/logo-full.png",
+          "natural": 3.5573122529644268,
+          "rendered": 3.557908669755129
+        }
+      ]
+    },
+    {
+      "type": "GOVT_AUTHORITY",
+      "route": "/portal",
+      "status": 200,
+      "api": [
+        {
+          "url": "/api/portal/medicine/profile",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/products",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/reports",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/profile",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/reports",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/products",
+          "status": 403
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ],
+      "adminRequests": [],
+      "logos": [
+        {
+          "src": "/brand/logo-sm.png",
+          "natural": 0.94140625,
+          "rendered": 0
+        },
+        {
+          "src": "/brand/logo-full.png",
+          "natural": 3.5573122529644268,
+          "rendered": 3.557908669755129
+        }
+      ]
+    },
+    {
+      "type": "GOVT_AUTHORITY",
+      "route": "/portal/authority/disease-surveillance",
+      "status": 200,
+      "api": [
+        {
+          "url": "/api/portal/medicine/profile",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/products",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/reports",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/profile",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/reports",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/products",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/authority/disease-surveillance?from=2026-01-01&to=2026-12-31&certainty=CONFIRMED",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/authority/disease-surveillance?from=2026-01-01&to=2026-12-31&certainty=CONFIRMED",
+          "status": 403
+        }
+      ],
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+        "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      ],
+      "adminRequests": [],
+      "logos": [
+        {
+          "src": "/brand/logo-sm.png",
+          "natural": 0.94140625,
+          "rendered": 0
+        },
+        {
+          "src": "/brand/logo-full.png",
+          "natural": 3.5573122529644268,
+          "rendered": 3.557908669755129
+        }
+      ]
+    }
+  ],
+  "reports": [
+    {
+      "type": "MEDICINE_COMPANY",
+      "route": "/portal/medicine/reports",
+      "api": [
+        {
+          "url": "/api/portal/medicine/reports",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/reports",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/reports",
+          "status": 403
+        },
+        {
+          "url": "/api/portal/medicine/reports",
+          "status": 403
+        }
+      ],
+      "visibleError": [
+        "Not available Try again",
+        ""
+      ],
+      "visibleText": "DEMO MEDICINE PORTAL · WORKSPACE\nD\nWORKSPACE\nWorkspace\nDashboard\nMedicine usage\nMedicine catalogue\nQuality reports\nPortal\nMedicine\nQuality reports\nQuality reports\n\nReview quality reports and provide company responses.\n\nNot available Try again\nNo reports available.\n© 2026 Prani Doctor · External Portal"
+    }
+  ]
+}

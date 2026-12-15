@@ -14,6 +14,7 @@ export type AdminNavSearchProps = Readonly<{
   className?: string;
   /** Compact icon trigger for mobile topbar. */
   compact?: boolean;
+  portalMode?: boolean;
 }>;
 
 type SearchEntry = { item: ShellNavItem; groupText: string };
@@ -31,8 +32,9 @@ function scoreItem(entry: SearchEntry, q: string): number {
   return 0;
 }
 
-export function AdminNavSearch({ groups, className, compact = false }: AdminNavSearchProps) {
+export function AdminNavSearch({ groups, className, compact = false, portalMode = false }: AdminNavSearchProps) {
   const { t } = useAdminI18n();
+  const placeholder = portalMode ? "Search pages..." : t("search.placeholder");
   const entries = useMemo<SearchEntry[]>(
     () =>
       groups.flatMap((g) =>
@@ -129,10 +131,10 @@ export function AdminNavSearch({ groups, className, compact = false }: AdminNavS
             className,
           )}
           onClick={() => setOpen(true)}
-          aria-label="অ্যাডমিন মেনু অনুসন্ধান"
+          aria-label={portalMode ? "Search portal pages" : t("search.aria")}
         >
           <Search className="h-4 w-4 shrink-0" aria-hidden />
-          <span className="truncate">{t("search.placeholder")}</span>
+          <span className="truncate">{placeholder}</span>
           <kbd className="ml-auto hidden rounded border border-zinc-200 px-1.5 py-0.5 text-[10px] font-medium text-zinc-500 sm:inline dark:border-zinc-700">
             Ctrl+K
           </kbd>
@@ -162,7 +164,7 @@ export function AdminNavSearch({ groups, className, compact = false }: AdminNavS
                 value={query}
                 onChange={onInputChange}
                 onKeyDown={onInputKeyDown}
-                placeholder={t("search.modalPlaceholder")}
+                placeholder={portalMode ? "Search pages..." : t("search.modalPlaceholder")}
                 className="min-w-0 flex-1 bg-transparent text-sm text-zinc-900 outline-none placeholder:text-zinc-400 dark:text-zinc-100"
                 autoComplete="off"
               />

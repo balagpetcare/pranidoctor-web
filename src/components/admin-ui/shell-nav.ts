@@ -4,7 +4,8 @@ export type ShellNavItem = {
   href: string;
   labelBn: string;
   titleEn: string;
-  icon: LucideIcon;
+  icon?: LucideIcon;
+  iconName?: string;
   section?: string;
   roles?: readonly string[];
   capability?: string;
@@ -15,7 +16,8 @@ export type ShellNavGroup = {
   labelEn: string;
   labelBn: string;
   titleEn: string;
-  icon: LucideIcon;
+  icon?: LucideIcon;
+  iconName?: string;
   roles?: readonly string[];
   children: ShellNavItem[];
 };

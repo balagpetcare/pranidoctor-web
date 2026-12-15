@@ -150,6 +150,7 @@ function AdminLayoutShellInner({
           <AdminWorkspace
             pathname={pathname}
             contained={contentWidth === "contained" && !isEnterprise}
+            portalMode={portalMode}
           >
             {children}
           </AdminWorkspace>

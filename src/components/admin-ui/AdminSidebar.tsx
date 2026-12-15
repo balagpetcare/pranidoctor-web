@@ -99,9 +99,9 @@ export function AdminSidebar({ groups, pathname, onNavigate, brandHref = "/admin
               title={pick(item.titleEn, item.labelBn)}
               onClick={onNavigate}
             >
-              <span className="nav-icon">
-                <ItemIcon aria-hidden />
-              </span>
+                <span className="nav-icon">
+                  {item.iconName ? <SolarIcon name={item.iconName} size={20} /> : ItemIcon ? <ItemIcon aria-hidden /> : null}
+                </span>
               <span className="nav-text">{pick(item.labelBn, item.titleEn)}</span>
             </Link>
           </li>,
@@ -127,7 +127,7 @@ export function AdminSidebar({ groups, pathname, onNavigate, brandHref = "/admin
             }}
           >
             <span className="nav-icon">
-              <Icon aria-hidden />
+              {group.iconName ? <SolarIcon name={group.iconName} size={20} /> : Icon ? <Icon aria-hidden /> : null}
             </span>
             <span className="nav-text">{pick(group.labelBn, group.labelEn)}</span>
             <ChevronDown className="menu-arrow ms-auto" aria-hidden />

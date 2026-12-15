@@ -12,6 +12,9 @@ export type AdminThemeCustomizerProps = Readonly<{
   open: boolean;
   onClose: () => void;
   portalMode?: boolean;
+  portalEmail?: string;
+  organizationName?: string;
+  organizationType?: string;
 }>;
 
 type ChoiceProps = Readonly<{
@@ -43,7 +46,7 @@ function Group({ title, children }: Readonly<{ title: string; children: ReactNod
 }
 
 /** Larkon offcanvas "Theme Settings": primary header, grouped radios, red reset button in the footer. */
-export function AdminThemeCustomizer({ open, onClose, portalMode = false }: AdminThemeCustomizerProps) {
+export function AdminThemeCustomizer({ open, onClose, portalMode = false, portalEmail, organizationName, organizationType }: AdminThemeCustomizerProps) {
   const baseId = useId();
   const { t, lang, setLang } = useAdminI18n();
   const {
@@ -98,7 +101,14 @@ export function AdminThemeCustomizer({ open, onClose, portalMode = false }: Admi
         </div>
 
         <div className="pd-offcanvas-body">
-          <Group title={t("theme.colorScheme")}>
+      {portalMode ? <Group title="Workspace">
+        <p className="px-2 py-1 text-sm text-slate-600">{portalEmail ?? ""}</p>
+        <p className="px-2 py-1 text-sm text-slate-600">{organizationName ?? "Portal"}</p>
+        <p className="px-2 py-1 text-sm text-slate-600">{organizationType ?? "Organization"}</p>
+      </Group> : null}
+      {portalMode ? <Group title="Color scheme">
+        {["system", "light", "dark"].map((value) => <Choice key={value} name={`${baseId}-mode`} value={value} checked={appearance === value} onChange={() => setAppearance(value as "system" | "light" | "dark")}>{value === "system" ? "System" : value === "light" ? "Light" : "Dark"}</Choice>)}
+      </Group> : <Group title={t("theme.colorScheme")}>
             <Choice name={`${baseId}-mode`} value="system" checked={appearance === "system"} onChange={() => setAppearance("system")}>
               {t("theme.system")}
             </Choice>
@@ -108,9 +118,9 @@ export function AdminThemeCustomizer({ open, onClose, portalMode = false }: Admi
             <Choice name={`${baseId}-mode`} value="dark" checked={appearance === "dark"} onChange={() => setAppearance("dark")}>
               {t("theme.dark")}
             </Choice>
-          </Group>
+          </Group>}
 
-          <Group title={t("theme.sidebarSize")}>
+          <Group title={portalMode ? "Sidebar size" : t("theme.sidebarSize")}>
             <Choice name={`${baseId}-size`} value="expanded" checked={sidebarMode === "expanded"} onChange={() => setSidebarMode("expanded")}>
               {t("theme.expanded")}
             </Choice>
@@ -127,7 +137,7 @@ export function AdminThemeCustomizer({ open, onClose, portalMode = false }: Admi
             </Choice>
           </Group>
 
-          <Group title={t("theme.topbarColor")}>
+          <Group title={portalMode ? "Topbar color" : t("theme.topbarColor")}>
             <Choice name={`${baseId}-tbtheme`} value="light" checked={topbarTheme === "light"} onChange={() => setTopbarTheme("light")}>
               {t("theme.light")}
             </Choice>
@@ -136,7 +146,7 @@ export function AdminThemeCustomizer({ open, onClose, portalMode = false }: Admi
             </Choice>
           </Group>
 
-          <Group title={t("theme.sidebarTheme")}>
+          <Group title={portalMode ? "Sidebar theme" : t("theme.sidebarTheme")}>
             <Choice name={`${baseId}-sbtheme`} value="light" checked={sidebarTheme === "light"} onChange={() => setSidebarTheme("light")}>
               {t("theme.light")}
             </Choice>
@@ -145,7 +155,7 @@ export function AdminThemeCustomizer({ open, onClose, portalMode = false }: Admi
             </Choice>
           </Group>
 
-          <Group title={t("theme.contentWidth")}>
+          <Group title={portalMode ? "Content width" : t("theme.contentWidth")}>
             <Choice name={`${baseId}-width`} value="contained" checked={contentWidth === "contained"} onChange={() => setContentWidth("contained")}>
               {t("theme.contained")}
             </Choice>
@@ -154,7 +164,7 @@ export function AdminThemeCustomizer({ open, onClose, portalMode = false }: Admi
             </Choice>
           </Group>
 
-          <Group title={t("theme.topbar")}>
+          <Group title={portalMode ? "Topbar options" : t("theme.topbar")}>
             <div className="pd-form-check">
               <input
                 id={`${baseId}-sticky`}
@@ -166,7 +176,7 @@ export function AdminThemeCustomizer({ open, onClose, portalMode = false }: Admi
             </div>
           </Group>
 
-          <Group title={t("theme.footer")}>
+          <Group title={portalMode ? "Footer" : t("theme.footer")}>
             <div className="pd-form-check">
               <input
                 id={`${baseId}-footer`}
@@ -196,7 +206,7 @@ export function AdminThemeCustomizer({ open, onClose, portalMode = false }: Admi
               onClose();
             }}
           >
-            {t("theme.reset")}
+            {portalMode ? "Reset settings" : t("theme.reset")}
           </button>
         </div>
       </aside>
