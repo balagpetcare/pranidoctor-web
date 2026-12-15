@@ -1,4 +1,5 @@
 export const ADMIN_UI_STORAGE_KEY = "pd-admin-ui-v1" as const;
+export const PORTAL_UI_STORAGE_KEY = "pd-portal-ui-v1" as const;
 
 export const ADMIN_THEME_SCHEMA_VERSION = 1 as const;
 
