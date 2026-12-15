@@ -1,23 +1,9 @@
 "use client";
 
 import { usePortalMe } from "@/components/portal/PortalShell";
-import { usePortalLang } from "@/components/portal/usePortalLang";
 
 export default function PortalHomePage() {
   const me = usePortalMe();
-  const { t, lang } = usePortalLang();
   if (!me) return null;
-  return (
-    <section className="space-y-3">
-      <h1 className="text-xl font-semibold">{t.dashboard}</h1>
-      <dl className="grid max-w-md grid-cols-[8rem_1fr] gap-y-2 rounded-lg border border-zinc-200 bg-white p-4 text-sm">
-        <dt className="text-zinc-500">{t.org}</dt>
-        <dd>{lang === "bn" ? me.organization.nameBn : me.organization.nameEn}</dd>
-        <dt className="text-zinc-500">{t.role}</dt>
-        <dd>{me.orgRole}</dd>
-        <dt className="text-zinc-500">{t.email}</dt>
-        <dd>{me.user.email}</dd>
-      </dl>
-    </section>
-  );
+  return <section><header className="portal-page-header"><div><h1 className="portal-page-title">Dashboard</h1><p className="portal-page-description">A secure overview of your organization workspace.</p></div></header><div className="grid gap-4 md:grid-cols-3"><div className="portal-card portal-card-body"><p className="text-sm text-slate-500">Organization</p><p className="mt-2 text-lg font-semibold">{me.organization.nameEn}</p></div><div className="portal-card portal-card-body"><p className="text-sm text-slate-500">Role</p><p className="mt-2 text-lg font-semibold">{me.orgRole}</p></div><div className="portal-card portal-card-body"><p className="text-sm text-slate-500">Account email</p><p className="mt-2 break-all text-lg font-semibold">{me.user.email}</p></div></div><div className="portal-card portal-card-body mt-6"><h2 className="text-base font-semibold">Workspace activity</h2><p className="mt-2 text-sm text-slate-500">Aggregate portal activity will appear here as data becomes available.</p></div></section>;
 }

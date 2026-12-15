@@ -1,74 +1,53 @@
 "use client";
 
 import Link from "next/link";
-import { createContext, useContext, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { Activity, Beaker, ClipboardList, FileCheck2, LayoutDashboard, LogOut, Menu, Package, ShieldCheck, Ticket, X } from "lucide-react";
 
 import { portalFetch, post } from "@/lib/portal/api";
 
-import { usePortalLang } from "./usePortalLang";
-
 export type PortalMe = {
   user: { id: string; email: string };
-  organization: { id: string; type: "MEDICINE_COMPANY" | "SEMEN_COMPANY" | "REGULATOR" | "GOVT_AUTHORITY"; nameBn: string; nameEn: string };
+  organization: { id: string; type: "MEDICINE_COMPANY" | "SEMEN_COMPANY" | "REGULATOR" | "GOVT_AUTHORITY"; nameEn: string };
   orgRole: string;
   permissions: string[];
 };
 
+const labels = {
+  MEDICINE_COMPANY: [
+    ["Medicine", "/portal/medicine", Activity], ["Medicine catalogue", "/portal/medicine/products", Package], ["Quality reports", "/portal/medicine/reports", FileCheck2],
+  ],
+  SEMEN_COMPANY: [["Semen usage", "/portal/semen", Activity], ["Semen catalogue", "/portal/semen/catalog", Beaker], ["Support tickets", "/portal/semen/tickets", Ticket]],
+  REGULATOR: [["Doctor registry", "/portal/council/registry", ClipboardList], ["Council cases", "/portal/council/cases", FileCheck2]],
+  GOVT_AUTHORITY: [["Disease surveillance", "/portal/authority/disease-surveillance", ShieldCheck]],
+} as const;
+
+const typeLabel: Record<PortalMe["organization"]["type"], string> = { MEDICINE_COMPANY: "Medicine organization", SEMEN_COMPANY: "Semen organization", REGULATOR: "Council organization", GOVT_AUTHORITY: "Authority organization" };
 const MeContext = createContext<PortalMe | null>(null);
 export const usePortalMe = () => useContext(MeContext);
 
+export function PortalFooter() { return <footer className="portal-footer">© {new Date().getFullYear()} Prani Doctor · External Portal · Local environment · <a href="mailto:support@pranidoctor.com" className="underline">Support</a></footer>; }
+
 export function PortalShell({ children }: Readonly<{ children: React.ReactNode }>) {
-  const { t, lang, toggle } = usePortalLang();
   const [me, setMe] = useState<PortalMe | null>(null);
-
-  useEffect(() => {
-    let alive = true;
-    void portalFetch<PortalMe>("auth/me").then((r) => {
-      if (!alive) return;
-      if (r.ok) setMe(r.data);
-      else window.location.href = "/portal/login";
-    });
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  async function signOut() {
-    await post("auth/logout");
-    window.location.href = "/portal/login";
-  }
-
-  if (!me) return <p className="p-8 text-sm text-zinc-500">…</p>;
-  const orgName = lang === "bn" ? me.organization.nameBn : me.organization.nameEn;
-  const type = me.organization.type;
-  return (
-    <MeContext.Provider value={me}>
-      <div className="min-h-screen bg-zinc-50 text-zinc-900" lang={lang}>
-        <header className="flex flex-wrap items-center gap-4 border-b border-zinc-200 bg-white px-6 py-3">
-          <span className="font-semibold">{t.brand}</span>
-          <nav className="flex gap-4 text-sm">
-            <Link href="/portal" className="text-emerald-800 hover:underline">{t.dashboard}</Link>
-            {type === "MEDICINE_COMPANY" ? <>
-              <Link href="/portal/medicine" className="text-emerald-800 hover:underline">{t.medicineUsage}</Link>
-              <Link href="/portal/medicine/products" className="text-emerald-800 hover:underline">{t.medicineProducts}</Link>
-              <Link href="/portal/medicine/reports" className="text-emerald-800 hover:underline">{t.medicineReports}</Link>
-            </> : null}
-            {type === "SEMEN_COMPANY" ? <>
-              <Link href="/portal/semen" className="text-emerald-800 hover:underline">{t.semenUsage}</Link>
-              <Link href="/portal/semen/catalog" className="text-emerald-800 hover:underline">{t.semenCatalog}</Link>
-            </> : null}
-            {type === "REGULATOR" ? <>
-              <Link href="/portal/council/registry" className="text-emerald-800 hover:underline">{t.councilRegistry}</Link>
-              <Link href="/portal/council/cases" className="text-emerald-800 hover:underline">{t.councilCases}</Link>
-            </> : null}
-            {type === "GOVT_AUTHORITY" ? <Link href="/portal/authority/disease-surveillance" className="text-emerald-800 hover:underline">{t.diseaseSurveillance}</Link> : null}
-          </nav>
-          <span className="ml-auto text-sm text-zinc-600">{orgName}</span>
-          <button type="button" onClick={toggle} className="text-xs text-emerald-700 underline">{t.lang}</button>
-          <button type="button" onClick={signOut} className="text-sm text-zinc-700 underline">{t.signOut}</button>
-        </header>
-        <main className="mx-auto max-w-5xl p-6">{children}</main>
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  useEffect(() => { let alive = true; void portalFetch<PortalMe>("auth/me").then((r) => { if (!alive) return; if (r.ok) setMe(r.data); else window.location.href = "/portal/login"; }); return () => { alive = false; }; }, []);
+  async function signOut() { await post("auth/logout"); window.location.href = "/portal/login"; }
+  const items = useMemo(() => me ? labels[me.organization.type] : [], [me]);
+  if (!me) return <div className="portal-content"><div className="portal-card portal-card-body" role="status">Loading portal...</div></div>;
+  return <MeContext.Provider value={me}>
+    <div className="portal-layout">
+      {open ? <button className="portal-backdrop" aria-label="Close navigation" onClick={() => setOpen(false)} /> : null}
+      <aside className={`portal-sidebar ${open ? "open" : ""}`} aria-label="Portal navigation">
+        <Link href="/portal" className="portal-logo" onClick={() => setOpen(false)}><span className="portal-logo-mark">PD</span><span>Prani Doctor<br /><small className="font-normal text-slate-500">External Portal</small></span></Link>
+        <nav className="portal-nav"><div className="portal-nav-title">Workspace</div><Link href="/portal" className={`portal-nav-link ${pathname === "/portal" ? "active" : ""}`} onClick={() => setOpen(false)}><LayoutDashboard size={18} aria-hidden />Dashboard</Link>{items.map(([label, href, Icon]) => <Link key={href} href={href} className={`portal-nav-link ${pathname === href ? "active" : ""}`} onClick={() => setOpen(false)}><Icon size={18} aria-hidden />{label}</Link>)}</nav>
+      </aside>
+      <div className="portal-main">
+        <header className="portal-topbar"><button className="portal-menu-button" onClick={() => setOpen(true)} aria-label="Open navigation"><Menu size={24} /></button><div className="min-w-0"><p className="truncate text-sm font-semibold text-slate-800">{me.organization.nameEn}</p><p className="truncate text-xs text-slate-500">{typeLabel[me.organization.type]}</p></div><div className="ml-auto flex items-center gap-3"><span className="hidden rounded-full bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-700 sm:inline-flex">{me.orgRole}</span><details className="relative"><summary className="cursor-pointer list-none rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-600">{me.user.email}</summary><div className="absolute right-0 z-50 mt-2 w-52 rounded-lg border border-slate-200 bg-white p-2 shadow-lg"><p className="px-3 py-2 text-xs text-slate-500">Account</p><button className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50" onClick={() => void signOut()}><LogOut size={16} />Sign out</button></div></details></div></header>
+        <main className="portal-content">{children}</main><PortalFooter />
       </div>
-    </MeContext.Provider>
-  );
+    </div>
+  </MeContext.Provider>;
 }

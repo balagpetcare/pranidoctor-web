@@ -10,6 +10,7 @@
     "lint:changed": "node scripts/lint-changed.mjs",
     "lint:release": "node scripts/lint-release.mjs",
     "typecheck": "tsc --noEmit",
+    "check:portal-english": "node scripts/check-portal-english.mjs",
     "test": "vitest run",
     "validate:production-env": "tsx scripts/validate-production-env.ts",
     "db:client:sync": "node scripts/copy-prisma-client-from-backend.mjs",
