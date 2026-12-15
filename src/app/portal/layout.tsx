@@ -1,4 +1,8 @@
 import type { Metadata } from "next";
+import "../admin/admin-shell.css";
+import "../admin/admin-larkon-theme.css";
+import "../admin/larkon-overrides.css";
+import "../admin/larkon-components.css";
 import "./portal-larkon.css";
 
 export const metadata: Metadata = { title: "Prani Doctor Portal", robots: { index: false, follow: false } };
