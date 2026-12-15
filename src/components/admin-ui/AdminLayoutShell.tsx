@@ -14,7 +14,6 @@ import {
   filterAdminNavGroups,
   getSectionTitleFromPath,
 } from "./admin-nav";
-import type { AdminNavGroup } from "./admin-nav";
 import type { ShellNavGroup } from "./shell-nav";
 import { filterAdminNavGroupsForActor } from "./admin-nav-permissions";
 import { AdminDialogHost } from "./admin-dialogs";
