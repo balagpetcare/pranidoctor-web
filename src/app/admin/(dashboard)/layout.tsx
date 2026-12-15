@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 
+import { AdminLayoutShell } from "@/components/admin-ui/AdminLayoutShell";
 import { ADMIN_NAV_GROUPS } from "@/components/admin-ui/admin-nav";
 import { ensureAdminDashboardAccess } from "@/lib/admin-auth/dashboard-guard";
 import { ADMIN_LANG_COOKIE, parseAdminLang } from "@/lib/admin-i18n/messages";

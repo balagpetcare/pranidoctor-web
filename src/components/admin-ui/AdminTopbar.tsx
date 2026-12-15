@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Bell } from "lucide-react";
 
 import { useAdminI18n } from "@/lib/admin-i18n/AdminLanguageProvider";
 
@@ -14,6 +15,10 @@ import { AdminThemeCustomizer } from "./AdminThemeCustomizer";
 import { SolarIcon } from "./SolarIcon";
 import { useAdminTheme } from "./useAdminTheme";
 
+function PortalNotificationsMenu() {
+  const [open, setOpen] = useState(false);
+  return <div className="pd-dropdown"><button type="button" className="topbar-button" aria-label="Notifications" aria-expanded={open} onClick={() => setOpen((value) => !value)}><Bell size={22} aria-hidden /></button>{open ? <div className="pd-dd-menu" role="menu"><p className="pd-dd-note">No new notifications.</p></div> : null}</div>;
+}
 export type AdminTopbarProps = Readonly<{
   sectionTitle: string;
   navGroups: ShellNavGroup[];
@@ -36,6 +41,7 @@ export function AdminTopbar({
   onSignOut,
   organizationName,
   organizationType,
+  portalEmail,
   portalMode = false,
 }: AdminTopbarProps) {
   const [themeOpen, setThemeOpen] = useState(false);
@@ -75,7 +81,7 @@ export function AdminTopbar({
               <AdminLanguageSwitch />
             </div> : null}
             <div className="topbar-item">
-              <AdminNotificationsMenu />
+              {portalMode ? <PortalNotificationsMenu /> : <AdminNotificationsMenu />}
             </div>
             {!portalMode ? <div className="topbar-item pd-hide-sm">
               <AdminPermissionMenu />
