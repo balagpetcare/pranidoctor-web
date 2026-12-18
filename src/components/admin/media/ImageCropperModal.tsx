@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Cropper from "react-easy-crop";
 
@@ -236,11 +238,7 @@ export function ImageCropperModal(props: ImageCropperModalProps) {
               </span>
             </div>
           </label>
-          {error ? (
-            <p className="text-xs text-rose-600 dark:text-rose-400" role="alert">
-              {error}
-            </p>
-          ) : null}
+          <AdminToastNotice message={error} kind="error" />
           <div className="flex flex-wrap justify-end gap-2 border-t border-zinc-200/80 pt-3 dark:border-zinc-800 sm:gap-3">
             <AdminActionButton type="button" variant="ghost" onClick={props.onClose} disabled={working}>
               বাতিল

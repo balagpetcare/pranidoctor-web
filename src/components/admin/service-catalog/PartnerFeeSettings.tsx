@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminErrorState } from "@/components/admin-ui/AdminErrorState";
@@ -104,7 +106,7 @@ export function PartnerFeeSettings() {
               <input className={input} type="number" min={0} value={s.perServiceFeeBdt} onChange={(e) => setS({ ...s, perServiceFeeBdt: num(e.target.value) })} />
             </label>
           )}
-          {msg ? <p className="text-sm">{msg}</p> : null}
+          <AdminToastNotice message={msg} kind="info" />
           <button type="submit" disabled={busy} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
             সংরক্ষণ করুন
           </button>

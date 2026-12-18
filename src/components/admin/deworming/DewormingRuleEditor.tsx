@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
@@ -74,7 +76,7 @@ export function DewormingRuleEditor({ ruleId, versionId }: Readonly<{ ruleId: st
   const router = useRouter();
   const rules = useApi<{ rules: DewormRule[] }>("/rules");
   const cat = useApi<DewormCatalog>("/catalog");
-  const { msg, busy, run } = useFlash();
+  const { msg, msgKind, setMsg, busy, run } = useFlash();
   const [draft, setDraft] = useState<Draft | null>(null);
   const [errs, setErrs] = useState<string[]>([]);
   const [savedId, setSavedId] = useState<string | null>(null);
@@ -123,14 +125,10 @@ export function DewormingRuleEditor({ ruleId, versionId }: Readonly<{ ruleId: st
         description="একটি ভার্সন শুধু একটি প্রজাতির জন্য। সংরক্ষণ করলে ড্রাফট হবে; সক্রিয় করতে রিভিউ ও অনুমোদন লাগবে।"
         actions={<AdminActionButton href="/admin/deworming/rules" variant="secondary">← রুল তালিকা</AdminActionButton>}
       />
-      {msg ? <p className="rounded-lg bg-zinc-100 px-3 py-2 text-sm dark:bg-zinc-900">{msg}</p> : null}
-      {errs.length ? <ul className="list-disc rounded-lg bg-red-50 px-6 py-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-200">{errs.map((x) => <li key={x}>{x}</li>)}</ul> : null}
-      {issues.length ? (
-        <div className="rounded-lg bg-amber-50 px-6 py-3 text-sm text-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
-          ড্রাফট সংরক্ষিত, কিন্তু রিভিউয়ে পাঠানোর আগে এগুলো ঠিক করতে হবে:
-          <ul className="list-disc pl-5">{issues.map((x) => <li key={x}>{x}</li>)}</ul>
-        </div>
-      ) : null}
+      <AdminToastNotice message={msg} kind={msgKind} onDismiss={() => setMsg(null)} />
+      <AdminToastNotice message={errs.length ? errs.map(x => `• ${x}`).join("\n") : null} kind="error" duration={12000} onDismiss={() => setErrs([])} />
+      <AdminToastNotice message={issues.length ? `ড্রাফট সংরক্ষিত, কিন্তু রিভিউয়ে পাঠানোর আগে এগুলো ঠিক করতে হবে:\n${issues.map(x => `• ${x}`).join("\n")}` : null}
+        kind="warning" duration={12000} onDismiss={() => setIssues([])} />
 
       <AdminFormSection title="১. প্রজাতি ও গ্রুপ">
         <div className="space-y-4">

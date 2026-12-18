@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -174,7 +176,7 @@ function AddDialog({
                     {max !== undefined ? <span className="text-xs text-zinc-500">সর্বোচ্চ {max}% পর্যন্ত</span> : null}
                   </span>
                 </label>
-                {err ? <p className="text-sm font-medium text-rose-700">{err}</p> : null}
+                <AdminToastNotice message={err} kind="error" />
                 {!sel.price ? <p className="text-xs text-amber-700">এই খাবারের অনুমোদিত দাম নেই — কৃষকের হিসাবে এটি বাদ পড়তে পারে।</p> : null}
                 {unusable ? <p className="text-xs text-rose-700">এই খাবার ইঞ্জিনে ব্যবহারযোগ্য নয়।</p> : null}
               </div>

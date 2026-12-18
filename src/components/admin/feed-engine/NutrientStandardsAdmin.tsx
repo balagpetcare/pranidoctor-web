@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { toast } from "sonner";
+import { adminToast as toast } from "@/lib/admin/toast";
 
 import { AdminBadge } from "@/components/admin-ui/AdminBadge";
 import { AdminFormSection } from "@/components/admin-ui/AdminFormSection";

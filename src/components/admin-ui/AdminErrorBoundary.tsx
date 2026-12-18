@@ -1,6 +1,7 @@
 "use client";
 
 import { Component, type ErrorInfo, type ReactNode } from "react";
+import { Toaster } from "sonner";
 
 import { AdminErrorState } from "@/components/admin-ui/AdminErrorState";
 import { AdminMonitoringEvent } from "@/lib/monitoring/admin-events";
@@ -50,12 +51,15 @@ export class AdminErrorBoundary extends Component<
   render(): ReactNode {
     if (this.state.hasError) {
       return (
-        <AdminErrorState
-          title="Admin panel error"
-          message="Something went wrong while rendering this page. You can try again or refresh the browser."
-          onRetry={this.handleRetry}
-          className="m-6"
-        />
+        <>
+          <Toaster position="top-right" richColors closeButton theme="system" />
+          <AdminErrorState
+            title="Admin panel error"
+            message="Something went wrong while rendering this page. You can try again or refresh the browser."
+            onRetry={this.handleRetry}
+            className="m-6"
+          />
+        </>
       );
     }
 

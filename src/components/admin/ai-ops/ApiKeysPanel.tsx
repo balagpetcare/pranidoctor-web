@@ -1,5 +1,7 @@
 'use client';
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useState } from 'react';
 import { AdminPageHeader } from '@/components/admin-ui/AdminPageHeader';
 import { AiOpsResourceBoundary } from './AiOpsResourceBoundary';
@@ -169,7 +171,7 @@ export function ApiKeysPanel({
             ) : undefined
           }
         />
-        {message ? <p className="text-sm text-gray-700">{message}</p> : null}
+        <AdminToastNotice message={message} kind="info" />
 
         {showCreate && canManageSecrets ? (
           <div className="rounded-lg border bg-gray-50 p-4 space-y-3">

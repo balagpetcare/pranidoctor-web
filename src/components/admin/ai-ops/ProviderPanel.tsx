@@ -1,5 +1,7 @@
 'use client';
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useState } from 'react';
 import { AdminPageHeader } from '@/components/admin-ui/AdminPageHeader';
 import { AiOpsResourceBoundary } from './AiOpsResourceBoundary';
@@ -140,7 +142,7 @@ export function ProviderPanel({ canManageSecrets = false }: ProviderPanelProps) 
           title="Providers"
           description="Registry of LLM providers — enable requires a tested primary API key"
         />
-        {message ? <p className="text-sm text-gray-700">{message}</p> : null}
+        <AdminToastNotice message={message} kind="info" />
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b bg-gray-50 text-xs uppercase text-gray-500">

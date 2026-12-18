@@ -1,8 +1,11 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminBadge } from "@/components/admin-ui/AdminBadge";
+import { AdminErrorState } from "@/components/admin-ui/AdminErrorState";
 import { adminPrompt } from "@/components/admin-ui/admin-dialogs";
 import { AdminFormSection } from "@/components/admin-ui/AdminFormSection";
 
@@ -40,6 +43,7 @@ export function OrganizationDetail({ orgId }: Readonly<{ orgId: string }>) {
   const [grant, setGrant] = useState({ dataset: "MEDICINE_USAGE", level: "AGGREGATE", legalBasis: "", caseRef: "", validUntil: "" });
 
   const load = useCallback(async () => {
+    setError(null);
     try {
       setD(await adminGet<Detail>(`organizations/${orgId}`));
     } catch (e) {
@@ -66,12 +70,12 @@ export function OrganizationDetail({ orgId }: Readonly<{ orgId: string }>) {
     void act(() => adminPost(`organizations/${orgId}/status`, { status, ...(reason ? { reason } : {}) }));
   };
 
-  if (!d) return error ? <p role="alert" className="text-sm text-red-600">{error}</p> : <p className="text-sm">লোড হচ্ছে…</p>;
+  if (!d) return error ? <AdminErrorState message={error} onRetry={() => void load()} /> : <p className="text-sm">লোড হচ্ছে…</p>;
   const input = "mt-1 w-full rounded-md border border-[var(--pd-admin-border)] bg-[var(--pd-admin-surface)] px-3 py-2 text-sm";
   const btn = "rounded-md bg-[#ff6c2f] px-4 py-2 text-sm font-medium text-white";
   return (
     <div className="space-y-6">
-      {error ? <p role="alert" className="text-sm text-red-600">{error}</p> : null}
+      <AdminToastNotice message={error} kind="error" />
       <AdminFormSection title={d.nameBn} description={`${d.nameEn} · ${ORG_TYPES[d.type] ?? d.type}`}>
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <AdminBadge variant={d.status === "ACTIVE" ? "success" : d.status === "SUSPENDED" ? "danger" : "warning"}>{ORG_STATUS[d.status] ?? d.status}</AdminBadge>

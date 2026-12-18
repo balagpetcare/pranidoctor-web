@@ -5,7 +5,6 @@ import { ChevronDown } from "lucide-react";
 import { Fragment, useMemo, useState, type ReactNode } from "react";
 
 import { useAdminI18n } from "@/lib/admin-i18n/AdminLanguageProvider";
-import { NAV_SUBHEADING_EN } from "@/lib/admin-i18n/messages";
 import { cn } from "@/lib/cn";
 
 import { SolarIcon } from "./SolarIcon";
@@ -57,7 +56,6 @@ function sectionedChildren(children: (AdminNavItem | ShellNavItem)[]): { title: 
 export function AdminSidebar({ groups, pathname, onNavigate, brandHref = "/admin", brandName, portalMode = false }: AdminSidebarProps) {
   const { t, lang, pick } = useAdminI18n();
   const { sidebarMode, setSidebarMode } = useAdminTheme();
-  const subHeading = (bn: string) => (lang === "en" ? (NAV_SUBHEADING_EN[bn] ?? bn) : bn);
   const normalized =
     pathname.endsWith("/") && pathname !== "/" ? pathname.slice(0, -1) : pathname;
 
@@ -77,25 +75,21 @@ export function AdminSidebar({ groups, pathname, onNavigate, brandHref = "/admin
     [filteredGroups, activeHref],
   );
 
-  const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
-  const toggle = (id: string) =>
-    setExpanded((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const expansionKey = (id: string) => (activeHref ?? "") + ":" + id;
+  const toggle = (id: string, active: boolean) =>
+    setExpanded(prev => ({ ...prev, [expansionKey(id)]: !(prev[expansionKey(id)] ?? active) }));
 
   const entries: ReactNode[] = [];
   sections.forEach((section, idx) => {
     entries.push(
       <li key={`${section.id}-title`} className={cn("menu-title", idx !== 0 && "mt-2")}>
-        {portalMode ? section.titleBn : t(section.titleKey)}
+        {portalMode ? section.titleBn : section.id === "sec-partners" ? pick("পার্টনার", "Partner") : t(section.titleKey)}
       </li>,
     );
     for (const group of section.groups) {
       const Icon = group.icon;
-      if (group.children.length === 1) {
+      if (group.children.length === 1 && group.id !== "health-worker-mgmt") {
         const item = group.children[0]!;
         const ItemIcon = item.icon;
         entries.push(
@@ -117,7 +111,7 @@ export function AdminSidebar({ groups, pathname, onNavigate, brandHref = "/admin
         continue;
       }
       const hasActive = group.id === activeGroupId;
-      const open = hasActive || expanded.has(group.id);
+      const open = expanded[expansionKey(group.id)] ?? hasActive;
       entries.push(
         <li key={group.id} className="nav-item">
           <div
@@ -126,11 +120,11 @@ export function AdminSidebar({ groups, pathname, onNavigate, brandHref = "/admin
             aria-expanded={open}
             className={cn("nav-link", hasActive && "active")}
             title={pick(group.titleEn, group.labelBn)}
-            onClick={() => toggle(group.id)}
+            onClick={() => toggle(group.id, hasActive)}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
-                toggle(group.id);
+                toggle(group.id, hasActive);
               }
             }}
           >
@@ -144,9 +138,9 @@ export function AdminSidebar({ groups, pathname, onNavigate, brandHref = "/admin
             <ul className="nav sub-navbar-nav">
               {sectionedChildren(group.children).map((part) => (
                 <Fragment key={part.title ?? "_"}>
-                  {part.title ? (
+                  {portalMode && part.title ? (
                     <li className="sub-nav-item" role="presentation" style={{ padding: "8px 14px 2px", fontSize: 11, letterSpacing: 0.3, opacity: 0.55, fontWeight: 600 }}>
-                      {portalMode ? part.title : subHeading(part.title)}
+                      {part.title}
                     </li>
                   ) : null}
                   {part.items.map((child) => (

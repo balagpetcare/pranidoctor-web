@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useState } from "react";
 
 import { AdminErrorState } from "@/components/admin-ui/AdminErrorState";
@@ -15,7 +17,7 @@ const nextStatuses: CatalogStatus[] = ["DRAFT", "PUBLISHED", "ARCHIVED"];
 
 export function VaccinationCatalog() {
   const { data, error, reload } = useApi<Catalog>("/catalog");
-  const { msg, busy, run } = useFlash();
+  const { msg, msgKind, setMsg, busy, run } = useFlash();
   const [g, setG] = useState({ code: "", speciesCode: "", unit: "ANIMAL", nameBn: "", nameEn: "" });
   const [d, setD] = useState({ code: "", nameBn: "", nameEn: "" });
   const [link, setLink] = useState({ groupCode: "", diseaseCode: "" });
@@ -26,7 +28,7 @@ export function VaccinationCatalog() {
   return (
     <div className="space-y-6" lang="bn">
       <AdminPageHeader title="গ্রুপ ও রোগ" description="প্রজাতি/গ্রুপ (যেমন ডেইরি গরু, লেয়ার মুরগি) ও রোগের তালিকা। শুধু ‘প্রকাশিত’ গ্রুপ অ্যাপে দেখা যায়।" />
-      {msg ? <p className="rounded-lg bg-zinc-100 px-3 py-2 text-sm dark:bg-zinc-900">{msg}</p> : null}
+      <AdminToastNotice message={msg} kind={msgKind} onDismiss={() => setMsg(null)} />
 
       <AdminFormSection title="গ্রুপ">
         <AdminTable

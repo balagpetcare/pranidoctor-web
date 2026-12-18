@@ -1,5 +1,7 @@
 'use client';
 
+import { AdminErrorState } from "@/components/admin-ui/AdminErrorState";
+
 import { AdminLoadingState } from '@/components/admin-ui/AdminLoadingState';
 import { AdminPageHeader } from '@/components/admin-ui/AdminPageHeader';
 import { CircuitBadge, EnabledBadge } from './ai-admin-badges';
@@ -40,7 +42,7 @@ export function FailoverPanel() {
   }
 
   if (loading && !status) return <AdminLoadingState message="Loading failover…" />;
-  if (error) return <p className="text-red-600">{error}</p>;
+  if (error) return <AdminErrorState message={error} />;
 
   return (
     <div className="space-y-6">

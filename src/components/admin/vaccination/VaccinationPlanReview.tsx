@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { ArrowLeft, CalendarClock, ShieldCheck, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -50,7 +52,7 @@ const ENGINE_BN: Record<string, { text: string; tone: "warning" | "danger" | "in
 
 export function VaccinationPlanReview({ planId }: Readonly<{ planId: string }>) {
   const { data, error, reload } = useApi<Detail>(`/plans/${planId}`);
-  const { msg, busy, run } = useFlash();
+  const { msg, msgKind, setMsg, busy, run } = useFlash();
   const [editing, setEditing] = useState<{ id: string; mode: "date" | "remove" | "note" } | null>(null);
   const [date, setDate] = useState("");
   const [windowEnd, setWindowEnd] = useState("");
@@ -90,8 +92,8 @@ export function VaccinationPlanReview({ planId }: Readonly<{ planId: string }>) 
         description={`${subject.kind === "FLOCK" ? "ফ্লক" : "প্রাণী"} • মালিক: ${subject.customerName || "—"} • ইঞ্জিন ${plan.engineVersion} • হিসাবের তারিখ ${plan.evaluatedOnKey}`}
         actions={plan.status === "DRAFT" ? <AdminBadge variant="warning">অনুমোদনের অপেক্ষায়</AdminBadge> : plan.status === "AUTHORIZED" ? <AdminBadge variant="success">অনুমোদিত</AdminBadge> : <AdminBadge variant="neutral">বাতিল/পুরোনো সংস্করণ</AdminBadge>}
       />
-      {msg ? <p className="rounded-lg bg-zinc-100 px-3 py-2 text-sm dark:bg-zinc-900" role="status">{msg}</p> : null}
-      {!data.canApprove && draft ? <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-950/40 dark:text-amber-200">পর্যালোচনা ও অনুমোদন শুধু যাচাইকৃত ডাক্তার করতে পারেন; আপনি এখানে দেখতে পারছেন।</p> : null}
+      <AdminToastNotice message={msg} kind={msgKind} onDismiss={() => setMsg(null)} />
+      {!data.canApprove && draft ? <AdminToastNotice kind="warning" message="পর্যালোচনা ও অনুমোদন শুধু যাচাইকৃত ডাক্তার করতে পারেন; আপনি এখানে দেখতে পারছেন।" /> : null}
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-5">

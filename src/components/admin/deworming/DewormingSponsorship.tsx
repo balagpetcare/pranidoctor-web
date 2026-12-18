@@ -1,5 +1,8 @@
 "use client";
 
+
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { bnNumber } from "@/components/admin/areas/area-api";
@@ -56,7 +59,7 @@ const FILTERS: Array<{ id: Filter; label: string }> = [
 export function DewormingSponsorship() {
   const [family, setFamily] = useState("CATTLE");
   const cov = useApi<Coverage>(`/sponsorship/coverage?speciesFamily=${encodeURIComponent(family)}`);
-  const { msg, busy, run } = useFlash();
+  const { msg, msgKind, setMsg, busy, run } = useFlash();
   const [filter, setFilter] = useState<Filter>("ALL");
   const [q, setQ] = useState("");
   const [selKey, setSelKey] = useState<string | null>(null);
@@ -100,7 +103,7 @@ export function DewormingSponsorship() {
   return (
     <div className="space-y-4" lang="bn">
       <AdminPageHeader title="ব্র্যান্ড অগ্রাধিকার" description="কোন ওষুধের কোন ফর্মে কোন ব্র্যান্ড আগে সাজেস্ট হবে তা ঠিক করুন। ১ম ব্র্যান্ড দোকানে না পেলে ডাক্তার সেটি বাদ দিলে ২য়, তারপর ৩য় উঠে আসবে। শুধু যাচাইকৃত ও যোগ্য ব্র্যান্ডের মধ্যেই ক্রম কাজ করে; ডাক্তারের পেজে কোনো চিহ্ন দেখায় না।" />
-      {msg ? <p className="rounded-lg bg-zinc-100 px-3 py-2 text-sm dark:bg-zinc-900" role="status">{msg}</p> : null}
+      <AdminToastNotice message={msg} kind={msgKind} onDismiss={() => setMsg(null)} />
 
       <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="প্রজাতি">
         {cov.data.tabs.map((t) => (
@@ -381,7 +384,7 @@ function PreviewPanel({ row, family, cands, dirty }: { row: Row; family: string;
     return () => { live = false; };
   }, [base, target, group, repro, lact, gone]);
 
-  if (err) return <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{err}</p>;
+  if (err) return <AdminErrorState message={err} />;
   if (!opts) return <AdminLoadingState />;
   if (opts.groups.length === 0 || opts.targets.length === 0) return <p className="text-sm text-[var(--pd-admin-muted)]">এই ওষুধ-ফর্মের কোনো ব্র্যান্ড এই প্রজাতির গ্রুপ/টার্গেটে নিবন্ধিত নয়, তাই প্রিভিউ চালানো যাচ্ছে না।</p>;
   const sel = `${inputCls}`;
@@ -434,7 +437,7 @@ function HistoryPanel({ row, family }: { row: Row; family: string }) {
       .catch((e: unknown) => { if (live) setErr(e instanceof Error ? e.message : "ইতিহাস আনা যায়নি"); });
     return () => { live = false; };
   }, [row.genericKey, row.dosageForm, family]);
-  if (err) return <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{err}</p>;
+  if (err) return <AdminErrorState message={err} />;
   if (!items) return <AdminLoadingState />;
   if (items.length === 0) return <p className="text-sm text-[var(--pd-admin-muted)]">এই তালিকায় এখনো কোনো পরিবর্তন নথিভুক্ত নেই।</p>;
   return (

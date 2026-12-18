@@ -1,8 +1,10 @@
 "use client";
 
 import { cn } from "@/lib/cn";
+import { useCallback, useState } from "react";
 
 import { AdminBreadcrumb } from "./AdminBreadcrumb";
+import { AdminPageFrameContext } from "./AdminPageFrameContext";
 
 export type AdminWorkspaceProps = Readonly<{
   children: React.ReactNode;
@@ -21,14 +23,21 @@ export function AdminWorkspace({
   contained = true,
   portalMode = false,
 }: AdminWorkspaceProps) {
+  const [headers, setHeaders] = useState(0);
+  const registerHeader = useCallback(() => {
+    setHeaders(n => n + 1);
+    return () => setHeaders(n => n - 1);
+  }, []);
   return (
     <main id="pd-admin-workspace" className={cn("pd-content", className)}>
+      <AdminPageFrameContext.Provider value={{ pathname, portalMode, registerHeader }}>
       <div className={cn("mx-auto w-full", contained && "max-w-[1600px]")}>
-        <div className="page-title-box">
+        {(portalMode || headers === 0) && <div className="page-title-box">
           <AdminBreadcrumb pathname={pathname} portalMode={portalMode} />
-        </div>
+        </div>}
         {children}
       </div>
+      </AdminPageFrameContext.Provider>
     </main>
   );
 }

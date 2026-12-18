@@ -1,13 +1,26 @@
 "use client";
 
-import Link from "next/link";
+import { useAdminI18n } from "@/lib/admin-i18n/AdminLanguageProvider";
+import { translateDoctorCopy } from "@/components/admin/doctors/doctor-copy";
+
 import { useCallback, useEffect, useState } from "react";
+import { ClipboardCheck, FileCheck, FileText, MapPin, ShieldCheck, UserRound, Stethoscope, ChevronDown } from "lucide-react";
+import { ReviewEvidencePreview } from "./ReviewEvidencePreview";
+import { AddDoctorPractice, DoctorPracticeEditor } from "./DoctorPracticeEditor";
+import { PartnerDocumentUpload } from "./PartnerDocumentUpload";
+import { PartnerProfileDetailsEditor } from "./PartnerProfileDetailsEditor";
+import { OtherPartnerEditors } from "./OtherPartnerEditors";
+import { DoctorLocationEditor } from "./DoctorLocationEditor";
+import { PartnerCoverageEditor } from "./PartnerCoverageEditor";
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 
 import { AdminBadge, type AdminBadgeVariant } from "@/components/admin-ui/AdminBadge";
-import { AdminErrorState } from "@/components/admin-ui/AdminErrorState";
+import { DoctorErrorState as AdminErrorState } from "@/components/admin/doctors/DoctorErrorState";
 import { AdminFormSection } from "@/components/admin-ui/AdminFormSection";
 import { AdminLoadingState } from "@/components/admin-ui/AdminLoadingState";
 import { AdminPageHeader } from "@/components/admin-ui/AdminPageHeader";
+import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
+import { adminConfirm } from "@/components/admin-ui/admin-dialogs";
 import { adminFetch } from "@/lib/admin/admin-fetch";
 import { readAdminJson } from "@/lib/admin/read-admin-json";
 import { cn } from "@/lib/cn";
@@ -16,10 +29,31 @@ type Role = "DOCTOR" | "AI_TECHNICIAN" | "HEALTH_WORKER";
 type Bucket = "PENDING" | "CORRECTION" | "ACTIVE" | "REJECTED" | "SUSPENDED";
 type DocState = "MISSING" | "PENDING_REVIEW" | "APPROVED" | "REJECTED";
 type Action = "approve" | "reject" | "request_changes" | "suspend" | "reactivate";
+type PetReview = {
+  submittedAt?: string;
+  status: "PENDING_VERIFICATION" | "ACTIVE" | "SUSPENDED" | "REJECTED";
+  reviewNote: string | null;
+  practiceName: string | null;
+  practiceType: string | null;
+  practiceAddress: string | null;
+  practiceLicenseNo: string | null;
+  yearsPracticing: number | null;
+  monthlyCases: number | null;
+  experienceSummary?: string | null;
+  evidenceDocumentIds?: string[];
+  legacy: boolean;
+  history?: { action: Action; at: string; reviewerId: string | null; note: string | null }[];
+};
 
 type Detail = {
+  coverage?: {
+    pending: { id: string; areaIds: string[]; createdAt: string } | null;
+    selectedIds: string[];
+    areas: { id: string; name: string; nameBn: string | null; type: string }[];
+  };
   row: {
     id: string;
+    userId: string;
     role: Role;
     name: string;
     email: string;
@@ -44,6 +78,7 @@ type Detail = {
     originalName: string;
   }[];
   legacyDocuments: { id: string; type: string; title: string; reviewStatus: string; fileId: string; mimeType: string | null }[];
+  serviceBases: { id: string; areaId: string | null; area: { name: string; nameBn: string | null } | null; latitude: number; longitude: number; radiusKm: number; status: string; reviewNote: string | null; createdAt: string }[];
   tracks: {
     kind: "CATTLE_GOAT" | "POULTRY_DUCK" | "PET";
     status: "PENDING_VERIFICATION" | "ACTIVE" | "SUSPENDED" | "REJECTED";
@@ -54,12 +89,13 @@ type Detail = {
     practiceAddress: string | null;
     practiceLicenseNo: string | null;
     petSpecies?: string[];
+    petReviews?: Record<string, PetReview>;
     yearsPracticing: number | null;
     monthlyCases: number | null;
   }[];
 };
 
-const PET_SPECIES_LABEL: Record<string, string> = { cat: "বিড়াল", dog: "কুকুর", bird: "পাখি", other_pet: "অন্যান্য পোষা প্রাণী" };
+const PET_SPECIES_LABEL: Record<string, string> = { cat: "বিড়াল", dog: "কুকুর", rabbit: "খরগোশ", bird: "পাখি", reptile: "সরীসৃপ", other_pet: "অন্যান্য পোষা প্রাণী" };
 
 const TRACK_LABEL: Record<string, string> = {
   CATTLE_GOAT: "গরু-ছাগল",
@@ -95,7 +131,7 @@ const DOC_STATE: Record<DocState, { label: string; variant: AdminBadgeVariant }>
   MISSING: { label: "জমা হয়নি", variant: "danger" },
   PENDING_REVIEW: { label: "যাচাই বাকি", variant: "warning" },
   APPROVED: { label: "গৃহীত", variant: "success" },
-  REJECTED: { label: "বাতিল", variant: "danger" },
+  REJECTED: { label: "প্রত্যাখ্যাত", variant: "danger" },
 };
 const ACTION_LABEL: Record<Action, string> = {
   approve: "অনুমোদন দিন",
@@ -140,53 +176,77 @@ function actionsFor(b: Bucket): Action[] {
   }
 }
 
-const fileUrl = (id: string) => `/api/admin/uploads/${id}`;
-
 function Preview({ fileId, mime, name }: { fileId: string; mime: string | null; name: string }) {
-  const isImage = mime?.startsWith("image/");
-  return (
-    <a href={fileUrl(fileId)} target="_blank" rel="noreferrer" className="block">
-      {isImage ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={fileUrl(fileId)}
-          alt={name}
-          className="h-40 w-full rounded-lg border border-zinc-200 object-cover dark:border-zinc-700"
-        />
-      ) : (
-        <div className="flex h-40 w-full items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 text-sm text-zinc-600 dark:border-zinc-700 dark:bg-zinc-900">
-          {mime === "application/pdf" ? "PDF খুলুন" : "ফাইল খুলুন"}
-        </div>
-      )}
-    </a>
-  );
+  return <ReviewEvidencePreview fileId={fileId} mime={mime} name={name} />;
 }
 
-export function PartnerApplicationDetail({ role, id }: { role: string; id: string }) {
+function PracticeDisclosure({ id, title, badge, children }: {
+  id: string; title: string; badge?: React.ReactNode; children: React.ReactNode;
+}) {
+  return <details id={id} className="scroll-mt-24 rounded-xl border border-[var(--pd-admin-border)] bg-[var(--pd-admin-surface)]">
+    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 [&::-webkit-details-marker]:hidden">
+      <span className="flex min-w-0 flex-wrap items-center gap-3 font-semibold">{title}{badge}</span>
+      <ChevronDown size={18} className="shrink-0 text-[var(--pd-admin-muted)]" aria-hidden />
+    </summary>
+    <div className="space-y-4 border-t border-[var(--pd-admin-border)] p-4">{children}</div>
+  </details>;
+}
+
+export type PartnerReviewSection = "application" | "practice" | "locations" | "documents" | "decision" | "activity" | "coverage";
+
+export function PartnerApplicationDetail({ role, id, section, onUpdated }: {
+  role: string; id: string; section?: PartnerReviewSection; onUpdated?: () => void;
+}) {
+  const { lang, pick, n } = useAdminI18n();
+  const tr = useCallback((text: string) => translateDoctorCopy(text, lang), [lang]);
   const [data, setData] = useState<Detail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [success, setSuccess] = useState(false);
   const [docNote, setDocNote] = useState<Record<string, string>>({});
   const [trackNote, setTrackNote] = useState<Record<string, string>>({});
+  const [coverageNote, setCoverageNote] = useState("");
 
   const load = useCallback(async () => {
     setError(null);
     try {
       setData(await readAdminJson<Detail>(await adminFetch(`/api/admin/partner-verifications/${role}/${id}`)));
+      return true;
     } catch (e) {
-      setError(e instanceof Error ? e.message : "তথ্য লোড করা যায়নি");
+      setError(e instanceof Error ? e.message : tr("তথ্য লোড করা যায়নি"));
+      return false;
     }
-  }, [role, id]);
+  }, [role, id, tr]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
+  useEffect(() => {
+    if (!data || section !== "practice") return;
+    const hash = window.location.hash;
+    if (/^#pet-species-(cat|dog|rabbit|bird|reptile|other_pet)$/.test(hash)) {
+      const target = document.getElementById(hash.slice(1));
+      for (let node: HTMLElement | null = target; node; node = node.parentElement) {
+        if (node instanceof HTMLDetailsElement) node.open = true;
+      }
+      target?.scrollIntoView({ block: "start" });
+    }
+  }, [data, section]);
+
   async function post(url: string, body: unknown, after?: () => void) {
+    const action = (body as { action?: string }).action;
+    if ((action === "reject" || action === "suspend") && !await adminConfirm({
+      message: action === "reject" ? pick("এই আবেদন বা নথি প্রত্যাখ্যান করবেন?", "Reject this application or document?") : pick("এটি স্থগিত করবেন?", "Suspend this item?"),
+      title: pick("সিদ্ধান্ত নিশ্চিত করুন", "Confirm decision"),
+      confirmLabel: pick("নিশ্চিত করুন", "Confirm"),
+      cancelLabel: pick("বাতিল", "Cancel"), danger: true,
+    })) return;
     setBusy(true);
     setMsg(null);
+    setSuccess(false);
     try {
       await readAdminJson(
         await adminFetch(url, {
@@ -196,9 +256,9 @@ export function PartnerApplicationDetail({ role, id }: { role: string; id: strin
         }),
       );
       after?.();
-      await load();
+      if (await load()) { setSuccess(true); onUpdated?.(); }
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : "কাজটি সম্পন্ন হয়নি");
+      setMsg(e instanceof Error ? e.message : tr("কাজটি সম্পন্ন হয়নি"));
     } finally {
       setBusy(false);
     }
@@ -206,7 +266,7 @@ export function PartnerApplicationDetail({ role, id }: { role: string; id: strin
 
   const decide = (action: Action) => {
     if ((action === "reject" || action === "request_changes") && !note.trim()) {
-      setMsg("কারণ বা কী কী কাগজ/সংশোধন লাগবে তা লিখুন। আবেদনকারী এটি দেখতে পাবেন।");
+      setMsg(tr("কারণ বা কী কী কাগজ/সংশোধন লাগবে তা লিখুন। আবেদনকারী এটি দেখতে পাবেন।"));
       return;
     }
     void post(
@@ -219,247 +279,325 @@ export function PartnerApplicationDetail({ role, id }: { role: string; id: strin
   const decideDoc = (docId: string, action: "approve" | "reject") => {
     const n = docNote[docId]?.trim();
     if (action === "reject" && !n) {
-      setMsg("ডকুমেন্ট বাতিলের কারণ লিখুন।");
+      setMsg(tr("ডকুমেন্ট বাতিলের কারণ লিখুন।"));
       return;
     }
     void post(`/api/admin/partner-documents/${docId}/decision`, { action, ...(n ? { note: n } : {}) });
   };
 
-  const decideTrack = (kind: string, action: Action) => {
-    const n = trackNote[kind]?.trim();
+  const decideTrack = (kind: string, action: Action, species?: string) => {
+    const n = trackNote[species ?? kind]?.trim();
     if ((action === "reject" || action === "request_changes") && !n) {
-      setMsg("ট্র্যাকের সিদ্ধান্তে কারণ বা নির্দেশনা লিখুন।");
+      setMsg(tr("ট্র্যাকের সিদ্ধান্তে কারণ বা নির্দেশনা লিখুন।"));
       return;
     }
     void post(`/api/admin/partner-verifications/${role}/${id}/tracks/${kind}/decision`, {
       action,
+      ...(species ? { species } : {}),
       ...(n ? { note: n } : {}),
     });
   };
 
   if (error) return <AdminErrorState message={error} onRetry={() => void load()} />;
-  if (!data) return <AdminLoadingState message="আবেদন লোড হচ্ছে…" />;
+  if (!data) return <AdminLoadingState message={tr("আবেদন লোড হচ্ছে…")} />;
 
   const { row } = data;
   const b = BUCKET[row.bucket];
-
-  return (
-    <div className="space-y-6" lang="bn">
-      <Link
-        href={`/admin/partner-verifications?role=${row.role}`}
-        className="text-sm text-emerald-700 hover:underline dark:text-emerald-400"
-      >
-        ← ভেরিফিকেশন তালিকা
-      </Link>
-      <AdminPageHeader
-        title={row.name}
-        description={`${ROLE_LABEL[row.role]} · ${row.email}${row.phone ? ` · ${row.phone}` : ""} · আবেদন ${new Date(row.submittedAt).toLocaleString("bn-BD")}`}
-        actions={<AdminBadge variant={b.variant}>{b.label}</AdminBadge>}
-      />
-
-      <AdminFormSection title="আবেদনের তথ্য" description="আবেদনকারীর দেওয়া পেশাগত তথ্য">
-        <dl className="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
-          {row.details.map((d) => (
-            <div key={d.label}>
-              <dt className="text-xs text-zinc-500">{d.label}</dt>
-              <dd className="whitespace-pre-wrap">{d.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </AdminFormSection>
-
-      {data.tracks.length > 0 ? (
-        <AdminFormSection
-          title="প্র্যাকটিস ট্র্যাক"
-          description="গরু-ছাগল ও হাঁস-মুরগি ডাক্তারের মূল অনুমোদনের সাথে সক্রিয় হয়। পোষা প্রাণীর জন্য আলাদা সিদ্ধান্ত লাগে।"
-        >
-          <div className="space-y-4">
-            {data.tracks.map((t) => (
-              <div key={t.kind} className="rounded-xl border border-zinc-200 p-3 dark:border-zinc-800">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-medium">{TRACK_LABEL[t.kind]}</span>
-                  <AdminBadge variant={TRACK_STATUS[t.status]?.variant ?? "neutral"}>
-                    {t.needsCorrection ? "সংশোধন চাওয়া হয়েছে" : (TRACK_STATUS[t.status]?.label ?? t.status)}
-                  </AdminBadge>
-                </div>
-                {t.kind === "PET" ? (
-                  <dl className="mt-2 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
-                    {[
-                      ["প্র্যাকটিসের নাম", t.practiceName],
-                      ["ধরন", t.practiceType ? (PRACTICE_TYPE[t.practiceType] ?? t.practiceType) : null],
-                      ["ঠিকানা", t.practiceAddress],
-                      ["লাইসেন্স/নিবন্ধন নম্বর", t.practiceLicenseNo],
-                      ["যে পোষা প্রাণীর চিকিৎসা করেন", (t.petSpecies ?? []).map((x) => PET_SPECIES_LABEL[x] ?? x).join(", ")],
-                      ["কত বছর ধরে", t.yearsPracticing],
-                      ["মাসে গড় কেস", t.monthlyCases],
-                    ]
-                      .filter(([, v]) => v !== null && v !== undefined && v !== "")
-                      .map(([k, v]) => (
-                        <div key={String(k)}>
-                          <dt className="text-xs text-zinc-500">{k}</dt>
-                          <dd>{String(v)}</dd>
-                        </div>
-                      ))}
-                  </dl>
-                ) : null}
-                {t.reviewNote ? (
-                  <p className="mt-2 text-sm text-amber-900 dark:text-amber-200">মন্তব্য: {t.reviewNote}</p>
-                ) : null}
-                <input
-                  className="mt-2 w-full rounded-md border border-zinc-300 px-2 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-950"
-                  placeholder="মন্তব্য (প্রত্যাখ্যান বা সংশোধনে বাধ্যতামূলক)"
-                  value={trackNote[t.kind] ?? ""}
-                  onChange={(e) => setTrackNote((m) => ({ ...m, [t.kind]: e.target.value }))}
-                />
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {(t.status === "PENDING_VERIFICATION"
-                    ? (["approve", "request_changes", "reject"] as Action[])
-                    : t.status === "ACTIVE"
-                      ? (["suspend"] as Action[])
-                      : t.status === "SUSPENDED"
-                        ? (["reactivate"] as Action[])
-                        : (["approve"] as Action[])
-                  ).map((a) => (
-                    <button
-                      key={a}
-                      type="button"
-                      disabled={busy}
-                      onClick={() => decideTrack(t.kind, a)}
-                      className={cn(
-                        "rounded-md px-3 py-1 text-xs font-medium text-white disabled:opacity-50",
-                        a === "approve" || a === "reactivate"
-                          ? "bg-emerald-600"
-                          : a === "reject"
-                            ? "bg-red-600"
-                            : "bg-zinc-700",
-                      )}
-                    >
-                      {ACTION_LABEL[a]}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </AdminFormSection>
-      ) : null}
-
-      <AdminFormSection title="ডকুমেন্ট চেকলিস্ট" description="* চিহ্নিতগুলো বাধ্যতামূলক">
-        <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
-          {data.checklist.map((c) => (
-            <li key={c.type} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
-              <div>
-                <span className="font-medium">
-                  {c.labelBn}
-                  {c.required ? " *" : ""}
-                </span>
-                <span className="ml-2 text-xs text-zinc-500">{c.hintBn}</span>
-              </div>
-              <AdminBadge variant={DOC_STATE[c.state].variant}>
-                {DOC_STATE[c.state].label}
-                {c.count > 1 ? ` (${c.count})` : ""}
-              </AdminBadge>
-            </li>
-          ))}
-        </ul>
-      </AdminFormSection>
-
-      <AdminFormSection title="জমা দেওয়া ডকুমেন্ট" description={`মোট ${data.documents.length}টি`}>
-        {data.documents.length === 0 ? (
-          <p className="text-sm text-zinc-500">এখনো কোনো ডকুমেন্ট জমা হয়নি।</p>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {data.documents.map((d) => (
-              <div key={d.id} className="space-y-2 rounded-xl border border-zinc-200 p-3 dark:border-zinc-800">
-                <Preview fileId={d.fileId} mime={d.mimeType} name={d.originalName} />
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-medium">{TYPE_LABEL[d.type] ?? d.type}</span>
-                  <AdminBadge variant={DOC_STATE[d.reviewStatus].variant}>{DOC_STATE[d.reviewStatus].label}</AdminBadge>
-                </div>
-                <p className="truncate text-xs text-zinc-500">
-                  {d.originalName} · {new Date(d.createdAt).toLocaleDateString("bn-BD")}
-                </p>
-                {d.reviewNote ? <p className="text-xs text-red-700 dark:text-red-300">{d.reviewNote}</p> : null}
-                <input
-                  className="w-full rounded-md border border-zinc-300 px-2 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-950"
-                  placeholder="বাতিলের কারণ (বাতিল করলে বাধ্যতামূলক)"
-                  value={docNote[d.id] ?? ""}
-                  onChange={(e) => setDocNote((m) => ({ ...m, [d.id]: e.target.value }))}
-                />
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    disabled={busy}
-                    className="rounded-md bg-emerald-600 px-2 py-1 text-xs font-medium text-white disabled:opacity-50"
-                    onClick={() => decideDoc(d.id, "approve")}
-                  >
-                    গ্রহণ
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    className="rounded-md bg-red-600 px-2 py-1 text-xs font-medium text-white disabled:opacity-50"
-                    onClick={() => decideDoc(d.id, "reject")}
-                  >
-                    বাতিল
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </AdminFormSection>
-
-      {data.legacyDocuments.length > 0 ? (
-        <AdminFormSection title="আগের আবেদন প্রক্রিয়ার ডকুমেন্ট" description="এআই টেকনিশিয়ানের আগের আবেদন থেকে (শুধু দেখার জন্য)">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {data.legacyDocuments.map((d) => (
-              <div key={d.id} className="space-y-2 rounded-xl border border-zinc-200 p-3 dark:border-zinc-800">
-                <Preview fileId={d.fileId} mime={d.mimeType} name={d.title} />
-                <div className="text-sm font-medium">{TYPE_LABEL[d.type] ?? d.title}</div>
-                <AdminBadge variant="neutral">{d.reviewStatus}</AdminBadge>
-              </div>
-            ))}
-          </div>
-        </AdminFormSection>
-      ) : null}
-
-      <AdminFormSection title="সিদ্ধান্ত" description="সংশোধন বা প্রত্যাখ্যানে লেখা মন্তব্য আবেদনকারী অ্যাপে লগইন করে দেখবেন।">
-        {row.reviewNote ? (
-          <p className="mb-3 rounded-md bg-amber-50 p-2 text-sm text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">
-            <span className="font-medium">সর্বশেষ মন্তব্য: </span>
-            {row.reviewNote}
-          </p>
-        ) : null}
-        <textarea
-          className="h-24 w-full rounded-lg border border-zinc-300 p-2 text-sm dark:border-zinc-600 dark:bg-zinc-950"
-          maxLength={1000}
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          placeholder="মন্তব্য — যেমন: এনআইডির পিছনের পাশ স্পষ্ট নয়, বিভিসি সনদ যোগ করুন"
-        />
-        {msg ? <p className="mt-2 text-sm text-red-600">{msg}</p> : null}
-        <div className="mt-3 flex flex-wrap gap-2">
-          {actionsFor(row.bucket).map((a) => (
-            <button
-              key={a}
-              type="button"
-              disabled={busy}
-              onClick={() => decide(a)}
-              className={cn(
-                "rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50",
-                a === "approve" || a === "reactivate"
-                  ? "bg-emerald-600 hover:bg-emerald-700"
-                  : a === "reject"
-                    ? "bg-red-600 hover:bg-red-700"
-                    : "bg-zinc-700 hover:bg-zinc-800",
-              )}
-            >
-              {ACTION_LABEL[a]}
-            </button>
-          ))}
-        </div>
-      </AdminFormSection>
+  const sections = [
+    { id: "application", label: pick("আবেদন", "Application") },
+    { id: "practice", label: pick("কাজের ক্ষেত্র", "Practice") },
+    { id: "coverage", label: pick("সার্ভিস কভারেজ", "Service coverage") },
+    { id: "documents", label: pick("ডকুমেন্ট", "Documents") },
+    { id: "decision", label: pick("সিদ্ধান্ত", "Decision") },
+  ];
+  const visible = (name: PartnerReviewSection) => !section || section === name;
+  const fieldClass = "block w-full rounded-lg border border-[var(--pd-admin-border)] bg-[var(--pd-admin-surface)] px-3 py-2 text-sm text-[var(--pd-admin-app-fg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pd-admin-primary)] disabled:opacity-60";
+  const muted = "text-sm text-[var(--pd-admin-muted)]";
+  const pending = data.checklist.filter((c) => c.state === "PENDING_REVIEW").length;
+  const missing = data.checklist.filter((c) => c.required && c.state === "MISSING").length;
+  const approved = data.checklist.filter((c) => c.state === "APPROVED").length;
+  const noteField = (key: string, label: string) => (
+    <label className="mt-3 block space-y-1 text-sm">
+      <span className="font-medium">{label}</span>
+      <input className={fieldClass} value={trackNote[key] ?? ""} disabled={busy}
+        onChange={(e) => setTrackNote((m) => ({ ...m, [key]: e.target.value }))} />
+    </label>
+  );
+  const actionButtons = (actions: Action[], run: (a: Action) => void) => (
+    <div className="mt-3 flex flex-wrap gap-2">
+      {actions.map((a) => <AdminActionButton key={a} disabled={busy}
+        variant={a === "approve" || a === "reactivate" ? "primary" : a === "reject" ? "danger" : "secondary"}
+        onClick={() => run(a)}>{tr(ACTION_LABEL[a])}</AdminActionButton>)}
     </div>
   );
+  const trackActions = (status: string): Action[] => status === "PENDING_VERIFICATION"
+    ? ["approve", "request_changes", "reject"] : status === "ACTIVE" ? ["suspend"]
+      : status === "SUSPENDED" ? ["reactivate"] : ["approve"];
+  const itemClass = "rounded-xl border border-[var(--pd-admin-border)] bg-[var(--pd-admin-surface)] p-4";
+  const facts = (entries: [string, string | number | null | undefined][]) => (
+    <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
+      {entries.map(([label, value]) => <div key={label} className="min-w-0">
+        <dt className={muted}>{label}</dt><dd className="mt-1 whitespace-pre-wrap break-words font-medium">{value ?? "—"}</dd>
+      </div>)}
+    </dl>
+  );
+  const evidenceCards = (ids: string[] | undefined) => {
+    const docs = (ids ?? []).map(docId => data.documents.find(d => d.id === docId)).filter(
+      (d): d is Detail["documents"][number] => !!d,
+    );
+    return <div className="space-y-3">
+      <h4 className="font-semibold">{pick("সংযুক্ত প্রমাণপত্র", "Attached evidence")}</h4>
+      {!docs.length ? <p className={muted}>{pick("সংযুক্ত নথি পাওয়া যায়নি।", "No linked documents available.")}</p> :
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{docs.map(d => <div key={d.id} className={itemClass + " space-y-2"}>
+          <Preview fileId={d.fileId} mime={d.mimeType} name={d.originalName} />
+          <p className="break-words text-sm font-medium">{tr(TYPE_LABEL[d.type] ?? d.type)}</p>
+          <p className={"break-all " + muted}>{d.originalName}</p>
+          <AdminBadge variant={DOC_STATE[d.reviewStatus].variant}>{tr(DOC_STATE[d.reviewStatus].label)}</AdminBadge>
+          {d.reviewNote && <p className={muted}>{d.reviewNote}</p>}
+          {d.reviewStatus === "PENDING_REVIEW" && <>
+            <label className="block space-y-1 text-sm"><span>{pick("বাতিলের কারণ", "Reason for rejection")}</span>
+              <input className={fieldClass} value={docNote[d.id] ?? ""} disabled={busy}
+                onChange={e => setDocNote(m => ({ ...m, [d.id]: e.target.value }))} />
+            </label>
+            <div className="flex flex-wrap gap-2">
+              <AdminActionButton disabled={busy} variant="secondary" onClick={() => decideDoc(d.id, "approve")}>{pick("নথি গ্রহণ", "Approve document")}</AdminActionButton>
+              <AdminActionButton disabled={busy} variant="danger" onClick={() => decideDoc(d.id, "reject")}>{pick("নথি প্রত্যাখ্যান", "Reject document")}</AdminActionButton>
+            </div>
+          </>}
+        </div>)}</div>}
+    </div>;
+  };
+  const trackDecision = (kind: string, status: string, species?: string) => <>
+    {noteField(species ?? kind, pick("সিদ্ধান্তের কারণ বা সংশোধনের নির্দেশনা", "Decision reason or correction instructions"))}
+    <div className="mt-3 flex flex-wrap gap-2">{trackActions(status).map(action =>
+      <AdminActionButton key={action} disabled={busy} variant={action === "approve" || action === "reactivate" ? "primary" : action === "reject" ? "danger" : "secondary"}
+        onClick={() => decideTrack(kind, action, species)}>
+        {action === "request_changes" ? pick("সংশোধন ও পুনরায় জমার অনুরোধ", "Request changes and resubmission") : tr(ACTION_LABEL[action])}
+      </AdminActionButton>)}</div>
+  </>;
+  return <div className="w-full min-w-0 space-y-5" lang={lang}>
+    {!section && <>
+    <AdminPageHeader className="mb-0" title={pick("আবেদন যাচাই", "Application review")}
+      description={pick("পরিচয়, পেশাগত যোগ্যতা ও সেবার তথ্য যাচাই করুন।", "Review identity, credentials and service information.")}
+      actions={<AdminBadge variant={b.variant}>{tr(b.label)}</AdminBadge>} />
+    <section className="rounded-xl border border-[var(--pd-admin-border)] bg-[var(--pd-admin-surface)] p-4 shadow-sm sm:p-6">
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex min-w-0 items-center gap-4">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[var(--pd-admin-primary-soft)] text-[var(--pd-admin-primary)]">
+            <UserRound size={30} aria-hidden />
+          </div>
+          <div className="min-w-0">
+            <h2 className="break-words text-xl font-semibold">{row.name}</h2>
+            <p className={muted}>{tr(ROLE_LABEL[row.role])}</p>
+          </div>
+        </div>
+        <div className="min-w-0 space-y-1 break-words">
+          <p className={muted}>{pick("যোগাযোগ", "Contact")}</p>
+          <p>{row.email || "—"}{row.phone ? " · " + row.phone : ""}</p>
+        </div>
+        <div><p className={muted}>{pick("আবেদনের সময়", "Submitted")}</p>
+          <p className="font-medium">{new Date(row.submittedAt).toLocaleString(lang === "bn" ? "bn-BD" : "en-GB")}</p>
+        </div>
+      </div>
+    </section>
+    <div className="grid gap-3 sm:grid-cols-3">
+      {[
+        [pick("গৃহীত নথির ধরন", "Approved document types"), approved],
+        [pick("যাচাই বাকি", "Awaiting review"), pending],
+        [pick("বাধ্যতামূলক নথি অনুপস্থিত", "Required types missing"), missing],
+      ].map(([label, value]) => <div key={String(label)} className={itemClass}>
+        <p className={muted}>{label}</p><p className="mt-1 text-2xl font-semibold">{n(Number(value))}</p>
+      </div>)}
+    </div>
+    <nav aria-label={pick("আবেদনের বিভাগ", "Review sections")}
+      className="flex flex-wrap gap-2 border-b border-[var(--pd-admin-border)] pb-3">
+      {sections.map((s) => <a key={s.id} href={"#" + s.id}
+        className="rounded-lg border border-[var(--pd-admin-border)] bg-[var(--pd-admin-surface)] px-4 py-2 text-sm font-medium hover:underline">{s.label}</a>)}
+    </nav></>}
+    {visible("coverage") && data.coverage && <div id="coverage" className="scroll-mt-24"><AdminFormSection
+      title={pick("সার্ভিস কভারেজ", "Service coverage")}
+      description={pick("অনুমোদিত এলাকা এবং পরিবর্তনের আবেদন যাচাই করুন।", "Review current coverage and requested changes.")}>
+      {[
+        { label: pick("বর্তমান কভারেজ", "Current coverage"), ids: data.coverage.selectedIds },
+        ...(data.coverage.pending ? [{ label: pick("প্রস্তাবিত কভারেজ", "Requested coverage"), ids: data.coverage.pending.areaIds }] : []),
+      ].map((group) => <div key={group.label} className="space-y-2">
+        <h3 className="font-semibold">{group.label}</h3>
+        {group.ids.length ? <ul className="flex flex-wrap gap-2">{group.ids.map((id) => {
+          const area = data.coverage?.areas.find((a) => a.id === id);
+          return <li key={id} className="rounded-lg border border-[var(--pd-admin-border)] px-3 py-2 text-sm">
+            {area ? (lang === "bn" ? area.nameBn ?? area.name : area.name) : id}
+            {area && <span className="ml-2 text-[var(--pd-admin-muted)]">{area.type === "DISTRICT" ? pick("জেলা", "District") :
+              area.type === "UPAZILA" ? pick("উপজেলা", "Upazila") : area.type === "UNION" ? pick("ইউনিয়ন", "Union") : area.type}</span>}
+          </li>;
+        })}</ul> : <p className="text-sm text-[var(--pd-admin-muted)]">—</p>}
+      </div>)}
+      <PartnerCoverageEditor key={data.coverage.selectedIds.join(",")} role={row.role} id={id}
+        selectedIds={data.coverage.selectedIds} areas={data.coverage.areas} onSaved={load} />
+      {data.coverage.pending && <>
+        <label className="block space-y-1 text-sm"><span>{pick("সিদ্ধান্তের কারণ", "Decision reason")}</span>
+          <input className={fieldClass} value={coverageNote} onChange={(e) => setCoverageNote(e.target.value)} disabled={busy} />
+        </label>
+        {actionButtons(["approve", "request_changes", "reject"], (action) => {
+          const requestId = data.coverage?.pending?.id;
+          if (!requestId) return;
+          if (action !== "approve" && !coverageNote.trim()) { setMsg(tr("সিদ্ধান্তের কারণ লিখুন।")); return; }
+          void post("/api/admin/partner-verifications/" + role + "/" + id + "/coverage/" + requestId + "/decision",
+            { action, ...(coverageNote.trim() ? { note: coverageNote.trim() } : {}) }, () => setCoverageNote(""));
+        })}
+      </>}
+    </AdminFormSection></div>}
+    {visible("application") && <div id="application" className="scroll-mt-24">
+      <AdminFormSection title={<span className="flex items-center gap-2"><ClipboardCheck size={19} />{tr("আবেদনের তথ্য")}</span>}
+        description={tr("আবেদনকারীর দেওয়া পেশাগত তথ্য")}>
+        {role === "DOCTOR" && <AdminActionButton href={`/admin/doctors/${id}/edit`} variant="secondary">
+          {pick("প্রোফাইল ও ফি সম্পাদনা", "Edit profile and fees")}</AdminActionButton>}
+        {(role === "AI_TECHNICIAN" || role === "HEALTH_WORKER") && <OtherPartnerEditors role={role} id={id} onSaved={load} />}
+        <PartnerProfileDetailsEditor userId={row.userId} onSaved={load} />
+        {row.details.length ? facts(row.details.map((d) => [tr(d.label), d.value]))
+          : <p className={muted}>{pick("পেশাগত তথ্য নেই।", "No professional details provided.")}</p>}
+      </AdminFormSection>
+    </div>}
+    {(visible("practice") || visible("locations")) && <div id="practice" className="scroll-mt-24 space-y-5">
+      {visible("locations") && role === "DOCTOR" && <AdminFormSection
+        title={<span className="flex items-center gap-2"><MapPin size={19} />{tr("হোম ভিজিটের সেবা-লোকেশন")}</span>}
+        description={tr("স্থানাঙ্ক ব্যক্তিগত। অবস্থান ও ব্যাসার্ধ যাচাই করে সিদ্ধান্ত দিন।")}>
+        <div className="grid gap-4 lg:grid-cols-2">{data.serviceBases.map((base) => <div key={base.id} className={itemClass}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-semibold">{tr("ব্যাসার্ধ")} {n(base.radiusKm)} {tr("কিমি")}</span>
+            <AdminBadge variant={TRACK_STATUS[base.status]?.variant ?? "neutral"}>{tr(TRACK_STATUS[base.status]?.label ?? base.status)}</AdminBadge>
+          </div>
+          <p className="mt-2">{(lang === "bn" ? base.area?.nameBn ?? base.area?.name : base.area?.name) ?? tr("আগের অবস্থান")}</p>
+          <details className={"mt-2 " + muted}><summary className="cursor-pointer">{tr("ব্যক্তিগত স্থানাঙ্ক")}</summary>
+            <p className="break-all">{base.latitude}, {base.longitude}</p>
+          </details>
+          <p className={"mt-2 " + muted}>{new Date(base.createdAt).toLocaleString(lang === "bn" ? "bn-BD" : "en-GB")}</p>
+          {base.reviewNote && <p className="mt-2 text-sm">{base.reviewNote}</p>}
+          {(base.status === "ACTIVE" || base.status === "PENDING_VERIFICATION") &&
+            <DoctorLocationEditor doctorId={id} initial={base} onSaved={load} />}
+          {(base.status === "PENDING_VERIFICATION" || base.status === "ACTIVE") && <>
+            {noteField(base.id, tr("সিদ্ধান্তের কারণ"))}
+            {actionButtons(base.status === "ACTIVE" ? ["suspend"] : ["approve", "reject"], (action) => {
+              const note = trackNote[base.id]?.trim();
+              if (action !== "approve" && !note) { setMsg(tr("সিদ্ধান্তের কারণ লিখুন।")); return; }
+              void post("/api/admin/partner-verifications/" + role + "/" + id + "/service-bases/" + base.id + "/decision",
+                { action, ...(note ? { note } : {}) });
+            })}
+          </>}
+        </div>)}</div>
+        <DoctorLocationEditor doctorId={id} onSaved={load} />
+      </AdminFormSection>}
+      {visible("practice") && role === "DOCTOR" && <AdminFormSection
+        title={<span className="flex items-center gap-2"><Stethoscope size={19} />{tr("প্র্যাকটিস ট্র্যাক")}</span>}
+        description={pick("বিভাগ খুলে তথ্য, প্রমাণপত্র ও সিদ্ধান্ত দেখুন।", "Expand a section to review details, evidence and decisions.")}>
+        <div className="space-y-3">{data.tracks.map((t) => t.kind === "PET"
+          ? <PracticeDisclosure key={t.kind} id="practice-pets" title={tr(TRACK_LABEL.PET)}
+              badge={<span className={muted}>{pick("প্রজাতিভিত্তিক", "By species")} · {n(Object.keys(t.petReviews ?? {}).length)}</span>}>
+            {Object.entries(t.petReviews ?? {}).map(([species, r]) => <PracticeDisclosure key={species}
+              id={"pet-species-" + species} title={tr(PET_SPECIES_LABEL[species] ?? species)}
+              badge={<AdminBadge variant={TRACK_STATUS[r.status]?.variant ?? "neutral"}>{r.status === "PENDING_VERIFICATION" && r.reviewNote ? pick("সংশোধন চাওয়া হয়েছে", "Changes requested") : tr(TRACK_STATUS[r.status]?.label ?? r.status)}</AdminBadge>}>
+            {facts([[tr("প্র্যাকটিসের নাম"), r.practiceName], [tr("ধরন"), r.practiceType ? tr(PRACTICE_TYPE[r.practiceType] ?? r.practiceType) : null],
+              [tr("ঠিকানা"), r.practiceAddress], [tr("লাইসেন্স"), r.practiceLicenseNo],
+              [tr("অভিজ্ঞতা (বছর)"), r.yearsPracticing], [tr("মাসিক কেস"), r.monthlyCases],
+              [tr("প্রজাতির অভিজ্ঞতার বিবরণ"), r.experienceSummary],
+              [tr("সিদ্ধান্তের মন্তব্য"), r.reviewNote]])}
+            <DoctorPracticeEditor key={species + ":" + (r.submittedAt ?? "")} doctorId={id} kind="PET" species={species}
+              initial={r} documents={data.documents} onSaved={load} />
+            {evidenceCards(r.evidenceDocumentIds)}
+            {r.legacy && <p className={"mt-3 " + muted}>{tr("পুরোনো যৌথ আবেদন থেকে এসেছে। প্রজাতির প্রমাণ যাচাই করুন।")}</p>}
+            {!!r.history?.length && <details className={"mt-3 " + muted}><summary className="cursor-pointer">{tr("সিদ্ধান্তের ইতিহাস")}</summary>
+              <ul className="space-y-1">{r.history.map((event, index) => <li key={event.at + index}>
+                {tr(ACTION_LABEL[event.action])} · {new Date(event.at).toLocaleString(lang === "bn" ? "bn-BD" : "en-GB")}
+                {event.reviewerId ? " · " + event.reviewerId : ""}{event.note ? " · " + event.note : ""}
+              </li>)}</ul>
+            </details>}
+            {trackDecision("PET", r.status, species)}
+          </PracticeDisclosure>)}
+            {!Object.keys(t.petReviews ?? {}).length && <p className={muted}>{pick("কোনো প্রজাতির আবেদন নেই।", "No species applications.")}</p>}
+          </PracticeDisclosure>
+          : <PracticeDisclosure key={t.kind} id={"practice-" + t.kind} title={tr(TRACK_LABEL[t.kind])}
+              badge={<AdminBadge variant={TRACK_STATUS[t.status]?.variant ?? "neutral"}>{t.needsCorrection ? tr("সংশোধন চাওয়া হয়েছে") : tr(TRACK_STATUS[t.status]?.label ?? t.status)}</AdminBadge>}>
+            {t.reviewNote && <p className={"mt-2 " + muted}>{t.reviewNote}</p>}
+            <DoctorPracticeEditor doctorId={id} kind={t.kind} initial={t} documents={data.documents} onSaved={load} />
+            <p className={muted}>{pick("সাধারণ নথিগুলো প্রোফাইলের সঙ্গে জমা দেওয়া হয়েছে। এই ট্র্যাকের সঙ্গে আলাদা নথি সংযুক্ত নেই।", "These general documents belong to the profile. This track has no separate document links.")}</p>
+            {evidenceCards(data.documents.filter(d => ["BVC_CERTIFICATE", "DEGREE_CERTIFICATE", "EXPERIENCE_PROOF"].includes(d.type)).map(d => d.id))}
+            {trackDecision(t.kind, t.status)}
+          </PracticeDisclosure>)}</div>
+        <AddDoctorPractice doctorId={id} tracks={data.tracks} documents={data.documents} onSaved={load} />
+        {data.tracks.some((t) => t.kind === "PET" && !Object.keys(t.petReviews ?? {}).length) &&
+          <p className={muted}>{tr("কোনো প্রজাতির আবেদন নেই।")}</p>}
+      </AdminFormSection>}
+      {((section === "practice" && !data.tracks.length) || (section === "locations" && !data.serviceBases?.length) ||
+        (!section && !data.tracks.length && !data.serviceBases?.length)) && <AdminFormSection
+        title={section === "locations" ? pick("হোম ভিজিটের অবস্থান", "Home visit locations") : pick("কাজের ক্ষেত্র", "Practice areas")}>
+        <p className={muted}>{pick("কাজের ক্ষেত্র বা হোম ভিজিট লোকেশন জমা হয়নি।", "No practice areas or home visit locations submitted.")}</p>
+      </AdminFormSection>}
+    </div>}
+    {visible("documents") && <div id="documents" className="scroll-mt-24 space-y-5">
+      <PartnerDocumentUpload role={role} id={id} types={data.checklist} onUploaded={load} />
+      <AdminFormSection title={<span className="flex items-center gap-2"><FileCheck size={19} />{tr("ডকুমেন্ট চেকলিস্ট")}</span>}
+        description={tr("* চিহ্নিতগুলো বাধ্যতামূলক")}>
+        <ul className="divide-y divide-[var(--pd-admin-border)]">{data.checklist.map((c) => <li key={c.type}
+          className="flex flex-wrap items-center justify-between gap-3 py-3">
+          <div><p className="font-medium">{tr(c.labelBn)}{c.required ? " *" : ""}</p><p className={muted}>{tr(c.hintBn)}</p></div>
+          <AdminBadge variant={DOC_STATE[c.state].variant}>{tr(DOC_STATE[c.state].label)}{c.count > 1 ? " (" + n(c.count) + ")" : ""}</AdminBadge>
+        </li>)}</ul>
+      </AdminFormSection>
+      <AdminFormSection title={<span className="flex items-center gap-2"><FileText size={19} />{tr("জমা দেওয়া ডকুমেন্ট")}</span>}
+        description={pick("মোট " + n(data.documents.length) + "টি", "Total " + n(data.documents.length))}>
+        {!data.documents.length ? <p className={muted}>{tr("এখনো কোনো ডকুমেন্ট জমা হয়নি।")}</p> :
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{data.documents.map((d) => <div key={d.id} className={itemClass + " space-y-3"}>
+            <Preview fileId={d.fileId} mime={d.mimeType} name={d.originalName} />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-semibold">{tr(TYPE_LABEL[d.type] ?? d.type)}</h3>
+              <AdminBadge variant={DOC_STATE[d.reviewStatus].variant}>{tr(DOC_STATE[d.reviewStatus].label)}</AdminBadge>
+            </div>
+            <p className={"break-words " + muted}>{d.originalName} · {new Date(d.createdAt).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB")}</p>
+            {d.reviewNote && <p className={muted}>{d.reviewNote}</p>}
+            <label className="block space-y-1 text-sm"><span className="font-medium">{tr("বাতিলের কারণ (বাতিল করলে বাধ্যতামূলক)")}</span>
+              <input className={fieldClass} value={docNote[d.id] ?? ""} disabled={busy}
+                onChange={(e) => setDocNote((m) => ({ ...m, [d.id]: e.target.value }))} />
+            </label>
+            <div className="flex flex-wrap gap-2">
+              <AdminActionButton disabled={busy} onClick={() => decideDoc(d.id, "approve")}>{tr("গ্রহণ")}</AdminActionButton>
+              <AdminActionButton variant="danger" disabled={busy} onClick={() => decideDoc(d.id, "reject")}>{tr("প্রত্যাখ্যান")}</AdminActionButton>
+            </div>
+          </div>)}</div>}
+      </AdminFormSection>
+      {!!data.legacyDocuments.length && <AdminFormSection title={tr("আগের আবেদন প্রক্রিয়ার ডকুমেন্ট")}
+        description={tr("এআই টেকনিশিয়ানের আগের আবেদন থেকে (শুধু দেখার জন্য)")}>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{data.legacyDocuments.map((d) => <div key={d.id} className={itemClass + " space-y-2"}>
+          <Preview fileId={d.fileId} mime={d.mimeType} name={d.title} /><p className="font-medium">{tr(TYPE_LABEL[d.type] ?? d.title)}</p>
+          <AdminBadge variant="neutral">{tr(DOC_STATE[d.reviewStatus as DocState]?.label ?? d.reviewStatus)}</AdminBadge>
+        </div>)}</div>
+      </AdminFormSection>}
+    </div>}
+    {visible("decision") && <div id="decision" className="scroll-mt-24">
+      <AdminFormSection title={<span className="flex items-center gap-2"><ShieldCheck size={19} />{tr("সিদ্ধান্ত")}</span>}
+        description={pick("সংশোধন বা প্রত্যাখ্যানের কারণ আবেদনকারী দেখতে পাবেন।", "The applicant can see reasons for changes or rejection.")}>
+        {row.reviewNote && <p className={muted}>{tr("সর্বশেষ মন্তব্য:")} {row.reviewNote}</p>}
+        <label className="block space-y-2 text-sm"><span className="font-medium">{pick("সিদ্ধান্তের মন্তব্য", "Decision note")}</span>
+          <textarea className={fieldClass} rows={4} maxLength={1000} value={note} disabled={busy}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder={pick("প্রয়োজনীয় সংশোধন বা কারণ লিখুন", "Enter required changes or a reason")} />
+        </label>
+        {actionButtons(actionsFor(row.bucket), (a) => void decide(a))}
+      </AdminFormSection>
+    </div>}
+    {section === "activity" && <AdminFormSection title={pick("সংরক্ষিত যাচাইয়ের ইতিহাস", "Recorded review history")}>
+      {row.reviewedAt && <p className="text-sm">
+        {pick("সর্বশেষ আবেদন যাচাই", "Last application review")} · {new Date(row.reviewedAt).toLocaleString(lang === "bn" ? "bn-BD" : "en-GB")}
+      </p>}
+      {row.reviewNote && <p className={"mt-2 " + muted}>{row.reviewNote}</p>}
+      {data.tracks.flatMap((track) => Object.entries(track.petReviews ?? {}).flatMap(([species, review]) =>
+        (review.history ?? []).map((event, index) => <div key={species + event.at + index} className="border-b border-[var(--pd-admin-border)] py-3 text-sm">
+          <p className="font-medium">{tr(PET_SPECIES_LABEL[species] ?? species)} · {tr(ACTION_LABEL[event.action])}</p>
+          <p className={muted}>{new Date(event.at).toLocaleString(lang === "bn" ? "bn-BD" : "en-GB")}</p>
+          {event.note && <p className={muted}>{event.note}</p>}
+        </div>)))}
+      {!row.reviewedAt && !data.tracks.some((track) => Object.values(track.petReviews ?? {}).some((review) => !!review.history?.length)) &&
+        <p className={muted}>{pick("সংরক্ষিত যাচাইয়ের ইতিহাস নেই।", "No recorded review history available.")}</p>}
+    </AdminFormSection>}
+    {(msg || success) && <AdminToastNotice message={msg || pick("সিদ্ধান্ত সংরক্ষিত হয়েছে।", "Decision saved.")}
+      kind={msg ? "error" : "success"} onDismiss={() => { setMsg(null); setSuccess(false); }} />}
+  </div>;
 }

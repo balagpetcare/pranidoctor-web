@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useCallback, useEffect, useState } from "react";
 
 type Entry = {
@@ -75,9 +77,7 @@ export function AdminOtpDevLogsPanel() {
       {loading ? (
         <p className="text-sm text-[var(--pd-admin-muted)]">লোড হচ্ছে…</p>
       ) : null}
-      {error ? (
-        <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
-      ) : null}
+      <AdminToastNotice message={error} kind="error" />
 
       {!loading && !error ? (
         <div className="overflow-x-auto rounded-lg border border-[var(--pd-admin-border)]">

@@ -1,5 +1,7 @@
 'use client';
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -159,7 +161,7 @@ export function FeedIngredientEditor({ entityId }: Props) {
 
   return (
     <form onSubmit={save} className="space-y-6">
-      {error ? <p className="text-sm text-red-600">{error}</p> : null}
+      <AdminToastNotice message={error} kind="error" />
 
       <AdminFormSection title="মৌলিক তথ্য">
         <div className="grid gap-4 sm:grid-cols-2">

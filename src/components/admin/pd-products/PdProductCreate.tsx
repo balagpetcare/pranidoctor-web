@@ -3,7 +3,7 @@
 import { ArrowLeft } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { toast } from "sonner";
+import { adminToast as toast } from "@/lib/admin/toast";
 
 import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
 import { AdminFormSection } from "@/components/admin-ui/AdminFormSection";

@@ -1,9 +1,9 @@
-import { redirect } from "next/navigation";
+import { DoctorPageHeading } from "@/components/admin/doctors/DoctorPageHeading";
+import { DoctorProfileForm } from "@/components/admin/doctors/DoctorProfileForm";
 
-/**
- * Doctors cannot be created from the admin panel any more: they apply from the
- * partner app and are verified in the Medical Team verification queue.
- */
 export default function NewDoctorPage() {
-  redirect("/admin/partner-verifications?role=DOCTOR");
+  return <div className="w-full min-w-0 space-y-5">
+    <DoctorPageHeading mode="create" />
+    <DoctorProfileForm mode="create" />
+  </div>;
 }

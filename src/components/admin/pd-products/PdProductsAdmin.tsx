@@ -1,8 +1,10 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { ArrowDown, ArrowUp, ArrowUpDown, Archive, Copy, Eye, FlaskConical, History, ImageIcon, Pencil, Plus, Power, RotateCcw, Search, ShoppingBag } from "lucide-react";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { adminToast as toast } from "@/lib/admin/toast";
 
 import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
 import { AdminBadge } from "@/components/admin-ui/AdminBadge";
@@ -227,7 +229,7 @@ export function PdProductsAdmin() {
           </div>
         ) : null}
 
-        {error ? <p className="px-3 py-2 text-sm text-red-600">{error}</p> : null}
+        <AdminToastNotice message={error} kind="error" />
 
         {rows.length === 0 ? (
           <div className="p-6">

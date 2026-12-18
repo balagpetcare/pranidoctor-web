@@ -1,7 +1,7 @@
 "use client";
 
 import { History } from "lucide-react";
-import { toast } from "sonner";
+import { adminToast as toast } from "@/lib/admin/toast";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";

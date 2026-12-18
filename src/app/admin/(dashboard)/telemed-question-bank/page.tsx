@@ -1,5 +1,6 @@
 import { AdminPageHeader } from "@/components/admin-ui/AdminPageHeader";
 import { QuestionBankManager } from "@/components/admin/telemed/QuestionBankManager";
+import Link from "next/link";
 
 export default function TelemedQuestionBankPage() {
   return (
@@ -8,6 +9,7 @@ export default function TelemedQuestionBankPage() {
         title="প্রশ্নভাণ্ডার"
         description="ডাক্তার টেলিমেডিসিন প্রশ্নপত্র তৈরির সময় এখান থেকে প্রশ্ন বাছাই করেন। এখানে যোগ বা বদল করলে অ্যাপে এক মিনিটের মধ্যে দেখা যায়।"
       />
+      <Link href="/admin/telemedicine" className="inline-block rounded-lg border px-4 py-2">টেলিমেডিসিন পর্যবেক্ষণ</Link>
       <QuestionBankManager />
     </div>
   );

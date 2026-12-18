@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { toast } from "sonner";
+import { adminToast as toast } from "@/lib/admin/toast";
 
 import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
 import { AdminErrorState } from "@/components/admin-ui/AdminErrorState";

@@ -200,26 +200,28 @@ export function StatusBadge({ status }: Readonly<{ status: string }>) {
 }
 
 export function useFlash() {
-  const [msg, setMsg] = useState<string | null>(null);
+  const [msg, setMessage] = useState<string | null>(null);
+  const msgKind = "info" as const;
   const [busy, setBusy] = useState(false);
+  function setMsg(value: string | null) {
+    setMessage(value);
+  }
   /** Runs an action, shows the result, and reloads on success. */
   async function run(fn: () => Promise<unknown>, okMsg: string, reload?: () => void | Promise<void>) {
     setBusy(true);
-    setMsg(null);
+    setMessage(null);
     try {
       await fn();
-      setMsg(okMsg);
-      showToast(okMsg, "success", 4000);
+      if (okMsg) showToast(okMsg, "success");
       await reload?.();
     } catch (e) {
       const text = cleanApiMessage(e instanceof Error ? e.message : "ব্যর্থ হয়েছে");
-      setMsg(text);
       showToast(text, "error");
     } finally {
       setBusy(false);
     }
   }
-  return { msg, setMsg, busy, run };
+  return { msg, msgKind, setMsg, busy, run };
 }
 
 export const SPECIES_BN: Record<string, string> = { CATTLE: "গরু", DUCK: "হাঁস", CHICKEN: "মুরগি", DOG: "কুকুর", CAT: "বিড়াল", GOAT: "ছাগল", SHEEP: "ভেড়া", BUFFALO: "মহিষ" };

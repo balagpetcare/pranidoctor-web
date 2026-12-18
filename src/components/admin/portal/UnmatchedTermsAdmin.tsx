@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useCallback, useEffect, useState } from "react";
 import { adminPrompt } from "@/components/admin-ui/admin-dialogs";
 
@@ -48,7 +50,7 @@ export function UnmatchedTermsAdmin() {
           <button key={k} type="button" onClick={() => setKind(k)} className={`rounded-md border px-3 py-1.5 ${kind === k ? "border-[#ff6c2f] text-[#ff6c2f]" : "border-[var(--pd-admin-border)]"}`}>{k === "MEDICINE" ? "ওষুধ" : "রোগ"}</button>
         ))}
       </div>
-      {error ? <p role="alert" className="text-sm text-red-600">{error}</p> : null}
+      <AdminToastNotice message={error} kind="error" />
       <table className="min-w-full text-left text-sm">
         <thead><tr className="text-[var(--pd-admin-muted)]"><th className="py-2 pr-3">লেখা</th><th className="pr-3">কতবার</th><th className="pr-3">সর্বশেষ</th><th /></tr></thead>
         <tbody>

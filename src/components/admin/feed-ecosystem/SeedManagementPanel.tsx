@@ -1,5 +1,7 @@
 'use client';
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useCallback, useEffect, useState } from 'react';
 
 import { AdminActionButton } from '@/components/admin-ui/AdminActionButton';
@@ -107,7 +109,7 @@ export function SeedManagementPanel() {
         </AdminFormSection>
       ) : null}
 
-      {message ? <p className="text-sm text-emerald-700">{message}</p> : null}
+      <AdminToastNotice message={message} kind="success" />
       {error ? <AdminErrorState message={error} /> : null}
     </div>
   );

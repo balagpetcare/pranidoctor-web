@@ -1,7 +1,9 @@
 "use client";
 
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
+
 import { useState } from "react";
-import { toast } from "sonner";
+import { adminToast as toast } from "@/lib/admin/toast";
 
 import { AdminBadge } from "@/components/admin-ui/AdminBadge";
 import { AdminFormSection } from "@/components/admin-ui/AdminFormSection";
@@ -142,7 +144,7 @@ export function QurbaniGrowthEditor({ growth, onChange }: Readonly<{ growth: Gro
       title="ওজন ও জাত অনুযায়ী দৈনিক ওজন বৃদ্ধি"
       description="সব গরু একই হারে বাড়ে না। জাত ও এখনকার ওজন ধরে প্রতিটি প্যাকেজে সর্বনিম্ন–সর্বোচ্চ কত কেজি/দিন বাড়তে পারে, এখানে ঠিক হয়। পরিণত ওজনের কাছাকাছি গেলে বৃদ্ধি আপনিই কমে। এই টেবিল থেকেই কৃষকের ওজন-হিসাব ও রেশনের লক্ষ্য আসে।"
     >
-      {catalogError ? <p className="mb-3 text-sm text-rose-700">{catalogError}</p> : null}
+      <AdminToastNotice message={catalogError} kind="error" />
       <p className="mb-2 text-sm text-zinc-600 dark:text-zinc-300">নিচের জাতগুলো ঠিক তা-ই, যা কৃষক অ্যাপে দেখেন। প্রতিটির নিজের টেবিল — অন্য জাতের সঙ্গে মেশে না।</p>
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="জাত">
         {tabList.map((t) => {

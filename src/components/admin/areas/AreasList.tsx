@@ -3,7 +3,7 @@
 import { format } from "date-fns";
 import { Layers, RefreshCw, Search, SquarePen } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { toast } from "sonner";
+import { adminToast as toast } from "@/lib/admin/toast";
 
 import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
 import { AdminBadge } from "@/components/admin-ui/AdminBadge";

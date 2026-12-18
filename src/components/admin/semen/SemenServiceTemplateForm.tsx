@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
@@ -11,7 +13,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { toast } from "sonner";
+import { adminToast as toast } from "@/lib/admin/toast";
 
 import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
 import { AdminBadge } from "@/components/admin-ui/AdminBadge";
@@ -1051,14 +1053,7 @@ export function SemenServiceTemplateForm(props: SemenServiceTemplateFormProps) {
           />
         </section>
 
-        {error ? (
-          <div
-            role="alert"
-            className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800 dark:border-rose-900/40 dark:bg-rose-950/35 dark:text-rose-100"
-          >
-            {error}
-          </div>
-        ) : null}
+        <AdminToastNotice message={error} kind="error" />
 
         <div className="pd-semen-main-grid">
           <div className="pd-semen-content-column">

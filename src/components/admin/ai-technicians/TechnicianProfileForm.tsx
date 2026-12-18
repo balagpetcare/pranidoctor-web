@@ -10,7 +10,7 @@ import { AdminLoadingState } from "@/components/admin-ui/AdminLoadingState";
 import { adminFetch } from "@/lib/admin/admin-fetch";
 import { readAdminJson } from "@/lib/admin/read-admin-json";
 import { cn } from "@/lib/cn";
-import type { AdminAreaRow } from "@/types/admin-areas";
+import { AdminFieldCoveragePicker } from "@/components/admin/coverage/AdminFieldCoveragePicker";
 import type { AdminServiceCategoryOption } from "@/types/admin-doctors";
 import type { AdminTechnicianDetail } from "@/types/admin-ai-technicians";
 
@@ -52,7 +52,7 @@ export function TechnicianProfileForm({
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
-  const [areas, setAreas] = useState<AdminAreaRow[]>([]);
+  const [initialAreas, setInitialAreas] = useState<AdminTechnicianDetail["workingAreas"][number]["area"][]>([]);
   const [categories, setCategories] = useState<AdminServiceCategoryOption[]>(
     [],
   );
@@ -76,18 +76,11 @@ export function TechnicianProfileForm({
       setLoadingRefs(true);
       setLoadRefsError(null);
       try {
-        const [areasRes, catRes] = await Promise.all([
-          adminFetch("/api/admin/areas?limit=500"),
-          adminFetch("/api/admin/service-categories"),
-        ]);
-        const areasData = await readAdminJson<{ areas: AdminAreaRow[] }>(
-          areasRes,
-        );
+        const catRes = await adminFetch("/api/admin/service-categories");
         const catData = await readAdminJson<{
           categories: AdminServiceCategoryOption[];
         }>(catRes);
         if (!cancelled) {
-          setAreas(areasData.areas);
           setCategories(catData.categories);
         }
       } catch {
@@ -125,6 +118,7 @@ export function TechnicianProfileForm({
         setAcceptsEmergency(t.acceptsEmergency);
         setUserStatus(t.user.status);
         setSelectedAreaIds(t.workingAreas.map((w) => w.area.id));
+        setInitialAreas(t.workingAreas.map((w) => w.area));
         setSelectedCategoryIds(
           t.serviceCategories.map((c) => c.serviceCategory.id),
         );
@@ -284,9 +278,6 @@ export function TechnicianProfileForm({
           message={loadRefsError}
           onRetry={() => setRefsRetryKey((k) => k + 1)}
         />
-        <AdminActionButton href="/admin/ai-technicians" variant="secondary">
-          ← এআই টেকনিশিয়ান তালিকা
-        </AdminActionButton>
       </div>
     );
   }
@@ -298,16 +289,10 @@ export function TechnicianProfileForm({
           message={loadTechnicianError}
           onRetry={() => setLoadRetryKey((k) => k + 1)}
         />
-        <AdminActionButton href="/admin/ai-technicians" variant="secondary">
-          ← এআই টেকনিশিয়ান তালিকা
-        </AdminActionButton>
       </div>
     );
   }
 
-  const sortedAreas = [...areas].sort((a, b) =>
-    a.name.localeCompare(b.name),
-  );
 
   return (
     <form
@@ -428,32 +413,9 @@ export function TechnicianProfileForm({
         </label>
       </AdminFormSection>
 
-      <AdminFormSection
-        title="সার্ভিস এলাকা"
-        description="এক বা একাধিক এলাকা (ফ্ল্যাট তালিকা, সর্বোচ্চ ৫০০টি লোড)।"
-      >
-        <div className="max-h-56 space-y-1 overflow-y-auto rounded-lg border border-zinc-200 p-2 dark:border-zinc-700">
-          {sortedAreas.map((a) => (
-            <label
-              key={a.id}
-              className="flex cursor-pointer items-start gap-2 text-sm text-zinc-800 dark:text-zinc-200"
-            >
-              <input
-                type="checkbox"
-                checked={selectedAreaIds.includes(a.id)}
-                onChange={() => toggleArea(a.id)}
-                className="mt-0.5 h-4 w-4 rounded border-zinc-400 text-emerald-700"
-              />
-              <span>
-                {a.name}
-                {a.nameBn ? ` (${a.nameBn})` : ""}{" "}
-                <span className="text-zinc-400">· {a.type}</span>
-              </span>
-            </label>
-          ))}
-        </div>
+      <AdminFormSection title="সার্ভিস এলাকা" description="জেলা, উপজেলা বা ইউনিয়ন অনুসারে এলাকা খুঁজে বাছুন।">
+        <AdminFieldCoveragePicker selected={selectedAreaIds} initialAreas={initialAreas} onChange={setSelectedAreaIds} />
       </AdminFormSection>
-
       <AdminFormSection
         title="সেবা বিভাগ"
         description="কৃত্রিম প্রজনন ও সংশ্লিষ্ট সেবা — ক্যাটালগ থেকে বেছে নিন।"

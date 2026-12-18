@@ -9,12 +9,12 @@
     "src/app/admin/larkon-components.css": "322c5a02e621d9725a1dd288831aa5ae50f19fdcfce4c5a3be03f4c5da679888",
     "src/app/admin/(dashboard)/layout.tsx": "b7ec97cf412b3e631374cbc34a89dafea5e5ff3f9bf3839b078d2acaf0293163",
     "src/components/admin-ui/AdminLayoutShell.tsx": "c679aa2a51c0639b1d3a0730dd4eb0717c28ba8304b3e8e8e7a789c424a7e226",
-    "src/components/admin-ui/AdminSidebar.tsx": "c0015582a86745e151e345c162b44966139a68e69a837dfb36833c1fa5e1a823",
+    "src/components/admin-ui/AdminSidebar.tsx": "7859f9cb476f612e3b59cb0a32df22128793946a867feb1c9e0f40a860ae0c60",
     "src/components/admin-ui/AdminSidebarGroup.tsx": "8d2b1f59294410726bb420169f22a7afd3453d964ca44ca636d57d57de2247f5",
     "src/components/admin-ui/AdminTopbar.tsx": "b3ddaae983d278c934df06700934f8baa8f072f5d42dbe40c51367e52efd3fd2",
     "src/components/admin-ui/AdminFooter.tsx": "e5cb6abec8f859184c925cf4cdd802bdf1a5a13d66bd1837fabd6cee088eaabd",
     "src/components/admin-ui/AdminThemeProvider.tsx": "34a6d344a83c8efcdccb58912044246fa029effea8e575a800a3d3cd06e84035",
-    "src/components/admin-ui/admin-nav-sections.ts": "25a6de89c2178663988fe968cc5250a4587bef8ea5663c856ea5fabf96e1b6c6"
+    "src/components/admin-ui/admin-nav-sections.ts": "babe3b4ea2e8dedbcf8fee16571ab3cb9f0631c83bc4c1b7ff77b2795dd91106"
   },
   "history": [
     {
@@ -24,6 +24,22 @@
     {
       "date": "2026-12-15",
       "reason": "Owner requested: add root layout (load order of larkon-core) to the admin design lock"
+    },
+    {
+      "date": "2026-12-17",
+      "reason": "Owner requested Partner sidebar nesting and Larkon navigation layout"
+    },
+    {
+      "date": "2026-12-17",
+      "reason": "Owner approved Partner menu ordering and removal of duplicate sidebar heading"
+    },
+    {
+      "date": "2026-12-17",
+      "reason": "Owner clarified Partner as section heading with separate role dropdowns"
+    },
+    {
+      "date": "2026-12-17",
+      "reason": "Owner approved removing extra headings inside admin sidebar dropdowns"
     }
   ]
 }

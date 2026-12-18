@@ -21,14 +21,20 @@ describe("admin-nav-sections", () => {
     expect(aiCenterSection?.groups[0]?.children.length).toBeGreaterThanOrEqual(11);
   });
 
-  it("keeps AI Technician Operations in a separate section", () => {
+  it("groups partner operations while keeping AI Center separate", () => {
     const sections = getAdminNavSectionsForSidebar(ADMIN_NAV_GROUPS);
-    const aiOpsSection = sections.find((s) => s.id === "sec-ai");
+    const partnerSection = sections.find((s) => s.id === "sec-partners");
     const aiCenterSection = sections.find((s) => s.id === "sec-ai-center");
 
-    expect(aiOpsSection?.groups.map((g) => g.id)).toEqual(["ai-technician-mgmt"]);
+    expect(partnerSection?.groups.map((g) => g.id)).toEqual([
+      "medical-team", "ai-technician-mgmt", "health-worker-mgmt", "service-management",
+    ]);
+    const groups = partnerSection!.groups;
+    expect(groups[0]?.children.map(c => c.href)).toContain("/admin/doctors/inbox");
+    expect(groups[1]?.children.map(c => c.href)).toContain("/admin/ai-technicians/verification");
+    expect(groups[2]?.children.map(c => c.href)).toContain("/admin/health-workers");
     expect(aiCenterSection?.groups.map((g) => g.id)).toEqual(["ai-center"]);
-    expect(aiOpsSection?.id).not.toBe(aiCenterSection?.id);
+    expect(partnerSection?.id).not.toBe(aiCenterSection?.id);
   });
 
   it("keeps related items inside their own group", () => {

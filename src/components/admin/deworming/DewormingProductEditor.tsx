@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { ArrowLeft, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -73,7 +75,7 @@ export function DewormingProductEditor({ productId }: Readonly<{ productId: stri
   const router = useRouter();
   const prods = useApi<{ products: Product[] }>("/products");
   const cat = useApi<DewormCatalog>("/catalog");
-  const { msg, busy, run } = useFlash();
+  const { msg, msgKind, setMsg, busy, run } = useFlash();
   const [form, setForm] = useState<Form | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<{ title: string; message: string; danger?: boolean; label: string; onConfirm: () => void } | null>(null);
@@ -152,8 +154,8 @@ export function DewormingProductEditor({ productId }: Readonly<{ productId: stri
         description={productId ? `${f.brandNameBn} • ${p?.company?.nameBn || p?.company?.nameEn || "কোম্পানি নেই"} • ${f.code}` : "কোড নিজে থেকে তৈরি হয়। নতুন প্রোডাক্ট ‘অযাচাইকৃত’ হিসেবে তৈরি হবে এবং যাচাই না হওয়া পর্যন্ত ডাক্তারের তালিকায় আসবে না। প্যাক ও দাম প্রথম সংরক্ষণের পর যোগ করা যাবে।"}
         actions={<div className="flex items-center gap-2">{p ? <StatusBadge status={p.verification} /> : null}{p && !p.isActive ? <AdminBadge variant="neutral">নিষ্ক্রিয়</AdminBadge> : null}<AdminActionButton variant="secondary" onClick={() => router.push(LIST)}>বাতিল</AdminActionButton><AdminActionButton disabled={busy || (!dirty && !!productId)} onClick={save}>{busy ? "সংরক্ষণ হচ্ছে…" : "সংরক্ষণ"}</AdminActionButton></div>}
       />
-      {msg ? <p className="rounded-lg bg-zinc-100 px-3 py-2 text-sm dark:bg-zinc-900" role="status">{msg}</p> : null}
-      {err ? <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-200" role="alert">{err}</p> : null}
+      <AdminToastNotice message={msg} kind={msgKind} onDismiss={() => setMsg(null)} />
+      <AdminToastNotice message={err} kind="error" />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-6">

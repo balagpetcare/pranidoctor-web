@@ -33,7 +33,7 @@ function buildPortalBreadcrumbs(pathname: string): { href?: string; label: strin
 
 export function AdminBreadcrumb({ pathname, className, portalMode = false }: AdminBreadcrumbProps) {
   const { t, lang } = useAdminI18n();
-  const crumbs = useMemo(() => portalMode ? buildPortalBreadcrumbs(pathname) : buildAdminBreadcrumbs(pathname), [pathname, portalMode]);
+  const crumbs = useMemo(() => portalMode ? buildPortalBreadcrumbs(pathname) : buildAdminBreadcrumbs(pathname, lang), [pathname, portalMode, lang]);
 
   if (crumbs.length <= 1) {
     return null;

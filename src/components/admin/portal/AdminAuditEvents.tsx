@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useCallback, useEffect, useState } from "react";
 
 import { adminGet, fmt } from "./api";
@@ -30,7 +32,7 @@ export function AdminAuditEvents() {
   return (
     <div className="space-y-3">
       <input value={action} onChange={(e) => { setAction(e.target.value.trim()); setPage(1); }} placeholder="অ্যাকশন (যেমন GRANT_CREATE)" className="w-72 rounded-md border border-[var(--pd-admin-border)] bg-[var(--pd-admin-surface)] px-3 py-2 text-sm" />
-      {error ? <p role="alert" className="text-sm text-red-600">{error}</p> : null}
+      <AdminToastNotice message={error} kind="error" />
       <table className="min-w-full text-left text-sm">
         <thead><tr className="text-[var(--pd-admin-muted)]"><th className="py-2 pr-3">সময়</th><th className="pr-3">অ্যাকশন</th><th className="pr-3">লক্ষ্য</th><th className="pr-3">কর্তা</th><th className="pr-3">কারণ</th><th>IP</th></tr></thead>
         <tbody>

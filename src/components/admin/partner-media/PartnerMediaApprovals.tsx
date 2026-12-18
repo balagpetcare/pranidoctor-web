@@ -1,6 +1,6 @@
 "use client";
 
-import { toast } from "sonner";
+import { adminToast as toast } from "@/lib/admin/toast";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminEmptyState } from "@/components/admin-ui/AdminEmptyState";

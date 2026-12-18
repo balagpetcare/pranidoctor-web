@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
@@ -145,11 +147,7 @@ export function AdminLegalSettingsForm() {
 
   return (
     <form onSubmit={onSave} className="space-y-8">
-      {error ? (
-        <p className="text-sm text-red-600 dark:text-red-400" role="alert">
-          {error}
-        </p>
-      ) : null}
+      <AdminToastNotice message={error} kind="error" />
       {savedOk ? (
         <p className="text-sm text-emerald-700 dark:text-emerald-400">Saved.</p>
       ) : null}

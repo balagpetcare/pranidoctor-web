@@ -4,7 +4,7 @@ import { ArrowLeft, Save } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
+import { adminToast as toast } from "@/lib/admin/toast";
 
 import { AdminBadge } from "@/components/admin-ui/AdminBadge";
 import { AdminLoadingState } from "@/components/admin-ui/AdminLoadingState";

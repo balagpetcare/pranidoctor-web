@@ -1,5 +1,7 @@
 'use client';
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useEffect, useState } from 'react';
 import { AdminPageHeader } from '@/components/admin-ui/AdminPageHeader';
 import { AiOpsResourceBoundary } from './AiOpsResourceBoundary';
@@ -133,7 +135,7 @@ export function AnimalVisionPanel() {
           >
             {saving ? 'সংরক্ষণ হচ্ছে…' : 'সংরক্ষণ করুন'}
           </button>
-          {message && <p className="text-sm">{message}</p>}
+          <AdminToastNotice message={message} kind="info" />
         </div>
       </AiOpsResourceBoundary>
     </div>

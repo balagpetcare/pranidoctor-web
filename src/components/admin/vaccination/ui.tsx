@@ -3,6 +3,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 
 import { inputCls, useApi } from "./shared";
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 
 export type Company = { id: string; companyCode: string; nameBn: string; nameEn: string; isVerified: boolean };
 
@@ -24,7 +25,7 @@ export function Field({ label, hint, required, error, children }: Readonly<{ lab
 /** Company pick-list from the dedicated company registry. Nothing is typed; no IDs are shown. */
 export function CompanySelect({ value, onChange, placeholder = "কোম্পানি বাছুন" }: Readonly<{ value: string; onChange: (id: string) => void; placeholder?: string }>) {
   const { data, error } = useApi<{ companies: Company[] }>("/companies");
-  if (error) return <p className="text-xs text-red-600">কোম্পানির তালিকা লোড হয়নি: {error}</p>;
+  if (error) return <AdminToastNotice message={`কোম্পানির তালিকা লোড হয়নি: ${error}`} kind="error" />;
   const list = data?.companies ?? [];
   return (
     <div>

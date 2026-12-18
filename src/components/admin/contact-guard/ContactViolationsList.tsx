@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useState } from "react";
 
 import { AdminBadge } from "@/components/admin-ui/AdminBadge";
@@ -57,7 +59,7 @@ function ReviewButtons({ id, onDone }: Readonly<{ id: string; onDone: () => void
       <button type="button" disabled={busy} onClick={() => act("CONFIRM")}>নিশ্চিত</button>
       <button type="button" disabled={busy} onClick={() => act("DISMISS")}>বাতিল</button>
       <button type="button" disabled={busy} onClick={() => act("RESTORE")}>পুনরুদ্ধার</button>
-      {err ? <span role="alert">{err}</span> : null}
+      <AdminToastNotice message={err} kind="error" />
     </div>
   );
 }

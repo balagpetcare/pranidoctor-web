@@ -1,5 +1,7 @@
 "use client";
 
+import { AdminErrorState } from "@/components/admin-ui/AdminErrorState";
+
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
@@ -88,7 +90,7 @@ export function TicketDetail({ ticketId, viewerRole }: { ticketId: string; viewe
     await act("escalate", { reason }, "অ্যাডমিনের কাছে পাঠানো হয়েছে");
   }
 
-  if (error) return <p className="text-sm text-red-600">{error}</p>;
+  if (error) return <AdminErrorState message={error} />;
   if (!t) return <p className="text-sm">লোড হচ্ছে…</p>;
   const closed = t.status === "CLOSED";
 

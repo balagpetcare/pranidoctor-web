@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, BadgeCheck, Download, Eye, Megaphone, Package, Pencil, Plus, Power, Search, ShieldCheck, X } from "lucide-react";
+import { AlertTriangle, BadgeCheck, Download, Eye, Megaphone, Package, Pencil, Plus, Power, Search, ShieldCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
@@ -17,6 +17,7 @@ import { AdminPagination, PAGE_SIZES } from "@/components/admin-ui/AdminPaginati
 import { AdminIconButton, AdminRowActions } from "@/components/admin-ui/AdminRowActions";
 import { AdminStatCard } from "@/components/admin-ui/AdminStatCard";
 import { AdminTable } from "@/components/admin-ui/AdminTable";
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 
 import { StatusBadge, apiSend, dateOnly, inputCls, smallBtn, useApi, useFlash, type Catalog, type Product } from "./shared";
 import { CompanySelect, Field } from "./ui";
@@ -58,7 +59,7 @@ type SortKey = "name" | "company" | "status" | "gaps";
 export function VaccinationProducts() {
   const prods = useApi<{ products: Product[] }>("/products");
   const cat = useApi<Catalog>("/catalog");
-  const { msg, setMsg, busy, run } = useFlash();
+  const { msg, msgKind, setMsg, busy, run } = useFlash();
 
   const [q, setQ] = useState("");
   const [ver, setVer] = useState("");
@@ -81,7 +82,7 @@ export function VaccinationProducts() {
   const animal = useMemo(() => new Set((cat.data?.groups ?? []).filter((g) => g.unit === "ANIMAL").map((g) => g.code)), [cat.data]);
   const groupName = useMemo(() => new Map((cat.data?.groups ?? []).map((g) => [g.code, g.nameBn])), [cat.data]);
 
-  const all = prods.data?.products ?? [];
+  const all = useMemo(() => prods.data?.products ?? [], [prods.data]);
   const companies = useMemo(() => {
     const m = new Map<string, string>();
     all.forEach((p) => { if (p.company) m.set(p.company.id, p.company.nameBn || p.company.nameEn); });
@@ -187,12 +188,7 @@ export function VaccinationProducts() {
           </div>
         }
       />
-      {msg ? (
-        <div className="flex items-start justify-between gap-3 rounded-lg bg-zinc-100 px-3 py-2 text-sm dark:bg-zinc-900" role="status">
-          <span>{msg}</span>
-          <button type="button" aria-label="বন্ধ" onClick={() => setMsg(null)}><X className="size-4" aria-hidden /></button>
-        </div>
-      ) : null}
+      {msg && <AdminToastNotice message={msg} kind={msgKind} onDismiss={() => setMsg(null)} />}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <AdminStatCard title="মোট প্রোডাক্ট" titleEn="Products" value={bnNumber(counts.total)} description={`${bnNumber(companies.length)}টি কোম্পানি`} icon={Package} tone="orange" />
@@ -289,7 +285,7 @@ export function VaccinationProducts() {
           footer={<div className="flex justify-end gap-2"><AdminActionButton variant="secondary" onClick={() => setSpFor(null)}>বাতিল</AdminActionButton><AdminActionButton disabled={busy} onClick={saveSponsor}>{busy ? "সংরক্ষণ হচ্ছে…" : "যোগ করুন"}</AdminActionButton></div>}
         >
           <div className="space-y-3">
-            {formErr ? <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-200">{formErr}</p> : null}
+            <AdminToastNotice message={formErr} kind="error" onDismiss={() => setFormErr(null)} />
             <Field label="স্পন্সর কোম্পানি" required hint="কোম্পানি রেজিস্ট্রি থেকে"><CompanySelect value={sp.sponsorCompanyId} onChange={(v) => setSp({ ...sp, sponsorCompanyId: v })} /></Field>
             <Field label="অগ্রাধিকারের মাত্রা" hint="বেশি মান = তালিকায় আগে (শুধু সমান উপযুক্তদের মধ্যে)">
               <div className="flex flex-wrap gap-2">

@@ -1,4 +1,22 @@
 import type { AdminBadgeVariant } from "@/components/admin-ui/AdminBadge";
+import type { AdminLang } from "@/lib/admin-i18n/messages";
+
+const doctorLabels: Record<string, readonly [string, string]> = {
+  REJECTED: ["প্রত্যাখ্যাত", "Rejected"],
+  SUSPENDED: ["স্থগিত", "Suspended"],
+  PENDING_VERIFICATION: ["যাচাইয়ের অপেক্ষা", "Pending verification"],
+  VERIFIED_PENDING_APPROVAL: ["যাচাইকৃত, অনুমোদনের অপেক্ষা", "Verified, pending approval"],
+  VERIFIED_ACTIVE: ["যাচাইকৃত ও সক্রিয়", "Verified and active"],
+  APPROVED_ACTIVE: ["অনুমোদিত ও সক্রিয়", "Approved and active"],
+  ACTIVE: ["সক্রিয়", "Active"],
+  INVITED: ["আমন্ত্রিত", "Invited"],
+  DELETED: ["মুছে ফেলা", "Deleted"],
+  UNKNOWN: ["অজানা", "Unknown"],
+};
+
+export function doctorStatusLabel(key: string, lang: AdminLang): string {
+  return doctorLabels[key]?.[lang === "bn" ? 0 : 1] ?? key.replace(/_/g, " ");
+}
 
 /** UI string from `verificationSummary()` in doctor-admin-service. */
 export function doctorVerificationBn(key: string): string {

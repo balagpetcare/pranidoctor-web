@@ -1,5 +1,7 @@
 "use client";
 
+import { AdminErrorState } from "@/components/admin-ui/AdminErrorState";
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -36,7 +38,7 @@ export function OversightFarmer({ customerId }: { customerId: string }) {
       .catch((e) => setErr(e instanceof Error ? e.message : "লোড করা যায়নি"));
   }, [customerId]);
 
-  if (err) return <p className="text-sm text-red-600">{err}</p>;
+  if (err) return <AdminErrorState message={err} />;
   if (!d) return <p className="text-sm">লোড হচ্ছে…</p>;
 
   return (

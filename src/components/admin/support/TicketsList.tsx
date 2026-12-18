@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
@@ -89,7 +91,7 @@ export function TicketsList({ initial }: { initial: Partial<Filters> }) {
           </div>
         </div>
       </AdminFormSection>
-      {error ? <p className="text-sm text-red-600">{error}</p> : null}
+      <AdminToastNotice message={error} kind="error" />
       <AdminFormSection title={`টিকেট${data ? ` (${data.total})` : ""}`}>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-left text-sm">

@@ -1,4 +1,9 @@
+"use client";
+
+import { useContext, useLayoutEffect } from "react";
 import { cn } from "@/lib/cn";
+import { AdminBreadcrumb } from "./AdminBreadcrumb";
+import { AdminPageFrameContext } from "./AdminPageFrameContext";
 
 export type AdminPageHeaderProps = Readonly<{
   title: React.ReactNode;
@@ -14,6 +19,9 @@ export function AdminPageHeader({
   actions,
   className,
 }: AdminPageHeaderProps) {
+  const frame = useContext(AdminPageFrameContext);
+  const registerHeader = frame?.portalMode ? undefined : frame?.registerHeader;
+  useLayoutEffect(() => registerHeader?.(), [registerHeader]);
   return (
     <header
       className={cn(
@@ -25,6 +33,7 @@ export function AdminPageHeader({
         <h1 className="pd-admin-page-title min-w-0 flex-1 truncate text-zinc-900 dark:text-zinc-50">
           {title}
         </h1>
+        {frame && !frame.portalMode && <AdminBreadcrumb pathname={frame.pathname} />}
         {description ? (
           <div className="pd-admin-page-description max-w-2xl">{description}</div>
         ) : null}

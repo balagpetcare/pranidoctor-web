@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { adminToast as toast } from "@/lib/admin/toast";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminBadge } from "@/components/admin-ui/AdminBadge";
@@ -32,6 +32,7 @@ type Detail = {
   durationMinutes: number | null;
   species: string[];
   isCatalog: boolean;
+  catalogCategory: string | null;
   approval: Approval;
   approvalNote: string | null;
   isActive: boolean;
@@ -91,7 +92,7 @@ export function ServiceDetailAdmin({ id }: { id: string }) {
         includes: r.includes.join("\n"),
         price: String(r.priceBdt),
         duration: r.durationMinutes ? String(r.durationMinutes) : "",
-        mode: r.mode,
+        mode: r.catalogCategory === "SURGERY" ? "HOME_VISIT" : r.mode,
       });
     } catch (e) {
       setError(e instanceof Error ? e.message : "লোড করা যায়নি");
@@ -156,6 +157,7 @@ export function ServiceDetailAdmin({ id }: { id: string }) {
         <AdminBadge variant={APPROVAL_VARIANT[d.approval]}>{APPROVAL_LABEL[d.approval]}</AdminBadge>
         <AdminBadge variant={live ? "success" : "danger"}>{live ? "গ্রাহকদের কাছে দৃশ্যমান" : "গ্রাহকদের কাছে অদৃশ্য"}</AdminBadge>
         <AdminBadge variant={d.isCatalog ? "info" : "neutral"}>{d.isCatalog ? "ক্যাটালগ সেবা" : "কাস্টম সেবা"}</AdminBadge>
+        {d.catalogCategory === "SURGERY" ? <AdminBadge variant="info">অপারেশন · হোম ভিজিট</AdminBadge> : null}
       </div>
 
       {d.approval !== "APPROVED" || d.pendingEdit ? (
@@ -295,7 +297,7 @@ export function ServiceDetailAdmin({ id }: { id: string }) {
             <label className="block text-sm">
               সেবার ধরন
               <select className={input} value={form.mode} onChange={(e) => setForm({ ...form, mode: e.target.value })}>
-                {Object.entries(MODE_LABEL).filter(([k]) => (k !== "CLINIC_VISIT" && k !== "EMERGENCY") || k === form.mode).map(([k, v]) => (
+                {Object.entries(MODE_LABEL).filter(([k]) => d.catalogCategory === "SURGERY" ? k === "HOME_VISIT" : (k !== "CLINIC_VISIT" && k !== "EMERGENCY") || k === form.mode).map(([k, v]) => (
                   <option key={k} value={k}>
                     {v}
                   </option>

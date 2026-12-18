@@ -1,33 +1,48 @@
-/** Tiny dependency-free popup (toast) for admin forms. Safe to call from any client code. */
-export type ToastKind = "error" | "success" | "info";
+import { toast, type ExternalToast } from "sonner";
 
-const COLORS: Record<ToastKind, { bg: string; fg: string; border: string }> = {
-  error: { bg: "#fef2f2", fg: "#991b1b", border: "#fca5a5" },
-  success: { bg: "#f0fdf4", fg: "#166534", border: "#86efac" },
-  info: { bg: "#eff6ff", fg: "#1e40af", border: "#93c5fd" },
+export type ToastKind = "error" | "success" | "info" | "warning";
+
+/** Keep API codes in diagnostics and show the readable message to the administrator. */
+export function cleanApiMessage(message: string): string {
+  return message.replace(/^[A-Z][A-Z0-9_]{2,}:\s*/, "").trim();
+}
+
+export const ADMIN_TOAST_DURATION: Record<ToastKind, number> = {
+  success: 4500,
+  info: 6000,
+  warning: 7000,
+  error: 8000,
 };
 
-/** Removes a leading API error code such as "VERIFY_INCOMPLETE: " so only the Bengali message is shown. */
-export function cleanApiMessage(m: string): string {
-  return m.replace(/^[A-Z][A-Z0-9_]{2,}:\s*/, "").trim();
+function noticeOptions(options?: ExternalToast): ExternalToast {
+  return {
+    ...options,
+    position: "top-right",
+    closeButton: true,
+    classNames: {
+      ...options?.classNames,
+      toast: `!pr-12 ${options?.classNames?.toast ?? ""}`,
+      title: `whitespace-pre-line ${options?.classNames?.title ?? ""}`,
+      closeButton: `!left-auto !right-3 !inset-y-0 !my-auto !size-6 !transform-none !rounded-md !border-0 !bg-transparent ${options?.classNames?.closeButton ?? ""}`,
+    },
+  };
 }
 
-export function showToast(text: string, kind: ToastKind = "info", ms = 7000): void {
-  if (typeof document === "undefined" || !text) return;
-  let host = document.getElementById("pd-toast-host");
-  if (!host) {
-    host = document.createElement("div");
-    host.id = "pd-toast-host";
-    host.setAttribute("style", "position:fixed;top:16px;right:16px;z-index:100000;display:flex;flex-direction:column;gap:8px;max-width:min(92vw,420px)");
-    document.body.appendChild(host);
-  }
-  const c = COLORS[kind];
-  const el = document.createElement("div");
-  el.setAttribute("role", kind === "error" ? "alert" : "status");
-  el.setAttribute("style", `background:${c.bg};color:${c.fg};border:1px solid ${c.border};border-radius:10px;padding:10px 14px;font-size:14px;line-height:1.5;box-shadow:0 6px 20px rgba(0,0,0,.15);cursor:pointer;white-space:pre-line`);
-  el.textContent = text;
-  const close = () => el.remove();
-  el.addEventListener("click", close);
-  host.appendChild(el);
-  window.setTimeout(close, ms);
+/** All admin notices use the shell's Sonner host. */
+export function showToast(text: string, kind: ToastKind = "info", ms = ADMIN_TOAST_DURATION[kind], options?: ExternalToast): void {
+  if (typeof window === "undefined" || !text.trim()) return;
+  toast[kind](cleanApiMessage(text), { ...noticeOptions(options), duration: ms });
 }
+
+const send = (kind: ToastKind, message: Parameters<typeof toast>[0], options?: ExternalToast) =>
+  toast[kind](typeof message === "string" ? cleanApiMessage(message) : message, {
+    ...noticeOptions(options), duration: options?.duration ?? ADMIN_TOAST_DURATION[kind],
+  });
+
+/** Compatible with the success/error calls used by admin screens. */
+export const adminToast = {
+  success: (message: Parameters<typeof toast>[0], options?: ExternalToast) => send("success", message, options),
+  error: (message: Parameters<typeof toast>[0], options?: ExternalToast) => send("error", message, options),
+  info: (message: Parameters<typeof toast>[0], options?: ExternalToast) => send("info", message, options),
+  warning: (message: Parameters<typeof toast>[0], options?: ExternalToast) => send("warning", message, options),
+};

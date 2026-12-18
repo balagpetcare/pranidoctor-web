@@ -6,6 +6,7 @@ import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
 import { AdminErrorState } from "@/components/admin-ui/AdminErrorState";
 import { AdminFormSection } from "@/components/admin-ui/AdminFormSection";
 import { AdminLoadingState } from "@/components/admin-ui/AdminLoadingState";
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { adminFetch } from "@/lib/admin/admin-fetch";
 import type { AdminBillingSettingsDto } from "@/lib/admin-billing/admin-billing-settings-service";
 import { readAdminJson } from "@/lib/admin/read-admin-json";
@@ -101,14 +102,7 @@ export function AdminBillingSettingsForm() {
       {error && data ? (
         <AdminErrorState title="সংরক্ষণ বা যাচাই ত্রুটি" message={error} />
       ) : null}
-      {savedOk ? (
-        <div
-          className="rounded-[var(--pd-admin-radius,0.75rem)] border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-sm text-emerald-900 dark:border-emerald-900/40 dark:bg-emerald-950/40 dark:text-emerald-100"
-          role="status"
-        >
-          সংরক্ষিত হয়েছে।
-        </div>
-      ) : null}
+      <AdminToastNotice message={savedOk ? "সংরক্ষিত হয়েছে।" : null} kind="success" onDismiss={() => setSavedOk(false)} />
 
       <AdminFormSection
         title="কমিশন নীতি"

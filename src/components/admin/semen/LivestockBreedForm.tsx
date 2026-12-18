@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
@@ -113,9 +115,7 @@ export function LivestockBreedForm(props: Props) {
       className="mx-auto max-w-2xl space-y-6"
       lang="bn"
     >
-      {error ? (
-        <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>
-      ) : null}
+      <AdminToastNotice message={error} kind="error" />
 
       <AdminFormSection title="জাত">
         <label className={khLabelClass()}>

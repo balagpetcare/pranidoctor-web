@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useMemo, useState } from "react";
 
 import { bnNumber } from "@/components/admin/areas/area-api";
@@ -26,8 +28,8 @@ export function DewormingCompanies() {
   const [note, setNote] = useState("");
   const [result, setResult] = useState<string | null>(null);
   const q = useApi<Data>(`/verification/companies?status=${filter}${search.trim() ? `&search=${encodeURIComponent(search.trim())}` : ""}`);
-  const { msg, busy, run } = useFlash();
-  const list = q.data?.companies ?? [];
+  const { msg, msgKind, setMsg, busy, run } = useFlash();
+  const list = useMemo(() => q.data?.companies ?? [], [q.data]);
   const allSelected = list.length > 0 && list.every((c) => sel.has(c.id));
   const canAct = q.data?.roles.canManageReviewers ?? false;
   const chosen = useMemo(() => list.filter((c) => sel.has(c.id)), [list, sel]);
@@ -41,20 +43,20 @@ export function DewormingCompanies() {
     void run(async () => {
       const r = await apiSend<{ requested: number; done: number; failed: { id: string; message: string }[] }>("/verification/companies", "POST", { ids: chosen.map((c) => c.id), action, ...(note.trim() ? { note: note.trim() } : {}) });
       setResult(`${bnNumber(r.done)}/${bnNumber(r.requested)}টি সম্পন্ন।${r.failed.length ? " বাদ: " + r.failed.slice(0, 5).map((f) => f.message).join("; ") : ""}`);
-    }, "কাজ শেষ", async () => { setSel(new Set()); setNote(""); await q.reload(); });
+    }, "", async () => { setSel(new Set()); setNote(""); await q.reload(); });
   }
   const chip = (on: boolean) => `rounded-full border px-3 py-1 text-xs font-medium ${on ? "border-[#ff6c2f] bg-[#fff1ea] text-[#ff6c2f]" : "border-[var(--pd-admin-border)] text-[var(--pd-admin-muted)]"}`;
 
   return (
     <div className="space-y-4">
       <AdminPageHeader title="কোম্পানি যাচাই" description="আমদানি করা কোম্পানিগুলো বেছে একসাথে যাচাই করুন। যাচাই হলে সক্রিয় হয় এবং প্রোডাক্টে বাছাই করা যায়।" />
-      {!canAct ? <p className="rounded-lg bg-amber-50 p-3 text-xs text-amber-900">কোম্পানি যাচাই করতে পারবেন কেবল চূড়ান্ত অনুমোদক বা সুপার অ্যাডমিন।</p> : null}
+      {!canAct ? <AdminToastNotice kind="warning" message="কোম্পানি যাচাই করতে পারবেন কেবল চূড়ান্ত অনুমোদক বা সুপার অ্যাডমিন।" /> : null}
       <div className="flex flex-wrap items-center gap-2">
         {(["PENDING", "ACTIVE", "ALL"] as const).map((f) => <button key={f} type="button" className={chip(filter === f)} onClick={() => { setFilter(f); setSel(new Set()); }}>{f === "PENDING" ? "যাচাই বাকি" : f === "ACTIVE" ? "সক্রিয়" : "সব"}</button>)}
         <input className={`${inputCls} max-w-xs`} placeholder="নাম বা কোড খুঁজুন" value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
-      {msg ? <p className="rounded-lg bg-zinc-100 px-3 py-2 text-xs dark:bg-zinc-900" role="status">{msg}</p> : null}
-      {result ? <p className="rounded-lg bg-zinc-100 px-3 py-2 text-xs dark:bg-zinc-900" role="status">{result}</p> : null}
+      <AdminToastNotice message={msg} kind={msgKind} onDismiss={() => setMsg(null)} />
+      <AdminToastNotice message={result} kind="info" onDismiss={() => setResult(null)} />
       {chosen.length > 0 && canAct ? (
         <div className="space-y-2 rounded-xl border border-[var(--pd-admin-border)] p-3">
           <p className="text-sm font-medium">{bnNumber(chosen.length)}টি নির্বাচিত</p>

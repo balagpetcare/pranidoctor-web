@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { ClipboardCheck, Eye, Hourglass, PlayCircle, Search, ShieldCheck, Stethoscope } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -26,7 +28,7 @@ export function DewormingVerificationCenter() {
   const me = useApi<Me>("/verification/me");
   const q = useApi<QueueData>("/verification/queue");
   const reviewers = useApi<{ reviewers: Reviewer[] }>("/verification/reviewers");
-  const { msg, busy, run } = useFlash();
+  const { msg, msgKind, setMsg, busy, run } = useFlash();
   const router = useRouter();
 
   const [type, setType] = useState<"" | EntityType>("");
@@ -75,7 +77,7 @@ export function DewormingVerificationCenter() {
       const r = await apiSend<{ requested: number; done: number; failed: { id: string; message: string }[] }>("/verification/bulk", "POST", body);
       const names = new Map(selected.map((i) => [i.id, i.label]));
       setBulkMsg(`${bnNumber(r.done)}/${bnNumber(r.requested)}টি সম্পন্ন।${r.failed.length ? ` বাদ: ` + r.failed.slice(0, 5).map((f) => `${names.get(f.id) ?? f.id} (${f.message})`).join("; ") + (r.failed.length > 5 ? ` …আরও ${bnNumber(r.failed.length - 5)}টি` : "") : ""}`);
-    }, "বাল্ক কাজ শেষ", async () => { setSel(new Set()); setAttest(false); setBulkNote(""); await q.reload(); });
+    }, "", async () => { setSel(new Set()); setAttest(false); setBulkNote(""); await q.reload(); });
   }
   const c = q.data.counts;
   const lastPage = Math.max(1, Math.ceil(list.length / pageSize));
@@ -91,7 +93,7 @@ export function DewormingVerificationCenter() {
         description="কৃমিনাশকের প্রোডাক্ট ও সময়সূচি রুল তিন ধাপে যাচাই হয়: প্রস্তুতকারী জমা দেন → যাচাইকারী ডাক্তার লেবেল/সূত্রের সাথে মিলিয়ে চেকলিস্টে সই করেন (জমাদাতা নিজে করতে পারেন না) → চূড়ান্ত অনুমোদক অনুমোদন দেন। রিভিউয়ের পর তথ্য বদলালে আবার রিভিউ লাগে। প্রতিটি ধাপ অডিট লগে থাকে।"
         actions={<button type="button" className={smallBtn} onClick={() => router.push("/admin/deworming/verification/companies")}>কোম্পানি যাচাই</button>}
       />
-      {msg ? <p className="rounded-lg bg-zinc-100 px-3 py-2 text-sm dark:bg-zinc-900" role="status">{msg}</p> : null}
+      <AdminToastNotice message={msg} kind={msgKind} onDismiss={() => setMsg(null)} />
       <p className="rounded-lg border border-[var(--pd-admin-border)] px-3 py-2 text-sm"><strong>আপনার ভূমিকা:</strong> {roleLine}</p>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -116,7 +118,7 @@ export function DewormingVerificationCenter() {
             <button type="button" className={chip(quick === "READY_TO_ACTIVATE")} onClick={() => { setQuick(quick === "READY_TO_ACTIVATE" ? "" : "READY_TO_ACTIVATE"); setPage(1); }}>চালুর অপেক্ষায় রুল</button>
             <span className="ml-auto text-xs text-[var(--pd-admin-muted)]">{bnNumber(list.length)}টি</span>
           </div>
-          {bulkMsg ? <p className="rounded-lg bg-zinc-100 px-3 py-2 text-xs dark:bg-zinc-900" role="status">{bulkMsg}</p> : null}
+          <AdminToastNotice message={bulkMsg} kind="info" />
           {selected.length > 0 ? (
             <div className="space-y-2 rounded-lg border border-[#ff6c2f]/40 bg-[#fff7f2] px-3 py-2 text-sm dark:bg-zinc-900">
               <div className="flex flex-wrap items-center gap-2">

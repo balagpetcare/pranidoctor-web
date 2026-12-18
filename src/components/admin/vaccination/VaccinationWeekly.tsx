@@ -11,6 +11,7 @@ import { AdminLoadingState } from "@/components/admin-ui/AdminLoadingState";
 import { AdminPageHeader } from "@/components/admin-ui/AdminPageHeader";
 import { AdminStatCard } from "@/components/admin-ui/AdminStatCard";
 import { AdminTable } from "@/components/admin-ui/AdminTable";
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 
 import { useApi } from "./shared";
 
@@ -70,10 +71,10 @@ export function VaccinationWeekly() {
       </div>
 
       {data.coverage.waitingForVet > 0 ? (
-        <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-950/40 dark:text-amber-200" role="status">
-          {bnNumber(data.coverage.waitingForVet)}টি পরিকল্পনায় ডাক্তারের নজর লাগবে (গর্ভাবস্থা, অজানা ইতিহাস বা রুলের সংঘাত)।{" "}
+        <div>
+          <AdminToastNotice kind="warning" message={`${bnNumber(data.coverage.waitingForVet)}টি পরিকল্পনায় ডাক্তারের নজর লাগবে (গর্ভাবস্থা, অজানা ইতিহাস বা রুলের সংঘাত)।`} />
           <Link href="/admin/vaccination/plans" className="font-semibold underline">তালিকা দেখুন</Link>
-        </p>
+        </div>
       ) : null}
 
       <div className="grid gap-4 lg:grid-cols-2">

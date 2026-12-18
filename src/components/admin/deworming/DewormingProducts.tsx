@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, BadgeCheck, Download, Eye, Package, Pencil, Plus, Power, Search, ShieldCheck, Upload, X } from "lucide-react";
+import { AlertTriangle, BadgeCheck, Download, Eye, Package, Pencil, Plus, Power, Search, ShieldCheck, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
@@ -16,6 +16,7 @@ import { AdminPagination, PAGE_SIZES } from "@/components/admin-ui/AdminPaginati
 import { AdminIconButton, AdminRowActions } from "@/components/admin-ui/AdminRowActions";
 import { AdminStatCard } from "@/components/admin-ui/AdminStatCard";
 import { AdminTable } from "@/components/admin-ui/AdminTable";
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 
 import { BulkPricesModal, currentMrp, packText } from "./DewormingPacksPrices";
 import { StatusBadge, apiSend, dateOnly, inputCls, smallBtn, useApi, useFlash, type DewormCatalog } from "./api";
@@ -28,7 +29,7 @@ export const LIST = "/admin/deworming/products";
 export function DewormingProducts() {
   const prods = useApi<{ products: Product[] }>("/products");
   const cat = useApi<DewormCatalog>("/catalog");
-  const { msg, setMsg, busy, run } = useFlash();
+  const { msg, msgKind, setMsg, busy, run } = useFlash();
   const router = useRouter();
 
   const [q, setQ] = useState("");
@@ -46,7 +47,7 @@ export function DewormingProducts() {
   const open = (id: string | null) => router.push(id ? `${LIST}/${id}` : `${LIST}/new`);
   const targetName = useMemo(() => new Map((cat.data?.targets ?? []).map((t) => [t.code, t.nameBn])), [cat.data]);
   const animal = useMemo(() => new Set((cat.data?.groups ?? []).filter((g) => g.unit === "ANIMAL").map((g) => g.code)), [cat.data]);
-  const all = prods.data?.products ?? [];
+  const all = useMemo(() => prods.data?.products ?? [], [prods.data]);
   const companies = useMemo(() => {
     const m = new Map<string, string>();
     all.forEach((p) => { if (p.company) m.set(p.company.id, p.company.nameBn || p.company.nameEn); });
@@ -139,12 +140,7 @@ export function DewormingProducts() {
           </div>
         }
       />
-      {msg ? (
-        <div className="flex items-start justify-between gap-3 rounded-lg bg-zinc-100 px-3 py-2 text-sm dark:bg-zinc-900" role="status">
-          <span>{msg}</span>
-          <button type="button" aria-label="বন্ধ" onClick={() => setMsg(null)}><X className="size-4" aria-hidden /></button>
-        </div>
-      ) : null}
+      {msg && <AdminToastNotice message={msg} kind={msgKind} onDismiss={() => setMsg(null)} />}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <AdminStatCard title="মোট প্রোডাক্ট" titleEn="Products" value={bnNumber(counts.total)} description={`${bnNumber(companies.length)}টি কোম্পানি`} icon={Package} tone="orange" />

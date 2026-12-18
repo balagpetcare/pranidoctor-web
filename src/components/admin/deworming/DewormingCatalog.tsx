@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useState } from "react";
 
 import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
@@ -14,7 +16,7 @@ import { adminConfirm } from "@/components/admin-ui/admin-dialogs";
 
 export function DewormingCatalog() {
   const cat = useApi<DewormCatalog>("/catalog");
-  const { msg, busy, run } = useFlash();
+  const { msg, msgKind, setMsg, busy, run } = useFlash();
   const [code, setCode] = useState("");
   const [nameBn, setNameBn] = useState("");
   const [nameEn, setNameEn] = useState("");
@@ -29,7 +31,7 @@ export function DewormingCatalog() {
   return (
     <div className="space-y-6" lang="bn">
       <AdminPageHeader title="কৃমিনাশক — টার্গেট ও গ্রুপ" description="টার্গেট = কিসের চিকিৎসা (যেমন পরিপাকতন্ত্রের কৃমি)। গ্রুপ ভ্যাকসিনেশন ক্যাটালগের সাথে অভিন্ন — এখানে শুধু দেখা যায়।" />
-      {msg ? <p className="rounded-lg bg-zinc-100 px-3 py-2 text-sm dark:bg-zinc-900">{msg}</p> : null}
+      <AdminToastNotice message={msg} kind={msgKind} onDismiss={() => setMsg(null)} />
 
       <AdminFormSection title="টার্গেট">
         <div className="space-y-2">

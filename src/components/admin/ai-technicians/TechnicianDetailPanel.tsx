@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { format } from "date-fns";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -22,6 +24,7 @@ import {
   verificationBadgeVariant,
 } from "./technician-labels";
 import { adminConfirm } from "@/components/admin-ui/admin-dialogs";
+import { ProviderPresenceControl } from "@/components/admin/partners/ProviderPresenceControl";
 
 function fmtFee(bdt: string | null): string {
   if (bdt == null || bdt === "") return "—";
@@ -97,9 +100,6 @@ export function TechnicianDetailPanel({
           message={error}
           onRetry={() => setLoadRetryKey((k) => k + 1)}
         />
-        <AdminActionButton href="/admin/ai-technicians" variant="secondary">
-          ← এআই টেকনিশিয়ান তালিকা
-        </AdminActionButton>
       </div>
     );
   }
@@ -113,14 +113,7 @@ export function TechnicianDetailPanel({
 
   return (
     <div className="space-y-8" lang="bn">
-      {error ? (
-        <div
-          className="rounded-[var(--pd-admin-radius)] border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/40 dark:text-amber-100"
-          role="status"
-        >
-          {error}
-        </div>
-      ) : null}
+      <AdminToastNotice message={error} kind="error" />
 
       <AdminFormSection
         title="এআই টেকনিশিয়ান"
@@ -147,6 +140,8 @@ export function TechnicianDetailPanel({
           </div>
         </div>
       </AdminFormSection>
+
+      <ProviderPresenceControl kind="AI_TECHNICIAN" id={technicianId} />
 
       <AdminFormSection
         title="পেশাগত তথ্য"
@@ -285,6 +280,9 @@ export function TechnicianDetailPanel({
           variant="primary"
         >
           সম্পাদনা
+        </AdminActionButton>
+        <AdminActionButton href={`/admin/partner-verifications/AI_TECHNICIAN/${technicianId}`} variant="secondary">
+          সেবা ও নথি সম্পাদনা
         </AdminActionButton>
         <AdminActionButton
           type="button"

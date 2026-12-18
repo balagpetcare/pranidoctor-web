@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useEffect, useState } from "react";
 
 import { Field } from "../vaccination/ui";
@@ -103,7 +105,7 @@ function EntryCard({ d, onChange, onRemove }: Readonly<{ d: EntryDraft; onChange
 
       <div className="rounded-md bg-[var(--pd-admin-surface-muted,rgba(0,0,0,0.03))] p-2 text-sm">
         <div className="mb-1 flex items-center gap-2"><b>প্রিভিউ (সার্ভারের হিসাব)</b><input className={`${inputCls} !w-28`} inputMode="decimal" placeholder="অন্য ওজন" value={custom} onChange={(e) => setCustom(e.target.value)} /></div>
-        {err ? <p className="text-red-600">{err}</p> : null}
+        <AdminToastNotice message={err} kind="error" />
         {pv?.issues.length ? <ul className="list-disc pl-5 text-red-600">{pv.issues.map((m) => <li key={m}>{m}</li>)}</ul> : null}
         {pv && pv.issues.length === 0 ? (
           <table className="w-full text-left text-xs">

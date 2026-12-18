@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useEffect, useState } from "react";
 
 import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
@@ -73,7 +75,7 @@ export function AreaLocationSyncButton({ primary = false }: Readonly<{ primary?:
       <AdminActionButton type="button" variant={primary ? "primary" : "secondary"} onClick={run} disabled={busy}>
         {busy ? "সিঙ্ক হচ্ছে…" : "লোকেশন থেকে সিঙ্ক"}
       </AdminActionButton>
-      {message ? <p className="max-w-md text-right text-xs text-zinc-600">{message}</p> : null}
+      <AdminToastNotice message={message} kind="info" />
     </div>
   );
 }

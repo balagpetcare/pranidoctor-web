@@ -1,5 +1,8 @@
 "use client";
 
+
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
@@ -249,7 +252,8 @@ export function QuestionBankManager() {
 
   return (
     <div className="space-y-5" lang="bn">
-      {error ? <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p> : null}
+      <AdminToastNotice message={formError} kind="error" onDismiss={() => setFormError(null)} />
+      <AdminToastNotice message={error} kind="error" />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
           {tabBtn("items", `প্রশ্ন (${bank.items.length})`)}
@@ -277,7 +281,6 @@ export function QuestionBankManager() {
       {itemDraft ? (
         <form onSubmit={saveItem}>
           <AdminFormSection title={itemDraft.id ? "প্রশ্ন সম্পাদনা" : "নতুন প্রশ্ন"}>
-            {formError ? <p className="mb-3 text-sm text-rose-600 dark:text-rose-400">{formError}</p> : null}
             <div className="grid gap-3 sm:grid-cols-2">
               <label className={khLabelClass()}>
                 কোড (ইংরেজি, পরে বদলানো যায় না) <span className="text-rose-600">*</span>
@@ -366,7 +369,6 @@ export function QuestionBankManager() {
       {catDraft ? (
         <form onSubmit={saveCat}>
           <AdminFormSection title={catDraft.id ? "বিভাগ সম্পাদনা" : "নতুন বিভাগ"}>
-            {formError ? <p className="mb-3 text-sm text-rose-600 dark:text-rose-400">{formError}</p> : null}
             <div className="grid gap-3 sm:grid-cols-3">
               <label className={khLabelClass()}>
                 কোড (ইংরেজি) <span className="text-rose-600">*</span>
@@ -400,7 +402,6 @@ export function QuestionBankManager() {
       {setDraft ? (
         <form onSubmit={saveSet}>
           <AdminFormSection title={setDraft.id ? "সেট সম্পাদনা" : "নতুন দ্রুত সেট"}>
-            {formError ? <p className="mb-3 text-sm text-rose-600 dark:text-rose-400">{formError}</p> : null}
             <div className="grid gap-3 sm:grid-cols-2">
               <label className={khLabelClass()}>
                 সেটের নাম <span className="text-rose-600">*</span>
@@ -451,7 +452,6 @@ export function QuestionBankManager() {
       {groupDraft ? (
         <form onSubmit={saveGroup}>
           <AdminFormSection title={groupDraft.id ? "প্রজাতি গ্রুপ সম্পাদনা" : "নতুন প্রজাতি গ্রুপ"}>
-            {formError ? <p className="mb-3 text-sm text-rose-600 dark:text-rose-400">{formError}</p> : null}
             <div className="grid gap-3 sm:grid-cols-3">
               <label className={khLabelClass()}>
                 কোড (ইংরেজি) <span className="text-rose-600">*</span>
@@ -499,7 +499,6 @@ export function QuestionBankManager() {
       {termDraft ? (
         <form onSubmit={saveTerm}>
           <AdminFormSection title={termDraft.id ? `${TERM_LABEL[termDraft.kind]} সম্পাদনা` : `নতুন ${TERM_LABEL[termDraft.kind]}`}>
-            {formError ? <p className="mb-3 text-sm text-rose-600 dark:text-rose-400">{formError}</p> : null}
             <div className="grid gap-3 sm:grid-cols-3">
               <label className={khLabelClass()}>
                 নাম <span className="text-rose-600">*</span>

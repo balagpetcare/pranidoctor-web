@@ -1,5 +1,7 @@
 'use client';
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useCallback, useEffect, useState } from 'react';
 
 import { AdminActionButton } from '@/components/admin-ui/AdminActionButton';
@@ -125,8 +127,8 @@ export function AiEscalationDisclosureAdminPanel() {
 
   return (
     <div className="space-y-6">
-      {message ? <p className="text-sm text-green-700 dark:text-green-400">{message}</p> : null}
-      {error ? <p className="text-sm text-red-600">{error}</p> : null}
+      <AdminToastNotice message={message} kind="success" />
+      <AdminToastNotice message={error} kind="error" />
 
       <AdminFormSection
         title="Versioning"

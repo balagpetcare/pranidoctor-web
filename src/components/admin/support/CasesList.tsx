@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -27,7 +29,7 @@ export function CasesList() {
   return (
     <AdminFormSection title="সব ধরনের কেস" description="টিকেট, অভিযোগ, সেবা বিরোধ, কন্ট্যাক্ট নিয়ম ভঙ্গ ও এআই টেকনিশিয়ান অভিযোগ — নতুন থেকে পুরনো।">
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={all} onChange={(e) => { setRows(null); setAll(e.target.checked); }} /> সমাধান হওয়া কেসও দেখান</label>
-      {error ? <p className="text-sm text-red-600">{error}</p> : null}
+      <AdminToastNotice message={error} kind="error" />
       <ul className="divide-y divide-[var(--pd-admin-border)]">
         {rows?.map((c) => (
           <li key={`${c.kind}-${c.id}`} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">

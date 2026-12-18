@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
@@ -153,9 +155,7 @@ export function KnowledgeHubPostDetailView({ postId }: { postId: string }) {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6" lang="bn">
-      {error ? (
-        <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>
-      ) : null}
+      <AdminToastNotice message={error} kind="error" />
 
       <AdminPageHeader
         title={tutorial.title}

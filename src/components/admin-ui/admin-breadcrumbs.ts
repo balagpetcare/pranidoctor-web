@@ -1,8 +1,10 @@
 import {
+  ADMIN_NAV_GROUPS,
   ADMIN_NAV_ITEMS,
   resolveAdminActiveHref,
   type AdminNavItem,
 } from "./admin-nav";
+import type { AdminLang } from "@/lib/admin-i18n/messages";
 
 export type AdminBreadcrumbCrumb = {
   href?: string;
@@ -118,7 +120,7 @@ function isLikelyId(segment: string): boolean {
 /**
  * Builds a Bengali breadcrumb trail for admin and enterprise dashboard routes.
  */
-export function buildAdminBreadcrumbs(pathname: string): AdminBreadcrumbCrumb[] {
+function buildBengaliAdminBreadcrumbs(pathname: string): AdminBreadcrumbCrumb[] {
   const normalized = normalizePath(pathname);
   const crumbs: AdminBreadcrumbCrumb[] = [{ href: "/admin", label: "ড্যাশবোর্ড" }];
 
@@ -173,4 +175,57 @@ export function buildAdminBreadcrumbs(pathname: string): AdminBreadcrumbCrumb[] 
   }
 
   return crumbs;
+}
+
+const englishCrumbLabels: Record<string, string> = {
+  "ড্যাশবোর্ড": "Dashboard",
+  "নতুন": "New",
+  "সম্পাদনা": "Edit",
+  "বিস্তারিত": "Details",
+  "এন্টারপ্রাইজ সেবা পর্যালোচনা": "Enterprise service review",
+};
+
+export function buildAdminBreadcrumbs(pathname: string, lang: AdminLang = "bn"): AdminBreadcrumbCrumb[] {
+  const role = pathname.match(/^\/admin\/partner-verifications\/(DOCTOR|AI_TECHNICIAN|HEALTH_WORKER)(?:\/|$)/)?.[1];
+  if (role) {
+    const roleInfo: Record<string, { href: string; bn: string; en: string }> = {
+      DOCTOR: { href: "/admin/doctors/inbox", bn: "ডাক্তার যাচাই", en: "Doctor verification" },
+      AI_TECHNICIAN: { href: "/admin/ai-technicians/verification", bn: "এআই টেকনিশিয়ান যাচাই", en: "AI technician verification" },
+      HEALTH_WORKER: { href: "/admin/health-workers", bn: "স্বাস্থ্যকর্মী যাচাই", en: "Health worker verification" },
+    };
+    const info = roleInfo[role]!;
+    const crumbs: AdminBreadcrumbCrumb[] = [
+      { href: "/admin", label: lang === "bn" ? "ড্যাশবোর্ড" : "Dashboard" },
+      { href: "/admin/partner-verifications", label: lang === "bn" ? "পার্টনার" : "Partners" },
+      { href: info.href, label: lang === "bn" ? info.bn : info.en },
+    ];
+    if (pathname.split("/")[4]) crumbs.push({ label: lang === "bn" ? "বিস্তারিত" : "Details" });
+    return crumbs;
+  }
+  const crumbs = buildBengaliAdminBreadcrumbs(pathname);
+  const navHref = resolveAdminActiveHref(normalizePath(pathname), ADMIN_NAV_ITEMS);
+  const partnerGroups = new Set(["medical-team", "ai-technician-mgmt", "health-worker-mgmt", "service-management"]);
+  if (ADMIN_NAV_GROUPS.some(group => partnerGroups.has(group.id) && group.children.some(item => item.href === navHref))
+      || pathname === "/admin/partner-verifications") {
+    crumbs.splice(1, 0, { href: "/admin/partner-verifications", label: "পার্টনার" });
+  }
+  // A profile is a real destination when editing it.
+  const edit = pathname.match(/^(.*\/[^/]+)\/edit\/?$/);
+  if (edit && crumbs.length >= 2 && crumbs[crumbs.length - 2]?.label === "বিস্তারিত") {
+    crumbs[crumbs.length - 2] = { href: edit[1]!, label: "বিস্তারিত" };
+  }
+  if (lang === "bn") return crumbs;
+  const extraEn = new Map<string, string>([
+    ["পার্টনার", "Partners"], ["মেডিকেল টিম ভেরিফিকেশন", "Partner verification"],
+    ...Object.entries(EXTRA_SEGMENTS).map(([key, label]) => [label, key.replace(/-/g, " ").replace(/^./, c => c.toUpperCase())] as [string, string]),
+    ...Object.entries(ENTERPRISE_TAB_LABELS).map(([key, label]) => [label, key.replace(/-/g, " ").replace(/^./, c => c.toUpperCase())] as [string, string]),
+  ]);
+  return crumbs.map((crumb) => ({
+    ...crumb,
+    label: crumb.label === "পার্টনার" ? "Partners" :
+      (crumb.href ? ADMIN_NAV_ITEMS.find((item) => item.href === crumb.href?.split("?")[0])?.titleEn : undefined)
+      ?? englishCrumbLabels[crumb.label]
+      ?? ADMIN_NAV_ITEMS.find(item => item.labelBn === crumb.label)?.titleEn
+      ?? extraEn.get(crumb.label) ?? crumb.label,
+  }));
 }

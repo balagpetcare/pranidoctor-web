@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { AdminErrorState } from "@/components/admin-ui/AdminErrorState";
 import { adminGet } from "./api";
 
 type Overview = { organizations: number; members: number; pendingInvites: number; activeSessions: number; recentAccess24h: number; recentAdminAudit24h: number; openTickets: number; openCases: number };
@@ -7,7 +8,7 @@ const labels: Array<[keyof Overview, string]> = [['organizations','প্রত�
 export function PortalOverview() {
   const [data, setData] = useState<Overview | null>(null); const [error, setError] = useState<string | null>(null);
   useEffect(() => { void adminGet<Overview>('portal-overview').then(setData).catch((e: unknown) => setError(e instanceof Error ? e.message : 'লোড করা যায়নি')); }, []);
-  if (error) return <p role="alert" className="text-sm text-red-600">{error}</p>;
+  if (error) return <AdminErrorState message={error} onRetry={() => window.location.reload()} />;
   if (!data) return <p aria-live="polite">লোড হচ্ছে…</p>;
   return <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{labels.map(([key, label]) => <article key={key} className="rounded-xl border border-[var(--pd-admin-border)] bg-[var(--pd-admin-surface)] p-5"><p className="text-sm text-[var(--pd-admin-muted)]">{label}</p><p className="mt-2 text-3xl font-semibold">{data[key]}</p></article>)}</section>;
 }

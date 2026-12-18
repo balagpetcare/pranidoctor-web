@@ -2,7 +2,7 @@
 
 import { ArrowLeft, Copy, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { adminToast as toast } from "@/lib/admin/toast";
 import { useEffect, useMemo, useState } from "react";
 
 import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";

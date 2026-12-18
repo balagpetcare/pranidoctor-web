@@ -141,6 +141,13 @@ export function flattenAdminNavGroups(groups: AdminNavGroup[]): AdminNavItem[] {
  * the applications item, not the shorter `/admin/ai-technicians` parent path.
  */
 export function resolveAdminActiveHref(normalizedPath: string, items: AdminNavItem[]): string | null {
+  const roleReview = normalizedPath.match(/^\/admin\/partner-verifications\/(DOCTOR|AI_TECHNICIAN|HEALTH_WORKER)(?:\/|$)/);
+  if (roleReview) {
+    const roleHrefs: Record<string, string> = { DOCTOR: "/admin/doctors/inbox", AI_TECHNICIAN: "/admin/ai-technicians/verification",
+      HEALTH_WORKER: "/admin/health-workers" };
+    const href = roleHrefs[roleReview[1]!]!;
+    if (items.some(item => item.href === href)) return href;
+  }
   const sorted = [...items].sort((a, b) => b.href.length - a.href.length);
   for (const item of sorted) {
     if (item.href === "/admin") {
@@ -156,7 +163,7 @@ export function resolveAdminActiveHref(normalizedPath: string, items: AdminNavIt
  * Primary admin navigation — Bangla labels on links, English section titles + tooltips.
  * Group order follows operational workflow; routes unchanged from the legacy flat list.
  */
-export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
+const BASE_ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   {
     id: "overview",
     labelEn: "Overview",
@@ -215,53 +222,24 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   },
   {
     id: "medical-team",
-    labelEn: "Medical Team",
-    labelBn: "মেডিকেল টিম",
-    titleEn: "Doctors and AI technicians",
+    labelEn: "Doctors",
+    labelBn: "ডাক্তার",
+    titleEn: "Doctor management",
     icon: Stethoscope,
     children: [
       {
-        href: "/admin/partner-verifications", section: "যাচাই ও নীতি",
-        labelBn: "ভেরিফিকেশন",
-        titleEn: "Partner verification queue",
-        icon: UserCheck,
+        href: "/admin/doctors/inbox",
+        labelBn: "যাচাই তালিকা",
+        titleEn: "Review inbox",
+        icon: Inbox,
       },
       {
-        href: "/admin/service-policy", section: "যাচাই ও নীতি",
-        labelBn: "সেবা ও পেমেন্ট নীতি",
-        titleEn: "Service and payment policy",
-        icon: FileCheck,
-      },
-      {
-        href: "/admin/service-disputes", section: "যাচাই ও নীতি",
-        labelBn: "সেবা যাচাই ও বিরোধ",
-        titleEn: "Service verification and disputes",
-        icon: Scale,
-      },
-      {
-        href: "/admin/service-wallet", section: "যাচাই ও নীতি",
-        labelBn: "ওয়ালেট ক্রেডিট",
-        titleEn: "Wallet credit",
-        icon: Coins,
-      },
-      {
-        href: "/admin/partner-fees", section: "যাচাই ও নীতি",
-        labelBn: "এআই ফি নীতি",
-        titleEn: "AI fee policy",
-        icon: Calculator,
-      },
-      {
-        href: "/admin/doctors", section: "ডাক্তার ও টেকনিশিয়ান",
-        labelBn: "ডাক্তার",
-        titleEn: "Doctors",
+        href: "/admin/doctors",
+        labelBn: "ডাক্তার তালিকা",
+        titleEn: "Directory",
         icon: Stethoscope,
       },
-      {
-        href: "/admin/ai-technicians", section: "ডাক্তার ও টেকনিশিয়ান",
-        labelBn: "এআই টেকনিশিয়ান",
-        titleEn: "AI Technicians",
-        icon: Bot,
-      },
+      { href: "/admin/doctors/activity", labelBn: "কার্যক্রম", titleEn: "Review activity", icon: History },
     ],
   },
   {
@@ -283,11 +261,15 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   },
   {
     id: "service-management",
-    labelEn: "Service Management",
-    labelBn: "সেবা ব্যবস্থাপনা",
+    labelEn: "Services & Reviews",
+    labelBn: "সেবা ও রিভিউ",
     titleEn: "All provider services, catalog, approvals and reviews",
     icon: Briefcase,
     children: [
+      { href: "/admin/partner-verifications", section: "যাচাই ও নীতি", labelBn: "সেবাদাতা যাচাই", titleEn: "Partner verification", icon: UserCheck },
+      { href: "/admin/service-policy", section: "যাচাই ও নীতি", labelBn: "সেবা ও পেমেন্ট নীতি", titleEn: "Service and payment policy", icon: FileCheck },
+      { href: "/admin/service-disputes", section: "যাচাই ও নীতি", labelBn: "সেবা বিরোধ", titleEn: "Service disputes", icon: Scale },
+      { href: "/admin/service-wallet", section: "যাচাই ও নীতি", labelBn: "ওয়ালেট ক্রেডিট", titleEn: "Wallet credit", icon: Coins },
       {
         href: "/admin/services", section: "সেবার তালিকা",
         labelBn: "সব সেবা",
@@ -302,8 +284,8 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       },
       {
         href: "/admin/service-approvals", section: "সেবার তালিকা",
-        labelBn: "কাস্টম সেবা অনুমোদন",
-        titleEn: "Custom service approvals",
+        labelBn: "সেবা অনুমোদন",
+        titleEn: "Service approvals",
         icon: FileCheck,
       },
       {
@@ -333,6 +315,8 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     titleEn: "Applications, complaints, and enterprise review",
     icon: Bot,
     children: [
+      { href: "/admin/ai-technicians", section: "আবেদন ও অভিযোগ", labelBn: "টেকনিশিয়ান তালিকা", titleEn: "AI technicians", icon: Bot },
+      { href: "/admin/partner-fees", section: "নীতি", labelBn: "এআই ফি নীতি", titleEn: "AI fee policy", icon: Calculator },
       {
         href: "/admin/ai-technicians/applications", section: "আবেদন ও অভিযোগ",
         labelBn: "এআই আবেদন",
@@ -841,7 +825,22 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   },
 ];
 
-/** Flattened nav items (legacy export); same routes and order as the grouped config. */
+export const ADMIN_NAV_GROUPS: AdminNavGroup[] = BASE_ADMIN_NAV_GROUPS.flatMap(g => {
+  if (g.id === "medical-team") return [g, {
+    id: "health-worker-mgmt", labelEn: "Health workers", labelBn: "স্বাস্থ্যকর্মী",
+    titleEn: "Health worker management", icon: HeartPulse,
+    children: [{ href: "/admin/health-workers", labelBn: "যাচাই তালিকা", titleEn: "Health worker applications", icon: Inbox }],
+  }];
+  if (g.id === "ai-technician-mgmt") return [{ ...g, labelEn: "AI technicians", labelBn: "এআই টেকনিশিয়ান",
+    children: [{ href: "/admin/ai-technicians/verification", labelBn: "যাচাই তালিকা", titleEn: "Verification inbox", icon: UserCheck },
+      ...g.children.filter(c => c.href !== "/enterprise/services/review")] }];
+  if (g.id === "service-management") return [{ ...g,
+    children: [...g.children.filter(c => c.href !== "/admin/partner-verifications"),
+      ...BASE_ADMIN_NAV_GROUPS.find(group => group.id === "ai-technician-mgmt")!.children.filter(c => c.href === "/enterprise/services/review")] }];
+  return [g];
+});
+
+/** Flattened nav items (legacy export); same routes as the grouped config. */
 export const ADMIN_NAV_ITEMS: AdminNavItem[] = flattenAdminNavGroups(ADMIN_NAV_GROUPS);
 
 export function getSectionTitleFromPath(pathname: string, lang: "bn" | "en" = "bn"): string {

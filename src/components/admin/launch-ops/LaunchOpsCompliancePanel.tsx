@@ -1,5 +1,7 @@
 "use client";
 
+import { AdminErrorState } from "@/components/admin-ui/AdminErrorState";
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -70,7 +72,7 @@ export function LaunchOpsCompliancePanel() {
   }
 
   if (error) {
-    return <p className="text-sm text-red-600">{error}</p>;
+    return <AdminErrorState message={error} />;
   }
 
   if (!overview) return null;

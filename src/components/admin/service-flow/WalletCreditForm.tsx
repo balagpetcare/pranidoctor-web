@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useState } from "react";
 
 import { AdminFormSection } from "@/components/admin-ui/AdminFormSection";
@@ -53,7 +55,7 @@ export function WalletCreditForm() {
           <label className="grid gap-1 text-sm">গ্রাহকের ফোন<input className={input} value={phone} onChange={(e) => setPhone(e.target.value)} required /></label>
           <label className="grid gap-1 text-sm">পরিমাণ (টাকা)<input className={input} type="number" min={1} max={100000} value={amount} onChange={(e) => setAmount(e.target.value)} required /></label>
           <label className="grid gap-1 text-sm">কারণ<input className={input} value={note} onChange={(e) => setNote(e.target.value)} minLength={3} required /></label>
-          {msg ? <p className="text-sm">{msg}</p> : null}
+          <AdminToastNotice message={msg} kind="info" />
           <button type="submit" disabled={busy} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50">যোগ করুন</button>
         </form>
       </AdminFormSection>

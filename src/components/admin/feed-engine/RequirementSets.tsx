@@ -2,7 +2,7 @@
 
 import { Copy, Eye, FileSliders, Pencil, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { adminToast as toast } from "@/lib/admin/toast";
 import { useCallback, useEffect, useState } from "react";
 
 import { bnNumber } from "@/components/admin/areas/area-api";

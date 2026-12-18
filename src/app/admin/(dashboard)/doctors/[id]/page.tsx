@@ -1,24 +1,10 @@
-import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
-import { AdminPageHeader } from "@/components/admin-ui/AdminPageHeader";
 import { DoctorDetailPanel } from "@/components/admin/doctors/DoctorDetailPanel";
 
-export default async function DoctorDetailPage({
-  params,
-}: Readonly<{
+export default async function DoctorDetailPage({ params, searchParams }: Readonly<{
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ section?: string | string[] }>;
 }>) {
   const { id } = await params;
-
-  return (
-    <div className="mx-auto flex max-w-4xl flex-col space-y-6" lang="bn">
-      <AdminActionButton href="/admin/doctors" variant="ghost">
-        ← ডাক্তার তালিকা
-      </AdminActionButton>
-      <AdminPageHeader
-        title="ডাক্তার প্রোফাইল"
-        description="পরিচয়, সার্ভিস এলাকা, বিভাগ ও মডারেশন কাজ।"
-      />
-      <DoctorDetailPanel doctorId={id} />
-    </div>
-  );
+  const { section } = await searchParams;
+  return <DoctorDetailPanel doctorId={id} initialSection={typeof section === "string" ? section : undefined} />;
 }

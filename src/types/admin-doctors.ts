@@ -12,7 +12,7 @@ export type AdminDoctorListRow = {
   acceptsOnlineConsultation: boolean;
   verificationSummary: string;
   user: {
-    email: string;
+    email: string | null;
     phone: string | null;
     status: string;
   };
@@ -35,6 +35,8 @@ export type AdminDoctorDetail = {
   bio: string | null;
   profilePhotoUrl: string | null;
   visitFeeBdt: string | null;
+  onlineFeeBdt: string | null;
+  emergencyFeeBdt: string | null;
   acceptsEmergency: boolean;
   acceptsOnlineConsultation: boolean;
   providerStatus: string;
@@ -44,7 +46,7 @@ export type AdminDoctorDetail = {
   verificationSummary: string;
   user: {
     id: string;
-    email: string;
+    email: string | null;
     phone: string | null;
     role: string;
     status: string;

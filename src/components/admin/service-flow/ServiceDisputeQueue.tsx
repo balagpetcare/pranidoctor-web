@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminErrorState } from "@/components/admin-ui/AdminErrorState";
@@ -131,7 +133,7 @@ export function ServiceDisputeQueue() {
         )}
       </AdminFormSection>
 
-      {msg ? <p className="text-sm">{msg}</p> : null}
+      <AdminToastNotice message={msg} kind="info" />
 
       {sel ? (
         <AdminFormSection title={`${sel.serviceTitle ?? "সেবা"} — ${sel.status}`} description={`প্রিপেইড ৳${sel.prepaidBdt}`}>

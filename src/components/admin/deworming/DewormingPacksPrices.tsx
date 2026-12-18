@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useState } from "react";
 
 import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
@@ -27,7 +29,7 @@ export function currentMrp(prices: PriceRow[], today = new Date().toISOString().
 export const packText = (k: PackRow) => `${Number(k.quantity)} ${bnUnit(k.unit)} ${bnType(k.packType)}`;
 
 export function PacksEditor({ productId, packs, onChanged }: Readonly<{ productId: string; packs: PackRow[]; onChanged: () => Promise<void> | void }>) {
-  const { msg, busy, run } = useFlash();
+  const { msg, msgKind, setMsg, busy, run } = useFlash();
   const [np, setNp] = useState({ packType: "VIAL", quantity: "", unit: "ML" });
   const [price, setPrice] = useState<{ packId: string; amount: string; date: string; source: string } | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -50,8 +52,8 @@ export function PacksEditor({ productId, packs, onChanged }: Readonly<{ productI
   return (
     <div className="space-y-4">
       <div className="space-y-4">
-        {msg ? <p className="rounded-lg bg-zinc-100 px-3 py-2 text-sm dark:bg-zinc-900">{msg}</p> : null}
-        {err ? <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{err}</p> : null}
+        <AdminToastNotice message={msg} kind={msgKind} onDismiss={() => setMsg(null)} />
+        <AdminToastNotice message={err} kind="error" />
         {packs.length === 0 ? <p className="text-sm text-[var(--pd-admin-muted)]">এখনো কোনো প্যাক নেই।</p> : null}
         {packs.map((k) => {
           const cur = currentMrp(k.prices);
@@ -115,14 +117,16 @@ export function BulkPricesModal({ onClose, onDone }: Readonly<{ onClose: () => v
   return (
     <AdminModal title="বাল্ক দাম হালনাগাদ (CSV)" description="হেডার: productCode,packType,quantity,unit,amountBdt,effectiveFrom[,priceKind][,source]। আগে প্রিভিউ দেখুন, তারপর প্রয়োগ করুন।" onClose={onClose} footer={<div className="flex justify-end gap-2"><AdminActionButton variant="secondary" onClick={onClose}>বন্ধ</AdminActionButton><AdminActionButton disabled={busy} onClick={() => void go(true)}>প্রিভিউ</AdminActionButton><AdminActionButton disabled={busy || !report?.dryRun || actionable === 0} onClick={() => void go(false)}>প্রয়োগ ({actionable})</AdminActionButton></div>}>
       <div className="space-y-3">
-        {err ? <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{err}</p> : null}
+        <AdminToastNotice message={err} kind="error" />
         <input type="file" accept=".csv,text/csv" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { setCsv(await f.text()); setReport(null); } }} />
         <textarea className={inputCls} rows={6} placeholder="অথবা CSV এখানে পেস্ট করুন" value={csv} onChange={(e) => { setCsv(e.target.value); setReport(null); }} />
         {report ? (
           <div className="space-y-2 text-sm">
             <p className="font-medium">{report.dryRun ? "প্রিভিউ (কিছু লেখা হয়নি)" : `প্রয়োগ হয়েছে: ${report.applied}টি`} — পড়া গেছে {report.parsed}টি সারি</p>
             <ul className="text-xs">{Object.entries(report.counts).map(([k, v]) => <li key={k}>{ACTION_BN[k] ?? k}: {v}</li>)}</ul>
-            {report.parseErrors.length ? <ul className="max-h-32 overflow-auto rounded bg-red-50 p-2 text-xs text-red-700">{report.parseErrors.map((e) => <li key={e.line}>সারি {e.line}: {e.message}</li>)}</ul> : null}
+            <AdminToastNotice kind="error" duration={12000} message={report.parseErrors.length
+              ? `CSV পড়তে ${report.parseErrors.length}টি ত্রুটি হয়েছে। প্রিভিউতে বিস্তারিত দেখুন।` : null} />
+            {report.parseErrors.length ? <details className="text-xs"><summary className="cursor-pointer">CSV ত্রুটির বিস্তারিত ({report.parseErrors.length})</summary><ul className="max-h-32 overflow-auto p-2">{report.parseErrors.map((e) => <li key={e.line}>সারি {e.line}: {e.message}</li>)}</ul></details> : null}
             {report.rows.some((r) => r.message) ? <ul className="max-h-32 overflow-auto rounded bg-amber-50 p-2 text-xs text-amber-800">{report.rows.filter((r) => r.message).map((r) => <li key={r.line}>সারি {r.line} ({r.productCode}): {r.message}</li>)}</ul> : null}
           </div>
         ) : null}

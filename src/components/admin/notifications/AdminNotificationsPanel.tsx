@@ -22,6 +22,7 @@ type NotificationRow = {
   body: string;
   readAt: string | null;
   createdAt: string;
+  metadataJson?: { doctorReview?: boolean; subject?: string; coverageReview?: boolean; role?: string; profileId?: string; providerServiceReview?: boolean; kind?: string; offeringId?: string; legacyServiceReview?: boolean } | null;
 };
 
 type ListData = {
@@ -207,6 +208,25 @@ export function AdminNotificationsPanel() {
                       <p className="mt-1 max-h-40 overflow-y-auto whitespace-pre-wrap text-sm leading-relaxed text-zinc-600 dark:text-zinc-300">
                         {n.body}
                       </p>
+                      {n.metadataJson?.coverageReview && n.metadataJson.profileId &&
+                        ["DOCTOR", "AI_TECHNICIAN", "HEALTH_WORKER"].includes(n.metadataJson.role ?? "") ?
+                        <AdminActionButton variant="link" className="mt-2 text-sm"
+                          href={n.metadataJson.role === "DOCTOR"
+                            ? "/admin/doctors/" + encodeURIComponent(n.metadataJson.profileId) + "?section=areas"
+                            : "/admin/partner-verifications/" + n.metadataJson.role + "/" + encodeURIComponent(n.metadataJson.profileId) + "#coverage"}>
+                          কভারেজ যাচাই করুন
+                        </AdminActionButton> : null}
+                      {n.metadataJson?.doctorReview ? <AdminActionButton variant="link" className="mt-2 text-sm"
+                        href={n.metadataJson.subject === "service" ? "/admin/service-approvals?kind=DOCTOR" : n.metadataJson.subject === "profile" ? "/admin/partner-media" : "/admin/doctors/inbox"}>
+                        যাচাই তালিকা খুলুন
+                      </AdminActionButton> : null}
+                      {n.metadataJson?.legacyServiceReview ? <AdminActionButton variant="link" className="mt-2 text-sm"
+                        href="/admin/service-approvals#legacy-service-reviews">সেবা রিভিউ</AdminActionButton> : null}
+                      {n.metadataJson?.providerServiceReview ? <AdminActionButton variant="link" className="mt-2 text-sm"
+                        href={n.metadataJson.subject === "media" ? "/admin/service-media" : n.metadataJson.subject === "update" && n.metadataJson.offeringId ? "/admin/services/" + encodeURIComponent(n.metadataJson.offeringId) : ["DOCTOR", "AI_TECHNICIAN", "HEALTH_WORKER"].includes(n.metadataJson.kind ?? "")
+                          ? "/admin/service-approvals?kind=" + n.metadataJson.kind : "/admin/service-approvals"}>
+                        সেবা যাচাই খুলুন
+                      </AdminActionButton> : null}
                     </td>
                     <td className="whitespace-nowrap align-top px-3 py-3 text-xs text-zinc-500 dark:text-zinc-400">
                       {format(new Date(n.createdAt), "yyyy-MM-dd HH:mm")}

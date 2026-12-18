@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
@@ -47,7 +49,7 @@ export function SupportDashboard() {
 
   return (
     <div className="space-y-6">
-      {error ? <p className="text-sm text-red-600">{error}</p> : null}
+      <AdminToastNotice message={error} kind="error" />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
         {CARDS.map((c) => (
           <Link key={c.key} href={c.href} className="pd-card block p-4 hover:shadow-md">

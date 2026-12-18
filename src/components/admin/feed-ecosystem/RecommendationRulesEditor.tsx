@@ -1,5 +1,7 @@
 'use client';
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useCallback, useEffect, useState } from 'react';
 
 import { AdminActionButton } from '@/components/admin-ui/AdminActionButton';
@@ -78,7 +80,7 @@ export function RecommendationRulesEditor() {
           spellCheck={false}
         />
       </AdminFormSection>
-      {message ? <p className="text-sm text-emerald-700">{message}</p> : null}
+      <AdminToastNotice message={message} kind="success" />
       {error ? <AdminErrorState message={error} onRetry={onSave} /> : null}
       <AdminActionButton type="button" variant="primary" disabled={saving} onClick={() => void onSave()}>
         {saving ? 'সংরক্ষণ…' : 'সংরক্ষণ'}

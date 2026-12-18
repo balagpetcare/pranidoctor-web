@@ -3,7 +3,7 @@
 import { Archive, ArchiveRestore, CheckCircle2, Copy, Layers, LayoutGrid, List, PauseCircle, Pencil, Plus, Trash2, Users, Video } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { toast } from "sonner";
+import { adminToast as toast } from "@/lib/admin/toast";
 
 import { AdminBadge } from "@/components/admin-ui/AdminBadge";
 import { AdminConfirmDialog } from "@/components/admin-ui/AdminConfirmDialog";

@@ -1,7 +1,9 @@
 "use client";
 
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
+
 import { useEffect, useMemo, useState } from "react";
-import { toast } from "sonner";
+import { adminToast as toast } from "@/lib/admin/toast";
 
 import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
 import type { AdminAreaBulkResult } from "@/types/admin-areas";
@@ -188,7 +190,7 @@ export function AreaScopeActionDialog({
 
       <div className="rounded-lg bg-[var(--pd-admin-app-bg)] p-3 text-sm" aria-live="polite">
         {error ? (
-          <p className="text-red-600">{error}</p>
+          <AdminToastNotice message={error} kind="error" />
         ) : loading || !preview ? (
           <p className="text-[var(--pd-admin-muted)]">{types.length === 0 ? "অন্তত একটি স্তর বাছুন।" : "হিসাব হচ্ছে…"}</p>
         ) : (

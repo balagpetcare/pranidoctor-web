@@ -4,6 +4,8 @@ import { Eye, EyeOff, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
+import { Toaster } from "sonner";
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 
 import { AdminAuthError } from "@/lib/admin-auth/auth-api";
 import {
@@ -215,17 +217,9 @@ export function AdminLoginForm({
           </p>
         ) : null}
 
-        {notice ? (
-          <p className="pd-lk-alert pd-lk-alert-warn" role="status">
-            {notice}
-          </p>
-        ) : null}
-
-        {error ? (
-          <p className="pd-lk-alert pd-lk-alert-error" role="alert" aria-live="assertive">
-            {error}
-          </p>
-        ) : null}
+        <Toaster position="top-right" richColors closeButton theme="system" />
+        {notice && <AdminToastNotice message={notice} kind="warning" onDismiss={() => setClearedReason(reason)} />}
+        {error && <AdminToastNotice message={error} kind="error" onDismiss={() => setError(null)} />}
 
         <button type="submit" disabled={loading} className="pd-lk-btn-primary">
           {loading ? (

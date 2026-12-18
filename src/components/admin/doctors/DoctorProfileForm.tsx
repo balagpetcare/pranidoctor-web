@@ -1,10 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useAdminI18n } from "@/lib/admin-i18n/AdminLanguageProvider";
 import { useEffect, useState } from "react";
 
 import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
-import { AdminErrorState } from "@/components/admin-ui/AdminErrorState";
+import { DoctorErrorState as AdminErrorState } from "@/components/admin/doctors/DoctorErrorState";
 import { AdminFormSection } from "@/components/admin-ui/AdminFormSection";
 import { AdminLoadingState } from "@/components/admin-ui/AdminLoadingState";
 import { adminFetch } from "@/lib/admin/admin-fetch";
@@ -30,8 +31,11 @@ export type DoctorProfileFormProps = {
 };
 
 export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
+  const { pick, lang } = useAdminI18n();
   const router = useRouter();
   const [loadingRefs, setLoadingRefs] = useState(true);
+  const [refsError, setRefsError] = useState(false);
+  const [refsRetry, setRefsRetry] = useState(0);
   const [loadingDoctor, setLoadingDoctor] = useState(mode === "edit");
   const [loadDoctorError, setLoadDoctorError] = useState<string | null>(null);
   const [loadRetryKey, setLoadRetryKey] = useState(0);
@@ -54,20 +58,25 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
   const [bio, setBio] = useState("");
   const [profilePhotoUrl, setProfilePhotoUrl] = useState("");
   const [visitFeeBdt, setVisitFeeBdt] = useState("");
+  const [onlineFeeBdt, setOnlineFeeBdt] = useState("");
+  const [emergencyFeeBdt, setEmergencyFeeBdt] = useState("");
+  const [baseSpecies, setBaseSpecies] = useState<string[]>([]);
   const [acceptsEmergency, setAcceptsEmergency] = useState(false);
   const [acceptsOnlineConsultation, setAcceptsOnlineConsultation] =
     useState(false);
 
   const [selectedAreaIds, setSelectedAreaIds] = useState<string[]>([]);
+  const [legacyAreas, setLegacyAreas] = useState<AdminDoctorDetail["workingAreas"][number]["area"][]>([]);
   const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([]);
 
   useEffect(() => {
     let cancelled = false;
     async function loadRefs() {
       setLoadingRefs(true);
+      setRefsError(false);
       try {
         const [areasRes, catRes] = await Promise.all([
-          adminFetch("/api/admin/areas?limit=500"),
+          adminFetch("/api/admin/areas?type=DISTRICT&limit=500"),
           adminFetch("/api/admin/service-categories"),
         ]);
         const areasData = await readAdminJson<{ areas: AdminAreaRow[] }>(
@@ -77,12 +86,13 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
           categories: AdminServiceCategoryOption[];
         }>(catRes);
         if (!cancelled) {
+          setRefsError(true);
           setAreas(areasData.areas);
           setCategories(catData.categories);
         }
       } catch {
         if (!cancelled) {
-          setFormError("Could not load areas or categories.");
+          setFormError(pick("এলাকা বা বিভাগ লোড করা যায়নি।", "Could not load areas or categories."));
         }
       } finally {
         if (!cancelled) setLoadingRefs(false);
@@ -92,7 +102,7 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [pick, refsRetry]);
 
   useEffect(() => {
     if (mode !== "edit" || !doctorId) return;
@@ -107,7 +117,7 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
         if (cancelled) return;
         const d = data.doctor;
         setDisplayName(d.displayName ?? "");
-        setEmail(d.user.email);
+        setEmail(d.user.email ?? "");
         setPhone(d.user.phone ?? "");
         setDegree(d.degree ?? "");
         setLicenseNumber(d.licenseNumber);
@@ -118,9 +128,12 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
         setBio(d.bio ?? "");
         setProfilePhotoUrl(d.profilePhotoUrl ?? "");
         setVisitFeeBdt(d.visitFeeBdt ?? "");
+        setOnlineFeeBdt(d.onlineFeeBdt ?? "");
+        setEmergencyFeeBdt(d.emergencyFeeBdt ?? "");
         setAcceptsEmergency(d.acceptsEmergency);
         setAcceptsOnlineConsultation(d.acceptsOnlineConsultation);
         setSelectedAreaIds(d.workingAreas.map((w) => w.area.id));
+        setLegacyAreas(d.workingAreas.map((w) => w.area).filter((a) => a.type !== "DISTRICT" || !a.isActive));
         setSelectedCategoryIds(
           d.serviceCategories.map((c) => c.serviceCategory.id),
         );
@@ -164,27 +177,35 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
       experienceYears.trim() !== "" &&
       (expNum === undefined || Number.isNaN(expNum) || expNum < 0)
     ) {
-      setFormError("Experience years must be a valid non-negative integer.");
+      setFormError(pick("অভিজ্ঞতার বছর শূন্য বা ধনাত্মক পূর্ণসংখ্যা দিন।", "Experience years must be a valid non-negative integer."));
       setSaving(false);
       return;
     }
 
     const feeNum = visitFeeBdt.trim()
-      ? Number.parseFloat(visitFeeBdt)
+      ? Number(visitFeeBdt)
       : undefined;
     if (
       visitFeeBdt.trim() !== "" &&
-      (feeNum === undefined || Number.isNaN(feeNum) || feeNum < 0)
+      (feeNum === undefined || !Number.isFinite(feeNum) || feeNum < 0)
     ) {
-      setFormError("Visit fee must be a valid non-negative number.");
+      setFormError(pick("সঠিক ভিজিট ফি দিন।", "Visit fee must be a valid non-negative number."));
       setSaving(false);
       return;
     }
+    const extraFees = [onlineFeeBdt, emergencyFeeBdt];
+    if (extraFees.some(v => v.trim() && (!Number.isFinite(Number(v)) || Number(v) < 0))) {
+      setFormError(pick("অনলাইন ও জরুরি ফি সঠিকভাবে দিন।", "Enter valid non-negative online and emergency fees."));
+      setSaving(false);
+      return;
+    }
+    const onlineFee = onlineFeeBdt.trim() ? Number(onlineFeeBdt) : undefined;
+    const emergencyFee = emergencyFeeBdt.trim() ? Number(emergencyFeeBdt) : undefined;
 
     try {
       if (mode === "create") {
         if (password.length < 8) {
-          setFormError("Password must be at least 8 characters.");
+          setFormError(pick("পাসওয়ার্ডে অন্তত ৮টি অক্ষর দিন।", "Password must be at least 8 characters."));
           setSaving(false);
           return;
         }
@@ -194,7 +215,7 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              email: email.trim(),
+              email: email.trim() || undefined,
               phone: phone.trim(),
               password,
               displayName: displayName.trim(),
@@ -205,6 +226,11 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
               bio: bio.trim() || undefined,
               profilePhotoUrl: profilePhotoUrl.trim() || undefined,
               visitFeeBdt: feeNum,
+              onlineFeeBdt: onlineFee,
+              emergencyFeeBdt: emergencyFee,
+              initialAreaIds: selectedAreaIds,
+              initialServiceCategoryIds: selectedCategoryIds,
+              baseSpecies,
               acceptsEmergency,
               acceptsOnlineConsultation,
             }),
@@ -213,31 +239,13 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
 
         const id = created.doctor.id;
 
-        await readAdminJson(
-          await adminFetch(`/api/admin/doctors/${id}/working-areas`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ areaIds: selectedAreaIds }),
-          }),
-        );
-
-        await readAdminJson(
-          await adminFetch(`/api/admin/doctors/${id}/service-categories`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              serviceCategoryIds: selectedCategoryIds,
-            }),
-          }),
-        );
-
-        router.push(`/admin/doctors/${id}`);
+        router.push(`/admin/doctors/${id}?section=documents`);
         router.refresh();
         return;
       }
 
       if (!doctorId) {
-        setFormError("Missing doctor id.");
+        setFormError(pick("ডাক্তারের আইডি নেই।", "Missing doctor id."));
         setSaving(false);
         return;
       }
@@ -247,7 +255,7 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            email: email.trim(),
+            email: email.trim() || null,
             phone: phone.trim(),
             displayName: displayName.trim() || null,
             licenseNumber: licenseNumber.trim(),
@@ -261,26 +269,12 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
             profilePhotoUrl: profilePhotoUrl.trim() || null,
             visitFeeBdt:
               visitFeeBdt.trim() === "" ? null : (feeNum ?? null),
+            onlineFeeBdt: onlineFee ?? null,
+            emergencyFeeBdt: emergencyFee ?? null,
+            initialAreaIds: selectedAreaIds,
+            initialServiceCategoryIds: selectedCategoryIds,
             acceptsEmergency,
             acceptsOnlineConsultation,
-          }),
-        }),
-      );
-
-      await readAdminJson(
-        await adminFetch(`/api/admin/doctors/${doctorId}/working-areas`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ areaIds: selectedAreaIds }),
-        }),
-      );
-
-      await readAdminJson(
-        await adminFetch(`/api/admin/doctors/${doctorId}/service-categories`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            serviceCategoryIds: selectedCategoryIds,
           }),
         }),
       );
@@ -295,8 +289,11 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
   }
 
   if (loadingRefs || (mode === "edit" && loadingDoctor)) {
-    return <AdminLoadingState message="ফর্ম লোড হচ্ছে…" />;
+    return <AdminLoadingState message={pick("ফর্ম লোড হচ্ছে…", "Loading form…")} />;
   }
+
+  if (refsError) return <AdminErrorState message={pick("এলাকা বা বিভাগ লোড করা যায়নি।", "Could not load areas or categories.")}
+    onRetry={() => setRefsRetry(k => k + 1)} />;
 
   if (mode === "edit" && loadDoctorError) {
     return (
@@ -305,35 +302,32 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
           message={loadDoctorError}
           onRetry={() => setLoadRetryKey((k) => k + 1)}
         />
-        <AdminActionButton href="/admin/doctors" variant="secondary">
-          ← ডাক্তার তালিকা
-        </AdminActionButton>
       </div>
     );
   }
 
-  const sortedAreas = [...areas].sort((a, b) =>
+  const sortedAreas = areas.filter((a) => a.type === "DISTRICT" && a.isActive).sort((a, b) =>
     a.name.localeCompare(b.name),
   );
 
   return (
-    <form onSubmit={(ev) => void handleSubmit(ev)} className="space-y-6" lang="bn">
+    <form onSubmit={(ev) => void handleSubmit(ev)} className="space-y-6" lang={lang}>
       {formError ? (
-        <AdminErrorState title="সংরক্ষণ বা ডেটা ত্রুটি" message={formError} />
+        <AdminErrorState title={pick("সংরক্ষণ বা ডেটা ত্রুটি", "Save or data error")} message={formError} />
       ) : null}
 
       <AdminFormSection
-        title="পরিচয় ও যোগাযোগ"
+        title={pick("পরিচয় ও যোগাযোগ", "Identity and contact")}
         description={
           mode === "create"
-            ? "নতুন অ্যাকাউন্টের জন্য পাসওয়ার্ড বাধ্যতামূলক।"
-            : "ইমেইল ও ফোন আপডেট করুন।"
+            ? pick("নতুন অ্যাকাউন্টের জন্য পাসওয়ার্ড বাধ্যতামূলক।", "A password is required for a new account.")
+            : pick("ইমেইল ও ফোন আপডেট করুন।", "Update email and phone.")
         }
       >
         <div className="grid gap-4 sm:grid-cols-2">
           {mode === "create" ? (
             <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-              পাসওয়ার্ড *
+              {pick("পাসওয়ার্ড *", "Password *")}
               <input
                 type="password"
                 autoComplete="new-password"
@@ -345,7 +339,7 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
             </label>
           ) : null}
           <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-            নাম *
+            {pick("নাম *", "Name *")}
             <input
               required
               value={displayName}
@@ -354,17 +348,16 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
             />
           </label>
           <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-            ইমেইল *
+              {pick("ইমেইল (ঐচ্ছিক)", "Email (optional)")}
             <input
               type="email"
-              required
               value={email}
               onChange={(ev) => setEmail(ev.target.value)}
               className={inputClassName()}
             />
           </label>
           <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-            ফোন *
+            {pick("ফোন *", "Phone *")}
             <input
               required
               value={phone}
@@ -375,10 +368,10 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
         </div>
       </AdminFormSection>
 
-      <AdminFormSection title="পেশাগত তথ্য" description="লাইসেন্স, ডিগ্রি, ভিজিট ফি।">
+      <AdminFormSection title={pick("পেশাগত তথ্য", "Professional information")} description={pick("লাইসেন্স, ডিগ্রি, ভিজিট ফি।", "License, degree and visit fee.")}>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-            ডিগ্রি
+            {pick("ডিগ্রি", "Degree")}
             <input
               value={degree}
               onChange={(ev) => setDegree(ev.target.value)}
@@ -386,7 +379,7 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
             />
           </label>
           <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-            লাইসেন্স / নিবন্ধন নম্বর *
+            {pick("লাইসেন্স / নিবন্ধন নম্বর *", "License / registration number *")}
             <input
               required
               value={licenseNumber}
@@ -395,7 +388,7 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
             />
           </label>
           <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-            বিশেষতা
+            {pick("বিশেষতা", "Specialty")}
             <input
               value={specialization}
               onChange={(ev) => setSpecialization(ev.target.value)}
@@ -403,27 +396,33 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
             />
           </label>
           <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-            অভিজ্ঞতা (বছর)
+            {pick("অভিজ্ঞতা (বছর)", "Experience (years)")}
             <input
               inputMode="numeric"
               value={experienceYears}
               onChange={(ev) => setExperienceYears(ev.target.value)}
-              placeholder="যেমন ৫"
+              placeholder={pick("যেমন ৫", "e.g. 5")}
               className={inputClassName()}
             />
           </label>
           <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-            ভিজিট ফি (BDT)
+            {pick("ভিজিট ফি (BDT)", "Visit fee (BDT)")}
             <input
               inputMode="decimal"
               value={visitFeeBdt}
               onChange={(ev) => setVisitFeeBdt(ev.target.value)}
-              placeholder="যেমন ৫০০"
+              placeholder={pick("যেমন ৫০০", "e.g. 500")}
               className={inputClassName()}
             />
           </label>
+          {([
+            [pick("অনলাইন ফি (BDT)", "Online fee (BDT)"), onlineFeeBdt, setOnlineFeeBdt],
+            [pick("জরুরি ফি (BDT)", "Emergency fee (BDT)"), emergencyFeeBdt, setEmergencyFeeBdt],
+          ] as const).map(([label, value, update]) => <label key={label} className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+            {label}<input type="number" min="0" step="0.01" value={value} onChange={e => update(e.target.value)} className={inputClassName()} />
+          </label>)}
           <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 sm:col-span-2">
-            প্রোফাইল ছবির URL
+            {pick("প্রোফাইল ছবির URL", "Profile photo URL")}
             <input
               value={profilePhotoUrl}
               onChange={(ev) => setProfilePhotoUrl(ev.target.value)}
@@ -433,7 +432,7 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
           </label>
         </div>
         <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-          পরিচিতি
+          {pick("পরিচিতি", "Bio")}
           <textarea
             rows={4}
             value={bio}
@@ -443,7 +442,7 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
         </label>
       </AdminFormSection>
 
-      <AdminFormSection title="জরুরি ও অনলাইন" description="সেবার ধরন অনুযায় চেকবক্স।">
+      <AdminFormSection title={pick("জরুরি ও অনলাইন", "Emergency and online")} description={pick("সেবার ধরন অনুযায় চেকবক্স।", "Select available service types.")}>
         <div className="flex flex-wrap gap-6">
           <label className="flex items-center gap-2 text-sm font-medium text-zinc-800 dark:text-zinc-200">
             <input
@@ -452,7 +451,7 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
               onChange={(ev) => setAcceptsEmergency(ev.target.checked)}
               className="h-4 w-4 rounded border-zinc-400 text-emerald-700"
             />
-            জরুরি সেবা গ্রহণ
+            {pick("জরুরি সেবা গ্রহণ", "Accepts emergency visits")}
           </label>
           <label className="flex items-center gap-2 text-sm font-medium text-zinc-800 dark:text-zinc-200">
             <input
@@ -461,18 +460,36 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
               onChange={(ev) => setAcceptsOnlineConsultation(ev.target.checked)}
               className="h-4 w-4 rounded border-zinc-400 text-emerald-700"
             />
-            অনলাইন পরামর্শ
+            {pick("অনলাইন পরামর্শ", "Online consultations")}
           </label>
         </div>
       </AdminFormSection>
 
+      {mode === "create" && <AdminFormSection title={pick("প্রাথমিক কাজের ক্ষেত্র", "Initial practice areas")}
+        description={pick("পোষা প্রাণীর তথ্য তৈরি করার পর আলাদাভাবে যোগ করুন।", "Add pet practice details after creating the profile.")}>
+        <div className="flex flex-wrap gap-4">
+          {([["cattle_goat", pick("গরু-ছাগল", "Cattle and goats")],
+            ["poultry_duck", pick("হাঁস-মুরগি", "Poultry and ducks")]] as const).map(([value, label]) =>
+            <label key={value} className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={baseSpecies.includes(value)} onChange={() =>
+                setBaseSpecies(prev => prev.includes(value) ? prev.filter(x => x !== value) : [...prev, value])} />
+              {label}
+            </label>)}
+        </div>
+      </AdminFormSection>}
+
       <AdminFormSection
-        title="সার্ভিস এলাকা"
-        description="এক বা একাধিক এলাকা (এলাকা ব্যবস্থাপনার ট্রি)।"
+        title={pick("সার্ভিস এলাকা", "Service areas")}
+        description={pick("এক বা একাধিক জেলা বাছুন। জেলার সব এলাকা অন্তর্ভুক্ত হবে।", "Select districts to cover all their subareas.")}
       >
+        {legacyAreas.filter((a) => selectedAreaIds.includes(a.id)).map((a) => <div key={a.id}
+          className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--pd-admin-border)] p-3 text-sm">
+          <span>{lang === "bn" ? a.nameBn ?? a.name : a.name} · {pick("পুরোনো নির্বাচন", "Legacy selection")}</span>
+          <AdminActionButton variant="secondary" onClick={() => toggleArea(a.id)}>{pick("সরান", "Remove")}</AdminActionButton>
+        </div>)}
         <div className="max-h-52 overflow-y-auto rounded-lg border border-zinc-200 p-2 dark:border-zinc-700">
           {sortedAreas.length === 0 ? (
-            <p className="text-sm text-zinc-500">কোনো এলাকা লোড হয়নি।</p>
+            <p className="text-sm text-zinc-500">{pick("কোনো এলাকা লোড হয়নি।", "No areas loaded.")}</p>
           ) : (
             <ul className="space-y-1">
               {sortedAreas.map((a) => (
@@ -485,10 +502,7 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
                       className="mt-0.5 h-4 w-4 rounded border-zinc-400 text-emerald-700"
                     />
                     <span>
-                      {a.name}
-                      {a.nameBn ? (
-                        <span className="text-zinc-500"> ({a.nameBn})</span>
-                      ) : null}{" "}
+                      {lang === "bn" ? (a.nameBn ?? a.name) : a.name}{" "}
                       <span className="text-xs text-zinc-400">· {a.type}</span>
                     </span>
                   </label>
@@ -499,10 +513,10 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
         </div>
       </AdminFormSection>
 
-      <AdminFormSection title="সেবা বিভাগ" description="ক্যাটালগ থেকে বিভাগ বাছাই।">
+      <AdminFormSection title={pick("সেবা বিভাগ", "Service categories")} description={pick("ক্যাটালগ থেকে বিভাগ বাছাই।", "Select categories from the catalog.")}>
         <div className="max-h-52 overflow-y-auto rounded-lg border border-zinc-200 p-2 dark:border-zinc-700">
           {categories.length === 0 ? (
-            <p className="text-sm text-zinc-500">ক্যাটালগে কোনো বিভাগ নেই।</p>
+            <p className="text-sm text-zinc-500">{pick("ক্যাটালগে কোনো বিভাগ নেই।", "No categories in the catalog.")}</p>
           ) : (
             <ul className="space-y-1">
               {categories.map((c) => (
@@ -525,7 +539,7 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
 
       <div className="flex flex-wrap gap-3">
         <AdminActionButton type="submit" variant="primary" disabled={saving}>
-          {saving ? "সংরক্ষণ…" : mode === "create" ? "ডাক্তার তৈরি" : "পরিবর্তন সংরক্ষণ"}
+          {saving ? pick("সংরক্ষণ…", "Saving…") : mode === "create" ? pick("ডাক্তার তৈরি", "Create doctor") : pick("পরিবর্তন সংরক্ষণ", "Save changes")}
         </AdminActionButton>
         <AdminActionButton
           href={
@@ -535,7 +549,7 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
           }
           variant="secondary"
         >
-          বাতিল
+          {pick("বাতিল", "Cancel")}
         </AdminActionButton>
       </div>
     </form>

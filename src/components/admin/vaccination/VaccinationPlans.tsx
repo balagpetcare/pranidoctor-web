@@ -14,6 +14,7 @@ import { AdminPageHeader } from "@/components/admin-ui/AdminPageHeader";
 import { AdminIconButton, AdminRowActions } from "@/components/admin-ui/AdminRowActions";
 import { AdminStatCard } from "@/components/admin-ui/AdminStatCard";
 import { AdminTable } from "@/components/admin-ui/AdminTable";
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 
 import { inputCls, useApi } from "./shared";
 
@@ -82,9 +83,7 @@ export function VaccinationPlans() {
         description="সুস্থ প্রাণীর সাধারণ টিকার সূচি সিস্টেম নিজেই মালিককে দেখায়, একবারে একটি করে। যেখানে গর্ভাবস্থা, দুগ্ধবতী অবস্থা, অজানা ইতিহাস বা রুলের সংঘাত আছে, সেই পরিকল্পনা এখানে ডাক্তারের পর্যালোচনার জন্য আসে।"
       />
       {!data.canApprove ? (
-        <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-950/40 dark:text-amber-200" role="status">
-          আপনার অ্যাকাউন্টে যাচাইকৃত ডাক্তারের প্রোফাইল নেই, তাই এখানে শুধু দেখতে পারবেন। পর্যালোচনা ও অনুমোদন যাচাইকৃত ডাক্তার করবেন (ডাক্তারের অ্যাপ থেকেও করা যায়)।
-        </p>
+        <AdminToastNotice kind="warning" message="আপনার অ্যাকাউন্টে যাচাইকৃত ডাক্তারের প্রোফাইল নেই, তাই এখানে শুধু দেখতে পারবেন। পর্যালোচনা ও অনুমোদন যাচাইকৃত ডাক্তার করবেন (ডাক্তারের অ্যাপ থেকেও করা যায়)।" />
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

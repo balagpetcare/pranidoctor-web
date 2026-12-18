@@ -9,7 +9,7 @@ import {
   startTransition,
 } from "react";
 import type { ReactNode } from "react";
-import { toast } from "sonner";
+import { adminToast as toast } from "@/lib/admin/toast";
 
 import { ServiceInstanceActionSheet } from "@/components/enterprise/ServiceInstanceActionSheet";
 import type { ActionSheetMode } from "@/components/enterprise/ServiceInstanceActionSheet";

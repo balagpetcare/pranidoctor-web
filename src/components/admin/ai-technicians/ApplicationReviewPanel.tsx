@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { format } from "date-fns";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useState } from "react";
@@ -307,9 +309,6 @@ export function ApplicationReviewPanel({ applicationId }: { applicationId: strin
     return (
       <div className="space-y-4">
         <AdminErrorState message={error} onRetry={() => setRetry((k) => k + 1)} />
-        <AdminActionButton href="/admin/ai-technicians/applications" variant="secondary">
-          ← আবেদন তালিকা
-        </AdminActionButton>
       </div>
     );
   }
@@ -449,14 +448,7 @@ export function ApplicationReviewPanel({ applicationId }: { applicationId: strin
         </div>
       ) : null}
 
-      {error ? (
-        <div
-          className="rounded-[var(--pd-admin-radius)] border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/40 dark:text-amber-100"
-          role="status"
-        >
-          {error}
-        </div>
-      ) : null}
+      <AdminToastNotice message={error} kind="error" />
 
       <AdminFormSection
         title="প্রোফাইল সারাংশ"
@@ -971,14 +963,6 @@ export function ApplicationReviewPanel({ applicationId }: { applicationId: strin
         </div>
       </AdminFormSection>
 
-      <div className="flex flex-wrap gap-2">
-        <AdminActionButton href="/admin/ai-technicians/applications" variant="secondary">
-          ← তালিকা
-        </AdminActionButton>
-        <AdminActionButton href="/admin/ai-technicians" variant="secondary">
-          টেকনিশিয়ান হোম
-        </AdminActionButton>
-      </div>
     </div>
   );
 }

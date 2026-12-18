@@ -3,7 +3,7 @@
 import { CircleDollarSign, ExternalLink, Pencil, Search } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { adminToast as toast } from "@/lib/admin/toast";
 
 import { bnNumber } from "@/components/admin/areas/area-api";
 import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";

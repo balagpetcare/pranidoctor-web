@@ -1,8 +1,10 @@
 "use client";
 
+import { AdminErrorState } from "@/components/admin-ui/AdminErrorState";
+
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { toast } from "sonner";
+import { adminToast as toast } from "@/lib/admin/toast";
 
 import { AdminFormSection } from "@/components/admin-ui/AdminFormSection";
 
@@ -246,7 +248,7 @@ export function OversightAnimal({ animalId }: { animalId: string }) {
     }
   }
 
-  if (err) return <p className="text-sm text-red-600">{err}</p>;
+  if (err) return <AdminErrorState message={err} />;
   if (!d) return <p className="text-sm">লোড হচ্ছে…</p>;
   const versions = [...d.versions].reverse();
 

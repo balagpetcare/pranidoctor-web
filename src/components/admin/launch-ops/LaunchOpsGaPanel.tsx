@@ -1,5 +1,7 @@
 'use client';
 
+import { AdminErrorState } from "@/components/admin-ui/AdminErrorState";
+
 import { useCallback, useEffect, useState } from 'react';
 
 import { AdminActionButton } from '@/components/admin-ui/AdminActionButton';
@@ -98,7 +100,7 @@ export function LaunchOpsGaPanel() {
   }, [load]);
 
   if (error) {
-    return <p className="text-sm text-red-600">{error}</p>;
+    return <AdminErrorState message={error} />;
   }
 
   if (!ga || !readiness) {

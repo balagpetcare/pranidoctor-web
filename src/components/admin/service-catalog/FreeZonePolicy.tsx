@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminErrorState } from "@/components/admin-ui/AdminErrorState";
@@ -99,7 +101,7 @@ export function FreeZonePolicy() {
             <input type="checkbox" checked={s.emergencyExempt} onChange={(e) => setS({ ...s, emergencyExempt: e.target.checked })} />
             জরুরি অনুরোধ মাসিক কোটার বাইরে
           </label>
-          {msg ? <p className="text-sm">{msg}</p> : null}
+          <AdminToastNotice message={msg} kind="info" />
           <button type="submit" disabled={busy} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
             সংরক্ষণ করুন
           </button>

@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminErrorState } from "@/components/admin-ui/AdminErrorState";
@@ -139,7 +141,7 @@ export function FreeZoneRewards() {
   return (
     <div className="space-y-6" lang="bn">
       <AdminPageHeader title="পয়েন্ট ও পুরস্কার" description="ডাক্তারদের পয়েন্টের মান এবং লিডারবোর্ড অনুযায়ী পুরস্কারের সময়কাল এখান থেকে নিয়ন্ত্রণ করুন।" />
-      {msg ? <p className="rounded-lg bg-zinc-100 px-3 py-2 text-sm dark:bg-zinc-800">{msg}</p> : null}
+      <AdminToastNotice message={msg} kind="info" />
 
       <AdminFormSection title="পয়েন্টের মান" description="পরিবর্তন শুধু নতুন অর্জিত পয়েন্টে প্রযোজ্য; আগের পয়েন্ট বদলায় না।">
         <form onSubmit={savePoints} className="grid max-w-xl gap-4">

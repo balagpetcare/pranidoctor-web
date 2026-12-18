@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 
@@ -57,7 +59,7 @@ const TEMPLATE = {
 export function DewormingRules() {
   const rules = useApi<{ rules: DewormRule[] }>("/rules");
   const cat = useApi<DewormCatalog>("/catalog");
-  const { msg, busy, run } = useFlash();
+  const { msg, msgKind, setMsg, busy, run } = useFlash();
   const [q, setQ] = useState("");
   const [statusF, setStatusF] = useState("");
   const [newTarget, setNewTarget] = useState("");
@@ -105,7 +107,7 @@ export function DewormingRules() {
         description="প্রতিটি রুল ভার্সনভিত্তিক; একটি ভার্সন শুধু একটি প্রজাতির। শুধু ‘সক্রিয়’ ভার্সন ব্যবহার হয়। ক্লিনিক্যাল মান অবশ্যই ক্লিনিক্যাল টিমের দেওয়া হতে হবে।"
         actions={<AdminActionButton variant="secondary" onClick={() => { setShowImport(true); setReport(null); setImportErr(null); }}>রুল প্যাক ইমপোর্ট</AdminActionButton>}
       />
-      {msg ? <p className="rounded-lg bg-zinc-100 px-3 py-2 text-sm dark:bg-zinc-900">{msg}</p> : null}
+      <AdminToastNotice message={msg} kind={msgKind} onDismiss={() => setMsg(null)} />
 
       <AdminFormSection title="নতুন রুল" description={cat.data.targets.length === 0 ? "আগে একটি টার্গেট দরকার — ‘টার্গেট ও গ্রুপ’ পেজ বা রুল প্যাক ইমপোর্ট ব্যবহার করুন।" : "টার্গেট ও প্রজাতি বাছুন, তারপর ভার্সনে সময়সূচি লিখুন।"}>
         <Toolbar>
@@ -177,13 +179,15 @@ export function DewormingRules() {
               <AdminActionButton variant="ghost" onClick={() => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(TEMPLATE, null, 2)], { type: "application/json" })); a.download = "deworming-rule-pack-template.json"; a.click(); }}>টেমপ্লেট ডাউনলোড</AdminActionButton>
             </div>
             <textarea className={`${inputCls} font-mono text-xs`} rows={6} placeholder="অথবা এখানে JSON পেস্ট করুন" value={packText} onChange={(e) => { setPackText(e.target.value); setReport(null); }} />
-            {importErr ? <p className="text-red-600">{importErr}</p> : null}
+            <AdminToastNotice message={importErr} kind="error" onDismiss={() => setImportErr(null)} />
             {report ? (
               <div className="space-y-2 rounded-lg border border-[var(--pd-admin-border)] p-3">
                 <div className="font-semibold">{report.dryRun ? "যাচাইয়ের ফল (কিছু সংরক্ষিত হয়নি)" : "ইমপোর্ট সম্পন্ন"}</div>
                 <div>নতুন টার্গেট: <b>{report.targetsCreated}</b> • তৈরি হবে/হয়েছে: <b>{report.created}</b>টি ড্রাফট</div>
                 {report.skippedUnknownTarget.length ? <div className="text-amber-700">অজানা টার্গেটের কারণে বাদ: {report.skippedUnknownTarget.map((x) => `#${x.index + 1} (${x.targetCode})`).join(", ")}</div> : null}
-                {report.structuralErrors.length ? <div className="text-red-600">কাঠামোগত ত্রুটি: <ul className="list-disc pl-5">{report.structuralErrors.map((x, i) => <li key={i}>{x.index >= 0 ? `#${x.index + 1}: ` : ""}{x.messageBn}</li>)}</ul></div> : null}
+                <AdminToastNotice kind="error" duration={12000} message={report.structuralErrors.length
+                  ? `কাঠামোগত ত্রুটি: ${report.structuralErrors.length}টি। বিস্তারিত যাচাইয়ের ফলে দেখুন।` : null} />
+                {report.structuralErrors.length ? <details><summary className="cursor-pointer">কাঠামোগত ত্রুটির বিস্তারিত ({report.structuralErrors.length})</summary><ul className="list-disc pl-5">{report.structuralErrors.map((x, i) => <li key={i}>{x.index >= 0 ? `#${x.index + 1}: ` : ""}{x.messageBn}</li>)}</ul></details> : null}
                 {report.incompleteDrafts.length ? <div className="text-amber-700">অসম্পূর্ণ ড্রাফট (পরে সম্পাদনা করতে হবে): <ul className="list-disc pl-5">{report.incompleteDrafts.map((x) => <li key={x.ruleCode}>{x.ruleCode}: {x.issues.map((i) => i.messageBn).join("; ")}</li>)}</ul></div> : null}
                 {report.dryRun && !report.structuralErrors.length ? <AdminBadge variant="success">ইমপোর্টের জন্য প্রস্তুত</AdminBadge> : null}
               </div>

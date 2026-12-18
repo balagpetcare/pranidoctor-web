@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { summarizeEntry } from "./dose-shared";
 import { ArrowLeft, CheckCircle2, Circle } from "lucide-react";
 import Link from "next/link";
@@ -44,7 +46,7 @@ export function DewormingReviewPage({ entityType, id }: Readonly<{ entityType: E
   const prods = useApi<{ products: Product[] }>(entityType === "PRODUCT" ? "/products" : "/catalog");
   const rules = useApi<{ rules: DewormRule[] }>(entityType === "RULE_VERSION" ? "/rules" : "/catalog");
   const cat = useApi<DewormCatalog>("/catalog");
-  const { msg, busy, run } = useFlash();
+  const { msg, msgKind, setMsg, busy, run } = useFlash();
   const [checks, setChecks] = useState<Record<string, boolean>>({});
   const [note, setNote] = useState("");
   const [from, setFrom] = useState(() => new Date().toISOString().slice(0, 10));
@@ -89,7 +91,7 @@ export function DewormingReviewPage({ entityType, id }: Readonly<{ entityType: E
         description={product ? `${product.genericNameBn} • ${product.company?.nameBn || product.company?.nameEn || "কোম্পানি নেই"} • ${product.code}` : version && rule ? `${rule.target.nameBn} • ${rule.code}` : ""}
         actions={<div className="flex items-center gap-2"><AdminBadge variant={STAGE_VARIANT[st.stage]}>{STAGE_BN[st.stage]}</AdminBadge>{product ? <StatusBadge status={product.verification} /> : null}</div>}
       />
-      {msg ? <p className="rounded-lg bg-zinc-100 px-3 py-2 text-sm dark:bg-zinc-900" role="status">{msg}</p> : null}
+      <AdminToastNotice message={msg} kind={msgKind} onDismiss={() => setMsg(null)} />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_23rem]">
         <div className="space-y-6">

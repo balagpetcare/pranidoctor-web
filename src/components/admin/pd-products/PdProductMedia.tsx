@@ -1,8 +1,10 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { ArrowLeft, ArrowRight, FileText, Film, ImagePlus, Star, Trash2, UploadCloud } from "lucide-react";
 import { useRef, useState } from "react";
-import { toast } from "sonner";
+import { adminToast as toast } from "@/lib/admin/toast";
 
 import { AdminFormSection } from "@/components/admin-ui/AdminFormSection";
 import { adminConfirm } from "@/components/admin-ui/admin-dialogs";
@@ -162,7 +164,7 @@ export function PdProductMedia({ code }: Readonly<{ code: string }>) {
         </ul>
       ) : null}
 
-      {error ? <p className="mt-3 text-sm text-red-600">{error}</p> : null}
+      <AdminToastNotice message={error} kind="error" />
       {items && items.length === 0 ? (
         <p className="mt-4 flex items-center gap-2 text-sm text-[var(--pd-admin-muted)]"><ImagePlus className="size-4" aria-hidden />এখনো কোনো ফাইল নেই। প্যাকেটের ছবি দিয়ে শুরু করুন।</p>
       ) : null}

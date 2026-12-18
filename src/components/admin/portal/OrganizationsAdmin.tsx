@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
@@ -78,7 +80,7 @@ export function OrganizationsAdmin() {
 
   return (
     <div className="space-y-6">
-      {error ? <p role="alert" className="text-sm text-red-600">{error}</p> : null}
+      <AdminToastNotice message={error} kind="error" />
       <AdminFormSection title="নতুন প্রতিষ্ঠান" description="কোম্পানি/কর্তৃপক্ষ তৈরি হলে অবস্থা ‘অপেক্ষমাণ’ থাকে; সক্রিয় করার পর সদস্যদের আমন্ত্রণ দেওয়া যাবে।">
         <form onSubmit={create} className="grid gap-3 sm:grid-cols-2">
           <label className="text-sm">ধরন

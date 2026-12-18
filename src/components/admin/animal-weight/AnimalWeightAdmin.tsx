@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminErrorState } from "@/components/admin-ui/AdminErrorState";
@@ -58,6 +60,7 @@ export function AnimalWeightAdmin() {
   const [cfg, setCfg] = useState<Config | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const [saveFailed, setSaveFailed] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -77,6 +80,7 @@ export function AnimalWeightAdmin() {
     if (!cfg) return;
     setBusy(true);
     setMsg(null);
+    setSaveFailed(false);
     try {
       const r = await readAdminJson<{ config: Config }>(
         await adminFetch("/api/admin/animal-weight/config", { method: "PUT", headers: JSON_HEADERS, body: JSON.stringify(cfg) }),
@@ -84,6 +88,7 @@ export function AnimalWeightAdmin() {
       setCfg(r.config);
       setMsg("সংরক্ষিত হয়েছে — কৃষকের অ্যাপে সঙ্গে সঙ্গে কার্যকর");
     } catch (e) {
+      setSaveFailed(true);
       setMsg(e instanceof Error ? e.message : "সংরক্ষণ ব্যর্থ");
     } finally {
       setBusy(false);
@@ -99,7 +104,7 @@ export function AnimalWeightAdmin() {
         title="প্রাণীর ওজন সেটিং"
         description="খাবার, টিকা, কৃমিনাশক ও কোরবানি প্রকল্প — সব একই নিশ্চিত ওজন থেকে হিসাব করে। ওজন কত দিন বৈধ থাকবে, ফিতার সূত্র এবং কৃষক কতটা কম-বেশি করতে পারবেন, সব এখান থেকে ঠিক হয়।"
       />
-      {msg ? <p className="text-sm text-emerald-800">{msg}</p> : null}
+      <AdminToastNotice message={msg} kind={saveFailed ? "error" : "success"} onDismiss={() => setMsg(null)} />
 
       <AdminFormSection title="ওজনের মেয়াদ" description="মেয়াদ পেরোলে পুরনো ওজন মুছে যায় না, কিন্তু নতুন করে মাপা ছাড়া হিসাব হয় না।">
         <div className="grid gap-3 md:grid-cols-2">

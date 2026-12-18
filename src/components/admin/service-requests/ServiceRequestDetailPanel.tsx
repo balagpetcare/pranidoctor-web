@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { format, parseISO } from "date-fns";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -96,14 +98,7 @@ export function ServiceRequestDetailPanel({
 
   return (
     <div className="space-y-8" lang="bn">
-      {error ? (
-        <div
-          className="rounded-[var(--pd-admin-radius)] border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/40 dark:text-amber-100"
-          role="status"
-        >
-          {error}
-        </div>
-      ) : null}
+      <AdminToastNotice message={error} kind="error" />
 
       <AdminFormSection
         title="সেবা অনুরোধ — সারাংশ"

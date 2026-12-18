@@ -1,5 +1,7 @@
 'use client';
 
+import { AdminErrorState } from "@/components/admin-ui/AdminErrorState";
+
 import { useEffect, useState } from 'react';
 
 import { AdminLoadingState } from '@/components/admin-ui/AdminLoadingState';
@@ -31,7 +33,7 @@ export function AiRiskPanel() {
       .catch((e) => setError(e instanceof Error ? e.message : 'Failed'));
   }, []);
 
-  if (error) return <p className="text-red-600">{error}</p>;
+  if (error) return <AdminErrorState message={error} />;
   if (!data) {
     return (
       <div className="space-y-4">

@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminErrorState } from "@/components/admin-ui/AdminErrorState";
@@ -94,7 +96,7 @@ function BreedRow({ breed, onChanged }: { breed: Breed; onChanged: (b: Breed) =>
         <p className="text-xs text-zinc-500">
           {breed.labelEn} · {breed.code}
         </p>
-        {err ? <p className="mt-1 text-xs text-red-700">{err}</p> : null}
+        <AdminToastNotice message={err} kind="error" />
         {progress !== null ? <p className="mt-1 text-xs text-zinc-500">আপলোড হচ্ছে… {progress}%</p> : null}
       </div>
       <div className="flex gap-2">

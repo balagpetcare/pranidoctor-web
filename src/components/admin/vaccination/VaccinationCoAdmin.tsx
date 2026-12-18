@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useState } from "react";
 
 import { AdminErrorState } from "@/components/admin-ui/AdminErrorState";
@@ -22,7 +24,7 @@ const STATES: [string, string][] = [
 export function VaccinationCoAdmin() {
   const list = useApi<{ rules: CoAdmin[] }>("/co-admin");
   const cat = useApi<Catalog>("/catalog");
-  const { msg, busy, run } = useFlash();
+  const { msg, msgKind, setMsg, busy, run } = useFlash();
   const [f, setF] = useState({ diseaseCodeA: "", diseaseCodeB: "", groupCode: "", state: "SEPARATE_VISIT_REQUIRED", conditionsBn: "", sourceNote: "" });
 
   if (list.error || cat.error) return <AdminErrorState message={(list.error ?? cat.error) as string} onRetry={() => { void list.reload(); void cat.reload(); }} />;
@@ -31,7 +33,7 @@ export function VaccinationCoAdmin() {
   return (
     <div className="space-y-6" lang="bn">
       <AdminPageHeader title="একসাথে দেওয়ার নিয়ম" description="দুই রোগের টিকা একই ভিজিটে দেওয়া যাবে কি না। নিয়ম না থাকলে (অজানা জোড়া) কখনো একসাথে ধরা হয় না।" />
-      {msg ? <p className="rounded-lg bg-zinc-100 px-3 py-2 text-sm dark:bg-zinc-900">{msg}</p> : null}
+      <AdminToastNotice message={msg} kind={msgKind} onDismiss={() => setMsg(null)} />
       <AdminFormSection title="নিয়মসমূহ">
         <AdminTable
           headers={["রোগ A", "রোগ B", "গ্রুপ", "অবস্থা", "শর্ত", "স্ট্যাটাস", "অ্যাকশন"]}

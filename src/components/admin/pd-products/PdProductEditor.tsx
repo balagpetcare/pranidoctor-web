@@ -1,8 +1,10 @@
 "use client";
 
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
+
 import { ArrowLeft, ClipboardList, Copy, Factory, FlaskConical, History, ImageIcon, Info, Plus, Scale, ShieldCheck, Trash2, Wheat, type LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { adminToast as toast } from "@/lib/admin/toast";
 
 import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
 import { AdminBadge } from "@/components/admin-ui/AdminBadge";
@@ -541,7 +543,7 @@ function EditorForm({ item, onSaved }: Readonly<{ item: PdItem; onSaved: () => P
           </Pane>
           <Pane id="log" active={active}>
           <AdminFormSection title="এই পণ্যের পরিবর্তনের লগ" description={<a className="text-[#ff6c2f] hover:underline" href={AUDIT_HREF}>সব পণ্যের লগ দেখুন</a>}>
-        {audit.error ? <p className="text-sm text-red-600">{audit.error}</p> : null}
+        <AdminToastNotice message={audit.error} kind="error" />
         {audit.items && audit.items.length > 0 ? (
           <AdminTable headers={["সময়", "ধরন", "পরিবর্তন", "কারণ"]} rows={audit.items.slice(0, 20).map((a) => [fmtDate(a.at), ACTION_BN[a.action], a.change, a.reason])} />
         ) : (

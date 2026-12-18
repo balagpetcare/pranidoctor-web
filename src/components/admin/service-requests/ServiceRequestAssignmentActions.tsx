@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
 import { AdminFormSection } from "@/components/admin-ui/AdminFormSection";
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { FormAsyncControlSkeleton } from "@/components/admin-ui/FormAsyncControlSkeleton";
 import { adminFetch } from "@/lib/admin/admin-fetch";
 import type { AdminServiceRequestDto } from "@/lib/admin-service-requests/service-request-admin-service";
@@ -258,14 +259,7 @@ export function ServiceRequestAssignmentActions({
       title="প্রদানকারী বরাদ্দ"
       description="উপরে বর্তমান ডাক্তার ও টেকনিশিয়ান দেখানো হয়েছে। বিস্তারিত ইতিহাস এখনো সংরক্ষণ হয় না — শুধু সর্বশেষ বরাদ্দ।"
     >
-      {pickersError ? (
-        <div
-          className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950 dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-100"
-          role="alert"
-        >
-          {pickersError}
-        </div>
-      ) : null}
+      <AdminToastNotice message={pickersError} kind="error" onDismiss={() => setPickersError(null)} />
 
       <div className="grid gap-8 lg:grid-cols-2">
         <div>

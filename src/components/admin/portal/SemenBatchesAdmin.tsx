@@ -1,5 +1,7 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useCallback, useEffect, useState } from "react";
 import { adminPrompt } from "@/components/admin-ui/admin-dialogs";
 
@@ -56,7 +58,7 @@ export function SemenBatchesAdmin() {
         ))}
       </div>
       <p className="text-xs text-[var(--pd-admin-muted)]">‘যাচাই বাকি’ ব্যাচের সেবা কোম্পানির সরকারি পরিসংখ্যানে গণনা হয় না; অনুমোদনের পর পরের নিশি পুনর্গণনায় যুক্ত হয়।</p>
-      {error ? <p role="alert" className="text-sm text-red-600">{error}</p> : null}
+      <AdminToastNotice message={error} kind="error" />
       <table className="min-w-full text-left text-sm">
         <thead><tr className="text-[var(--pd-admin-muted)]"><th className="py-2 pr-3">ব্যাচ</th><th className="pr-3">ষাঁড়</th><th className="pr-3">উৎস</th><th className="pr-3">মেয়াদ</th><th className="pr-3">ব্যবহার</th><th className="pr-3">তৈরি</th><th /></tr></thead>
         <tbody>

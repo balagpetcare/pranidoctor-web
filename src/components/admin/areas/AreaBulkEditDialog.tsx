@@ -1,7 +1,9 @@
 "use client";
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useState } from "react";
-import { toast } from "sonner";
+import { adminToast as toast } from "@/lib/admin/toast";
 
 import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
 
@@ -80,7 +82,7 @@ export function AreaBulkEditDialog({
             className="mt-1 block w-full rounded-lg border border-[var(--pd-admin-border)] bg-transparent px-3 py-2 text-sm"
           />
         </label>
-        {error ? <p className="text-sm text-red-600">{error}</p> : null}
+        <AdminToastNotice message={error} kind="error" />
         <div className="flex justify-end gap-2">
           <AdminActionButton type="button" variant="secondary" onClick={onClose} disabled={saving}>
             বাতিল

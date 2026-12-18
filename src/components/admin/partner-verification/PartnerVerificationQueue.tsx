@@ -1,12 +1,17 @@
 "use client";
 
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
+
+import { useAdminI18n } from "@/lib/admin-i18n/AdminLanguageProvider";
+import { translateDoctorCopy } from "@/components/admin/doctors/doctor-copy";
+
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Fragment, Suspense, useCallback, useEffect, useState } from "react";
 
 import { AdminBadge, type AdminBadgeVariant } from "@/components/admin-ui/AdminBadge";
 import { AdminEmptyState } from "@/components/admin-ui/AdminEmptyState";
-import { AdminErrorState } from "@/components/admin-ui/AdminErrorState";
+import { DoctorErrorState as AdminErrorState } from "@/components/admin/doctors/DoctorErrorState";
 import { AdminFormSection } from "@/components/admin-ui/AdminFormSection";
 import { AdminLoadingState } from "@/components/admin-ui/AdminLoadingState";
 import { AdminModal } from "@/components/admin-ui/AdminModal";
@@ -104,16 +109,23 @@ const pill = (active: boolean) =>
       : "bg-zinc-100 text-zinc-800 ring-zinc-200 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-100 dark:ring-zinc-700",
   );
 
-function Queue() {
+function Queue({ doctorOnly = false, healthWorkerOnly = false, aiTechnicianOnly = false }: {
+  doctorOnly?: boolean; healthWorkerOnly?: boolean; aiTechnicianOnly?: boolean;
+}) {
+  const roleRestricted = healthWorkerOnly || aiTechnicianOnly;
+  const { lang, n, pick } = useAdminI18n();
+  const tr = useCallback((text: string) => translateDoctorCopy(text, lang), [lang]);
   const params = useSearchParams();
   const initialRole = params.get("role");
   const [role, setRole] = useState<Role | "ALL">(
-    initialRole === "DOCTOR" || initialRole === "AI_TECHNICIAN" || initialRole === "HEALTH_WORKER"
+    healthWorkerOnly ? "HEALTH_WORKER" : aiTechnicianOnly ? "AI_TECHNICIAN" : doctorOnly ? "DOCTOR" : initialRole === "DOCTOR" || initialRole === "AI_TECHNICIAN" || initialRole === "HEALTH_WORKER"
       ? initialRole
       : "ALL",
   );
   const [bucket, setBucket] = useState<Bucket | "ALL">("PENDING");
   const [petOnly, setPetOnly] = useState(false);
+  const [baseOnly, setBaseOnly] = useState(false);
+  const [workPending, setWorkPending] = useState(doctorOnly);
   const [q, setQ] = useState("");
   const [appliedQ, setAppliedQ] = useState("");
   const [offset, setOffset] = useState(0);
@@ -132,16 +144,18 @@ function Queue() {
     try {
       const sp = new URLSearchParams({ limit: String(PAGE_SIZE), offset: String(offset) });
       if (role !== "ALL") sp.set("role", role);
-      if (bucket !== "ALL" && !petOnly) sp.set("bucket", bucket);
+      if (workPending) sp.set("workPending", "1");
+      if (bucket !== "ALL" && !petOnly && !baseOnly && !workPending) sp.set("bucket", bucket);
       if (petOnly) sp.set("petPending", "1");
+      if (baseOnly) sp.set("basePending", "1");
       if (appliedQ.trim()) sp.set("q", appliedQ.trim());
       setData(await readAdminJson<ListData>(await adminFetch(`/api/admin/partner-verifications?${sp}`)));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "তালিকা লোড করা যায়নি");
+      setError(e instanceof Error ? e.message : tr("তালিকা লোড করা যায়নি"));
     } finally {
       setLoading(false);
     }
-  }, [role, bucket, petOnly, appliedQ, offset]);
+  }, [role, bucket, petOnly, baseOnly, workPending, appliedQ, offset, tr]);
 
   useEffect(() => {
     void load();
@@ -151,7 +165,7 @@ function Queue() {
     if (!pendingAction) return;
     const { row, action } = pendingAction;
     if (NOTE_ACTIONS.includes(action) && !note.trim()) {
-      setActionError("কারণ বা নির্দেশনা লিখুন। আবেদনকারী এটি দেখতে পাবেন।");
+      setActionError(tr("কারণ বা নির্দেশনা লিখুন। আবেদনকারী এটি দেখতে পাবেন।"));
       return;
     }
     setBusy(true);
@@ -168,7 +182,7 @@ function Queue() {
       setNote("");
       await load();
     } catch (e) {
-      setActionError(e instanceof Error ? e.message : "কাজটি সম্পন্ন হয়নি");
+      setActionError(e instanceof Error ? e.message : tr("কাজটি সম্পন্ন হয়নি"));
     } finally {
       setBusy(false);
     }
@@ -185,27 +199,30 @@ function Queue() {
   const rows = data?.rows ?? [];
 
   return (
-    <div className="space-y-6" lang="bn">
+    <div className="space-y-6" lang={lang}>
       <AdminPageHeader
-        title="মেডিকেল টিম ভেরিফিকেশন"
-        description="মোবাইল অ্যাপ থেকে আসা ডাক্তার, এআই টেকনিশিয়ান ও প্রাণী স্বাস্থ্যকর্মীর আবেদন যাচাই। অনুমোদন, প্রত্যাখ্যান বা সংশোধনের নির্দেশনা এখান থেকেই দিন।"
+        title={healthWorkerOnly ? pick("স্বাস্থ্যকর্মীর আবেদন যাচাই", "Health worker verification")
+          : aiTechnicianOnly ? pick("এআই টেকনিশিয়ান যাচাই", "AI technician verification")
+          : doctorOnly ? pick("ডাক্তারের যাচাই তালিকা", "Doctor review inbox") : pick("পার্টনার যাচাই", "Partner verification")}
+        description={roleRestricted
+          ? pick("আবেদন ও নথি দেখুন। অনুমোদন, প্রত্যাখ্যান বা সংশোধনের নির্দেশনা দিন।", "Review applications and documents. Approve, reject or request changes.")
+          : doctorOnly ? tr("ডাক্তারের আবেদন, নথি, কাজের ক্ষেত্র ও সার্ভিস বেস যাচাই করুন।") : tr("মোবাইল অ্যাপ থেকে আসা ডাক্তার, এআই টেকনিশিয়ান ও প্রাণী স্বাস্থ্যকর্মীর আবেদন যাচাই। অনুমোদন, প্রত্যাখ্যান বা সংশোধনের নির্দেশনা এখান থেকেই দিন।")}
       />
 
       {error ? <AdminErrorState message={error} onRetry={() => void load()} /> : null}
 
       <AdminFormSection
-        title="আবেদন তালিকা"
-        description={`মোট ${total}${
-          counts
-            ? ` · অপেক্ষমান: ডাক্তার ${counts.DOCTOR}, এআই ${counts.AI_TECHNICIAN}, স্বাস্থ্যকর্মী ${counts.HEALTH_WORKER}`
-            : ""
+        title={tr("আবেদন তালিকা")}
+        description={`${pick("মোট", "Total")} ${n(total)}${
+          !doctorOnly && !roleRestricted && counts ? ` · ${pick("অপেক্ষমান: ডাক্তার", "Pending: doctors")} ${n(counts.DOCTOR)}, ${pick("এআই", "AI")} ${n(counts.AI_TECHNICIAN)}, ${pick("স্বাস্থ্যকর্মী", "health workers")} ${n(counts.HEALTH_WORKER)}` : ""
         }`}
       >
         <AdminTable
+          className="[&>div.overflow-x-auto]:hidden md:[&>div.overflow-x-auto]:block"
           toolbar={
             <div className="flex flex-col gap-3">
-              <div className="flex flex-wrap gap-2">
-                {ROLE_TABS.map((t) => (
+              {!doctorOnly && !roleRestricted ? <div className="flex flex-wrap gap-2">
+                {ROLE_TABS.filter((t) => !doctorOnly || t.key === "DOCTOR").map((t) => (
                   <button
                     key={t.key}
                     type="button"
@@ -215,37 +232,45 @@ function Queue() {
                       setOffset(0);
                     }}
                   >
-                    {t.label}
+                    {tr(t.label) }
                     {counts && t.key !== "ALL" && counts[t.key] > 0 ? ` (${counts[t.key]})` : ""}
                   </button>
                 ))}
-              </div>
+              </div> : null}
               <div className="flex flex-wrap gap-2">
+                {doctorOnly ? <button type="button" className={pill(workPending)} onClick={() => { setWorkPending(true); setPetOnly(false); setBaseOnly(false); setOffset(0); }}>{tr("যাচাই বাকি")}</button> : null}
                 {BUCKET_TABS.map((t) => (
                   <button
                     key={t.key}
                     type="button"
-                    className={pill(!petOnly && bucket === t.key)}
+                    className={pill(!workPending && !petOnly && !baseOnly && bucket === t.key)}
                     onClick={() => {
                       setBucket(t.key);
+                      setWorkPending(false);
                       setPetOnly(false);
+                      setBaseOnly(false);
                       setOffset(0);
                     }}
                   >
-                    {t.label}
+                    {tr(t.label) }
                   </button>
                 ))}
-                <button
+                {!roleRestricted && <><button
                   type="button"
                   className={pill(petOnly)}
                   onClick={() => {
                     setPetOnly(true);
+                    setWorkPending(false);
+                    setBaseOnly(false);
                     setRole("DOCTOR");
                     setOffset(0);
                   }}
                 >
-                  পোষা প্রাণী ট্র্যাক অপেক্ষমান
+                  {tr("পোষা প্রাণী ট্র্যাক অপেক্ষমান")}
                 </button>
+                <button type="button" className={pill(baseOnly)} onClick={() => { setWorkPending(false); setBaseOnly(true); setPetOnly(false); setRole("DOCTOR"); setOffset(0); }}>
+                  {tr("হোম ভিজিট লোকেশন অপেক্ষমান")}
+                </button></>}
               </div>
               <form
                 className="flex flex-wrap items-end gap-2"
@@ -259,26 +284,37 @@ function Queue() {
                   className="min-w-[220px] flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-600 dark:bg-zinc-950"
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
-                  placeholder="নাম, ইমেইল বা ফোন দিয়ে খুঁজুন"
+                  placeholder={tr("নাম, ইমেইল বা ফোন দিয়ে খুঁজুন")}
                 />
                 <button
                   type="submit"
                   className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700"
                 >
-                  খুঁজুন
+                  {tr("খুঁজুন")}
                 </button>
               </form>
+              <div className="space-y-2 md:hidden">
+                {rows.map((r) => <div key={r.role + r.id} className="rounded-lg border border-[var(--pd-admin-border)] p-3">
+                  <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <strong>{r.name}</strong>
+                    <AdminBadge variant={BUCKET_LABEL[r.bucket].variant}>{tr(BUCKET_LABEL[r.bucket].label) }</AdminBadge>
+                  </div>
+                  <div className="mt-2 break-words text-sm">{tr(ROLE_LABEL[r.role])} · {r.email}</div>
+                  <div className="text-sm">{r.phone ?? "—"}</div>
+                  <Link href={`/admin/partner-verifications/${r.role}/${r.id}`} className="btn btn-light btn-sm mt-2">{tr("বিস্তারিত ও ডকুমেন্ট")}</Link>
+                </div>)}
+              </div>
             </div>
           }
         >
           <thead className="bg-zinc-50 text-xs text-zinc-600 dark:bg-zinc-900/60 dark:text-zinc-400">
             <tr>
-              <th className="px-4 py-2">আবেদনকারী</th>
-              <th className="px-4 py-2">ভূমিকা</th>
-              <th className="px-4 py-2">যোগাযোগ</th>
-              <th className="px-4 py-2">অবস্থা</th>
-              <th className="px-4 py-2">আবেদনের সময়</th>
-              <th className="px-4 py-2 text-right">কাজ</th>
+              <th className="px-4 py-2">{tr("আবেদনকারী")}</th>
+              <th className="px-4 py-2">{tr("ভূমিকা")}</th>
+              <th className="px-4 py-2">{tr("যোগাযোগ")}</th>
+              <th className="px-4 py-2">{tr("অবস্থা")}</th>
+              <th className="px-4 py-2">{tr("আবেদনের সময়")}</th>
+              <th className="px-4 py-2 text-right">{tr("কাজ")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
@@ -298,17 +334,17 @@ function Queue() {
                       </button>
                     </td>
                     <td className="px-4 py-2">
-                      <AdminBadge variant="neutral">{ROLE_LABEL[r.role]}</AdminBadge>
+                      <AdminBadge variant="neutral">{tr(ROLE_LABEL[r.role]) }</AdminBadge>
                     </td>
                     <td className="px-4 py-2 text-xs">
                       <div>{r.email}</div>
                       <div>{r.phone ?? "—"}</div>
                     </td>
                     <td className="px-4 py-2">
-                      <AdminBadge variant={b.variant}>{b.label}</AdminBadge>
+                      <AdminBadge variant={b.variant}>{tr(b.label) }</AdminBadge>
                     </td>
                     <td className="px-4 py-2 text-xs text-zinc-600 dark:text-zinc-400">
-                      {new Date(r.submittedAt).toLocaleString("bn-BD")}
+                      {new Date(r.submittedAt).toLocaleString(lang === "bn" ? "bn-BD" : "en-GB")}
                     </td>
                     <td className="px-4 py-2">
                       <div className="flex flex-wrap justify-end gap-1.5">
@@ -316,9 +352,9 @@ function Queue() {
                           href={`/admin/partner-verifications/${r.role}/${r.id}`}
                           className="rounded-md border border-zinc-300 px-2 py-1 text-xs dark:border-zinc-700"
                         >
-                          বিস্তারিত ও ডকুমেন্ট
+                          {tr("বিস্তারিত ও ডকুমেন্ট")}
                         </Link>
-                        {actionsFor(r.bucket).map((a) => (
+                        {(!workPending ? actionsFor(r.bucket) : []).map((a) => (
                           <button
                             key={a}
                             type="button"
@@ -332,7 +368,7 @@ function Queue() {
                             )}
                             onClick={() => choose(r, a)}
                           >
-                            {ACTION_LABEL[a]}
+                            {tr(ACTION_LABEL[a]) }
                           </button>
                         ))}
                       </div>
@@ -351,7 +387,7 @@ function Queue() {
                         </dl>
                         {r.reviewNote ? (
                           <p className="mt-3 rounded-md bg-amber-50 p-2 text-sm text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">
-                            <span className="font-medium">সর্বশেষ মন্তব্য: </span>
+                            <span className="font-medium">{tr("সর্বশেষ মন্তব্য:")} </span>
                             {r.reviewNote}
                           </p>
                         ) : null}
@@ -364,12 +400,12 @@ function Queue() {
           </tbody>
         </AdminTable>
 
-        {loading && rows.length === 0 ? <AdminLoadingState message="আবেদন লোড হচ্ছে…" /> : null}
+        {loading && rows.length === 0 ? <AdminLoadingState message={tr("আবেদন লোড হচ্ছে…")} /> : null}
         {!loading && !error && rows.length === 0 ? (
           <div className="pt-4">
             <AdminEmptyState
-              title="কোনো আবেদন নেই"
-              description="এই ফিল্টারে কোনো আবেদন মেলেনি।"
+              title={tr("কোনো আবেদন নেই")}
+              description={tr("এই ফিল্টারে কোনো আবেদন মেলেনি।")}
             />
           </div>
         ) : null}
@@ -386,7 +422,7 @@ function Queue() {
                 className="rounded-lg border border-zinc-300 px-3 py-1 disabled:opacity-40 dark:border-zinc-700"
                 onClick={() => setOffset((o) => Math.max(0, o - PAGE_SIZE))}
               >
-                পূর্ববর্তী
+                {tr("পূর্ববর্তী")}
               </button>
               <button
                 type="button"
@@ -394,7 +430,7 @@ function Queue() {
                 className="rounded-lg border border-zinc-300 px-3 py-1 disabled:opacity-40 dark:border-zinc-700"
                 onClick={() => setOffset((o) => o + PAGE_SIZE)}
               >
-                পরবর্তী
+                {tr("পরবর্তী")}
               </button>
             </div>
           </div>
@@ -406,8 +442,8 @@ function Queue() {
           title={`${ACTION_LABEL[pendingAction.action]} — ${pendingAction.row.name}`}
           description={`${ROLE_LABEL[pendingAction.row.role]}${
             NOTE_ACTIONS.includes(pendingAction.action)
-              ? "। কারণ বা কী সংশোধন করতে হবে লিখুন; আবেদনকারী লগইন করে এটি দেখবেন।"
-              : "। চাইলে মন্তব্য যোগ করতে পারেন।"
+              ? tr("। কারণ বা কী সংশোধন করতে হবে লিখুন; আবেদনকারী লগইন করে এটি দেখবেন।")
+              : tr("। চাইলে মন্তব্য যোগ করতে পারেন।")
           }`}
           onClose={() => {
             if (!busy) setPendingAction(null);
@@ -420,7 +456,7 @@ function Queue() {
                 className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm dark:border-zinc-700"
                 onClick={() => setPendingAction(null)}
               >
-                বাতিল
+                {tr("বাতিল")}
               </button>
               <button
                 type="button"
@@ -428,7 +464,7 @@ function Queue() {
                 className="rounded-lg bg-emerald-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
                 onClick={() => void submitDecision()}
               >
-                {busy ? "অপেক্ষা করুন…" : "নিশ্চিত করুন"}
+                {busy ? tr("অপেক্ষা করুন…") : tr("নিশ্চিত করুন")}
               </button>
             </>
           }
@@ -438,19 +474,21 @@ function Queue() {
             maxLength={1000}
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder="মন্তব্য / প্রয়োজনীয় কাগজপত্র / কারণ"
+            placeholder={tr("মন্তব্য / প্রয়োজনীয় কাগজপত্র / কারণ")}
           />
-          {actionError ? <p className="text-sm text-red-600">{actionError}</p> : null}
+          {actionError ? <AdminToastNotice message={actionError} kind="error" /> : null}
         </AdminModal>
       ) : null}
     </div>
   );
 }
 
-export function PartnerVerificationQueue() {
+export function PartnerVerificationQueue({ doctorOnly = false, healthWorkerOnly = false, aiTechnicianOnly = false }: {
+  doctorOnly?: boolean; healthWorkerOnly?: boolean; aiTechnicianOnly?: boolean;
+}) {
   return (
     <Suspense fallback={<AdminLoadingState message="লোড হচ্ছে…" />}>
-      <Queue />
+      <Queue doctorOnly={doctorOnly} healthWorkerOnly={healthWorkerOnly} aiTechnicianOnly={aiTechnicianOnly} />
     </Suspense>
   );
 }

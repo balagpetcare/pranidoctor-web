@@ -1,5 +1,8 @@
 "use client";
 
+
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
@@ -186,7 +189,7 @@ export function FarmSetupManager() {
 
   return (
     <div className="space-y-6" lang="bn">
-      {error ? <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p> : null}
+      <AdminToastNotice message={error} kind="error" />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
@@ -216,7 +219,7 @@ export function FarmSetupManager() {
             }
           >
             {formError ? (
-              <p className="mb-3 text-sm text-rose-600 dark:text-rose-400">{formError}</p>
+              <AdminToastNotice message={formError} kind="error" />
             ) : null}
             <div className="grid gap-3 sm:grid-cols-2">
               <label className={khLabelClass()}>

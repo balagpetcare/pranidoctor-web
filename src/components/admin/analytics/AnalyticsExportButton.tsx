@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Download } from 'lucide-react';
 
 import { AdminActionButton } from '@/components/admin-ui/AdminActionButton';
+import { AdminToastNotice } from '@/components/admin-ui/AdminToastNotice';
 import { exportAnalyticsCsv } from '@/lib/admin/analytics/api';
 import type { AnalyticsQueryParams } from '@/lib/admin/analytics/types';
 
@@ -36,11 +37,7 @@ export function AnalyticsExportButton({ report, params, label = 'Export CSV' }: 
       <Download className="me-2 h-4 w-4" aria-hidden />
       {exporting ? 'Exporting…' : label}
     </AdminActionButton>
-    {exportError ? (
-      <p className="text-xs text-red-600 dark:text-red-400" role="alert">
-        {exportError}
-      </p>
-    ) : null}
+    <AdminToastNotice message={exportError} kind="error" onDismiss={() => setExportError(null)} />
     </div>
   );
 }

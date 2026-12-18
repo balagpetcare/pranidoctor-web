@@ -1,5 +1,7 @@
 'use client';
 
+
+import { AdminToastNotice } from "@/components/admin-ui/AdminToastNotice";
 import { useMemo, useState } from 'react';
 import { AdminPageHeader } from '@/components/admin-ui/AdminPageHeader';
 import { AiOpsResourceBoundary } from './AiOpsResourceBoundary';
@@ -115,7 +117,7 @@ export function ModelPanel() {
           description="Canonical model catalog — family, capabilities, economics, and provider mapping"
         />
 
-        {message ? <p className="text-sm text-gray-600">{message}</p> : null}
+        <AdminToastNotice message={message} kind="info" />
 
         <div className="flex flex-wrap items-center gap-3">
           <label className="text-sm text-gray-600">
