@@ -15,7 +15,13 @@ export type ServiceInstanceAdminCapability =
   | "ai.feed.view"
   | "ai.feed.manage"
   | "ai.feed.publish"
-  | "ai.feed.audit";
+  | "ai.feed.audit"
+  | "showcase.view"
+  | "showcase.publish"
+  | "books.view"
+  | "books.manage"
+  | "books.publish"
+  | "books.finance";
 
 export const ADMIN_ENTERPRISE_CAPABILITIES: {
   id: ServiceInstanceAdminCapability;
@@ -35,6 +41,12 @@ export const ADMIN_ENTERPRISE_CAPABILITIES: {
   { id: "ai.feed.manage", labelBn: "ফিড জ্ঞান পরিচালনা" },
   { id: "ai.feed.publish", labelBn: "ফিড জ্ঞান প্রকাশ" },
   { id: "ai.feed.audit", labelBn: "ফিড অডিট লগ" },
+  { id: "showcase.view", labelBn: "ওয়েবসাইট শোকেস দেখা" },
+  { id: "showcase.publish", labelBn: "ওয়েবসাইটে প্রকাশ ও প্রকাশ বাতিল" },
+  { id: "books.view", labelBn: "বইঘর দেখা" },
+  { id: "books.manage", labelBn: "বই যোগ, বদল ও আপলোড" },
+  { id: "books.publish", labelBn: "বই প্রকাশ ও লুকানো" },
+  { id: "books.finance", labelBn: "বইয়ের বিক্রি ও হিসাব" },
 ];
 
 export type AdminRoleAccessRow = {
@@ -62,6 +74,12 @@ const ROLE_MATRIX: Record<
     "ai.feed.manage": true,
     "ai.feed.publish": true,
     "ai.feed.audit": true,
+    "showcase.view": true,
+    "showcase.publish": true,
+    "books.view": true,
+    "books.manage": true,
+    "books.publish": true,
+    "books.finance": true,
   },
   [USER_ROLE.ADMIN]: {
     "serviceInstance.view": true,
@@ -76,6 +94,12 @@ const ROLE_MATRIX: Record<
     "ai.feed.manage": true,
     "ai.feed.publish": true,
     "ai.feed.audit": true,
+    "showcase.view": true,
+    "showcase.publish": true,
+    "books.view": true,
+    "books.manage": true,
+    "books.publish": true,
+    "books.finance": true,
   },
   [USER_ROLE.SUPPORT]: {
     "serviceInstance.view": true,
@@ -83,6 +107,8 @@ const ROLE_MATRIX: Record<
     "ai.view": true,
     "ai.feed.view": true,
     "ai.feed.audit": true,
+    "showcase.view": true,
+    "books.view": true,
   },
   [USER_ROLE.CUSTOMER]: undefined,
   [USER_ROLE.DOCTOR]: undefined,

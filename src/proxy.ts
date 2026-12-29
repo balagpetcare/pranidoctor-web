@@ -88,7 +88,10 @@ function isPortalPublicPath(pathname: string): boolean {
     pathname === PORTAL_LOGIN_PATH ||
     pathname.startsWith(`${PORTAL_LOGIN_PATH}/`) ||
     pathname === "/portal/accept-invite" ||
-    pathname.startsWith("/portal/accept-invite/")
+    pathname.startsWith("/portal/accept-invite/") ||
+    // Password recovery: whoever needs it cannot sign in. The backend checks the emailed single-use token.
+    pathname === "/portal/reset-password" ||
+    pathname.startsWith("/portal/reset-password/")
   );
 }
 

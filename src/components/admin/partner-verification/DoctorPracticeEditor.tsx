@@ -25,6 +25,7 @@ export const speciesLabel: Record<string, [string, string]> = {
   cat: ["বিড়াল", "Cat"], dog: ["কুকুর", "Dog"], rabbit: ["খরগোশ", "Rabbit"],
   bird: ["পাখি", "Bird"], reptile: ["সরীসৃপ", "Reptile"], other_pet: ["অন্যান্য পোষা প্রাণী", "Other pet"],
 };
+export type PetSpeciesOption = { code: string; labelBn: string; labelEn: string };
 
 export function DoctorPracticeEditor({ doctorId, kind, species, initial, documents, onSaved }: {
   doctorId: string; kind: Kind; species?: string; initial?: PracticeValues;
@@ -105,25 +106,34 @@ export function DoctorPracticeEditor({ doctorId, kind, species, initial, documen
   </div>;
 }
 
-export function AddDoctorPractice({ doctorId, tracks, documents, onSaved }: {
+export function AddDoctorPractice({ doctorId, tracks, speciesOptions, documents, onSaved }: {
   doctorId: string; tracks: { kind: Kind; petReviews?: Record<string, unknown> }[];
+  speciesOptions: PetSpeciesOption[];
   documents: PracticeDocument[]; onSaved: () => Promise<boolean>;
 }) {
   const { pick } = useAdminI18n();
   const [selection, setSelection] = useState("");
+  const [search, setSearch] = useState("");
+  const query = search.trim().toLocaleLowerCase();
   const options = [
     ...practiceKinds.filter(k => k !== "PET" && !tracks.some(t => t.kind === k)).map(k => ({ key: k, kind: k, label: pick(...kindLabel[k]) })),
-    ...petSpecies.filter(s => !tracks.find(t => t.kind === "PET")?.petReviews?.[s]).map(s => ({
-      key: "PET:" + s, kind: "PET" as const, species: s, label: pick(...kindLabel.PET) + " · " + pick(...speciesLabel[s]!),
+    ...speciesOptions.filter(s => !tracks.find(t => t.kind === "PET")?.petReviews?.[s.code]).map(s => ({
+      key: "PET:" + s.code, kind: "PET" as const, species: s.code, label: pick(...kindLabel.PET) + " · " + pick(s.labelBn, s.labelEn),
     })),
   ];
   const chosen = options.find(o => o.key === selection);
   if (!options.length) return null;
   return <div className="space-y-3 rounded-lg border border-[var(--pd-admin-border)] p-4">
+    <label className="block space-y-1 text-sm font-medium">{pick("প্রজাতি খুঁজুন", "Search species")}
+      <input className={input} value={search} onChange={e => { setSearch(e.target.value); setSelection(""); }} />
+    </label>
     <label className="block space-y-1 text-sm font-medium">{pick("কাজের ক্ষেত্র বা প্রজাতি যোগ করুন", "Add a practice area or species")}
       <select className={input} value={selection} onChange={e => setSelection(e.target.value)}>
         <option value="">{pick("বেছে নিন", "Select")}</option>
-        {options.map(o => <option key={o.key} value={o.key}>{o.label}</option>)}
+        {options.filter(o => !query || (o.label + " " + o.key + " " +
+          (speciesOptions.find(s => o.key === "PET:" + s.code)?.labelBn ?? "") + " " +
+          (speciesOptions.find(s => o.key === "PET:" + s.code)?.labelEn ?? "")).toLocaleLowerCase().includes(query))
+          .map(o => <option key={o.key} value={o.key}>{o.label}</option>)}
       </select>
     </label>
     {chosen && <DoctorPracticeEditor key={chosen.key} doctorId={doctorId} kind={chosen.kind}

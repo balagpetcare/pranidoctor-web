@@ -43,7 +43,7 @@ export function AdminDashboardKpiSection({ data }: AdminDashboardKpiSectionProps
       href: "/admin/service-requests",
     },
     { title: t("kpi.completed"), value: n(stats.completedServiceRequests), description: t("kpi.completedHint"), icon: CheckCircle, tone: "green", href: "/admin/service-requests" },
-    { title: t("kpi.clinical"), value: n(stats.completedTreatments), description: t("kpi.clinicalHint"), icon: FileText, tone: "blue", href: "/admin/cases" },
+    { title: t("kpi.clinical"), value: n(stats.completedTreatments), description: t("kpi.clinicalHint"), icon: FileText, tone: "blue", href: "/admin/service-requests" },
     { title: t("kpi.revenue"), value: paid, description: t("kpi.revenueHint", { v: issued }), icon: Wallet2, tone: "orange", href: "/admin/billing" },
   ];
 

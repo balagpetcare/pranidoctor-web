@@ -1,34 +1,23 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
-import { AdminPageHeader } from "@/components/admin-ui/AdminPageHeader";
-import { SemenServiceTemplateDetailView } from "@/components/admin/semen/SemenServiceTemplateDetailView";
+import { USER_ROLE } from "@/lib/admin-auth/user-role";
+import { ensureAdminRole } from "@/lib/admin-auth/dashboard-guard";
+import { adminPageMetadata } from "@/lib/admin-i18n/admin-page-metadata";
 import { adminGetSemenTemplate } from "@/lib/admin-semen/templates-service";
 
-type PageProps = { params: Promise<{ id: string }> };
+import { SemenServiceTemplateDetailView } from "@/components/admin/semen/SemenServiceTemplateDetailView";
 
-export default async function SemenServiceTemplateDetailPage(props: PageProps) {
+export function generateMetadata(): Promise<Metadata> {
+  return adminPageMetadata("সিমেন টেমপ্লেট বিস্তারিত", "Semen service template detail");
+}
+
+export default async function Page(props: { params: Promise<{ id: string }> }) {
   const { id } = await props.params;
+  await ensureAdminRole(USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN);
+
   const template = await adminGetSemenTemplate(id);
   if (!template) notFound();
 
-  return (
-    <div className="mx-auto max-w-7xl space-y-6" lang="bn">
-      <AdminPageHeader
-        title={template.internalName}
-        description="সিমেন সেবা টেমপ্লেটের বিস্তারিত — জাত, সাপ্লায়ার, মিডিয়া ও প্রকাশের প্রস্তুতি।"
-        actions={
-          <>
-            <AdminActionButton href={`/admin/semen-service-templates/${id}/edit`} variant="primary">
-              সম্পাদনা
-            </AdminActionButton>
-            <AdminActionButton href="/admin/semen-service-templates" variant="ghost">
-              ← তালিকা
-            </AdminActionButton>
-          </>
-        }
-      />
-      <SemenServiceTemplateDetailView template={template} />
-    </div>
-  );
+  return <SemenServiceTemplateDetailView template={template} />;
 }

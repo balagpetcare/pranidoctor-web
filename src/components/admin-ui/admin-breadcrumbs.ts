@@ -1,6 +1,7 @@
 import {
   ADMIN_NAV_GROUPS,
   ADMIN_NAV_ITEMS,
+  portalTypeGroupLabelFor,
   resolveAdminActiveHref,
   type AdminNavItem,
 } from "./admin-nav";
@@ -65,10 +66,13 @@ const EXTRA_SEGMENTS: Record<string, string> = {
   "partner-verifications": "মেডিকেল টিম ভেরিফিকেশন",
   "service-catalog": "সেবা ক্যাটালগ",
   "partner-fees": "এআই ফি নীতি",
+  "partner-packages": "সেবাদাতার প্যাকেজ ও বিল",
   "free-zone-policy": "ফ্রি জোন নীতি",
   "free-zone-rewards": "পয়েন্ট ও পুরস্কার",
   "free-zone-reviews": "ফ্রি জোন রিভিউ",
   "free-zone": "ফ্রি জোন",
+  "free-zone-live": "লাইভ ফ্রি জোন",
+  policy: "নীতি",
   questions: "ফ্রি প্রশ্ন",
   slots: "স্লট ও বুকিং",
   points: "পয়েন্ট ও লিডারবোর্ড",
@@ -139,6 +143,8 @@ function buildBengaliAdminBreadcrumbs(pathname: string): AdminBreadcrumbCrumb[] 
 
   const navHit = findNavItem(normalized);
   if (navHit && navHit.href !== "/admin") {
+    const parent = portalTypeGroupLabelFor(navHit.href, "bn");
+    if (parent) crumbs.push({ label: parent });
     crumbs.push({ href: navHit.href, label: navHit.labelBn });
   }
 
@@ -204,7 +210,7 @@ export function buildAdminBreadcrumbs(pathname: string, lang: AdminLang = "bn"):
   }
   const crumbs = buildBengaliAdminBreadcrumbs(pathname);
   const navHref = resolveAdminActiveHref(normalizePath(pathname), ADMIN_NAV_ITEMS);
-  const partnerGroups = new Set(["medical-team", "ai-technician-mgmt", "health-worker-mgmt", "service-management"]);
+  const partnerGroups = new Set(["partner-team", "service-management"]);
   if (ADMIN_NAV_GROUPS.some(group => partnerGroups.has(group.id) && group.children.some(item => item.href === navHref))
       || pathname === "/admin/partner-verifications") {
     crumbs.splice(1, 0, { href: "/admin/partner-verifications", label: "পার্টনার" });
@@ -220,12 +226,15 @@ export function buildAdminBreadcrumbs(pathname: string, lang: AdminLang = "bn"):
     ...Object.entries(EXTRA_SEGMENTS).map(([key, label]) => [label, key.replace(/-/g, " ").replace(/^./, c => c.toUpperCase())] as [string, string]),
     ...Object.entries(ENTERPRISE_TAB_LABELS).map(([key, label]) => [label, key.replace(/-/g, " ").replace(/^./, c => c.toUpperCase())] as [string, string]),
   ]);
+  // Group labels (the portal type parents) have no href, so they are not reachable through ADMIN_NAV_ITEMS above.
+  const groupLabelEn = new Map(ADMIN_NAV_GROUPS.map((g) => [g.labelBn, g.labelEn]));
   return crumbs.map((crumb) => ({
     ...crumb,
     label: crumb.label === "পার্টনার" ? "Partners" :
       (crumb.href ? ADMIN_NAV_ITEMS.find((item) => item.href === crumb.href?.split("?")[0])?.titleEn : undefined)
       ?? englishCrumbLabels[crumb.label]
       ?? ADMIN_NAV_ITEMS.find(item => item.labelBn === crumb.label)?.titleEn
+      ?? groupLabelEn.get(crumb.label)
       ?? extraEn.get(crumb.label) ?? crumb.label,
   }));
 }

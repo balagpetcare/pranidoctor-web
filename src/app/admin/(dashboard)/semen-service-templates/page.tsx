@@ -1,20 +1,17 @@
-import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
-import { AdminPageHeader } from "@/components/admin-ui/AdminPageHeader";
+import type { Metadata } from "next";
+
+import { USER_ROLE } from "@/lib/admin-auth/user-role";
+import { ensureAdminRole } from "@/lib/admin-auth/dashboard-guard";
+import { adminPageMetadata } from "@/lib/admin-i18n/admin-page-metadata";
+
 import { SemenServiceTemplatesList } from "@/components/admin/semen/SemenServiceTemplatesList";
 
-export default function SemenServiceTemplatesPage() {
-  return (
-    <div className="mx-auto max-w-7xl space-y-6" lang="bn">
-      <AdminPageHeader
-        title="সিমেন সেবা টেমপ্লেট"
-        description="অ্যাডমিন নিয়ন্ত্রিত লকড ফিল্ড — টেকনিশিয়ান শুধু মূল্য/স্টক ইত্যাদি।"
-        actions={
-          <AdminActionButton href="/admin/semen-service-templates/new" variant="primary">
-            নতুন টেমপ্লেট
-          </AdminActionButton>
-        }
-      />
-      <SemenServiceTemplatesList />
-    </div>
-  );
+export function generateMetadata(): Promise<Metadata> {
+  return adminPageMetadata("সিমেন সেবা টেমপ্লেট", "Semen service templates");
+}
+
+export default async function Page() {
+  await ensureAdminRole(USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN);
+
+  return <SemenServiceTemplatesList />;
 }

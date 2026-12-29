@@ -6,12 +6,12 @@ export default function PortalMedicinePage() {
   return (
     <UsageView
       endpoint="medicine/usage"
-      title="Medicine usage"
+      titleKey="portal.usage.title"
       dimensions={[
-        { value: "month", label: "Month" },
-        { value: "brand", label: "Brand" },
-        { value: "upazila", label: "Upazila" },
-        { value: "species", label: "Species" },
+        { value: "month", labelKey: "portal.usage.dim.month" },
+        { value: "brand", labelKey: "portal.usage.dim.brand" },
+        { value: "upazila", labelKey: "portal.usage.dim.upazila" },
+        { value: "species", labelKey: "portal.usage.dim.species" },
       ]}
     />
   );

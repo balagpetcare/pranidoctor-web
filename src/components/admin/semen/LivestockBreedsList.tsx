@@ -9,13 +9,15 @@ import { AdminEmptyState } from "@/components/admin-ui/AdminEmptyState";
 import { AdminErrorState } from "@/components/admin-ui/AdminErrorState";
 import { AdminFormSection } from "@/components/admin-ui/AdminFormSection";
 import { AdminLoadingState } from "@/components/admin-ui/AdminLoadingState";
+import { AdminPageHeader } from "@/components/admin-ui/AdminPageHeader";
 import { AdminTable } from "@/components/admin-ui/AdminTable";
 import { khInputClass, khLabelClass } from "@/components/admin/knowledge-hub/styles";
 import { adminFetch } from "@/lib/admin/admin-fetch";
 import { readAdminJson } from "@/lib/admin/read-admin-json";
+import { useAdminI18n } from "@/lib/admin-i18n/AdminLanguageProvider";
 import { cn } from "@/lib/cn";
 
-import { ANIMAL_TYPE_OPTIONS } from "./semen-ui-options";
+import { ANIMAL_TYPE_OPTIONS, optionLabel } from "./semen-ui-options";
 
 export type AdminLivestockBreedRow = {
   id: string;
@@ -26,7 +28,13 @@ export type AdminLivestockBreedRow = {
   isActive: boolean;
 };
 
+function animalTypeLabel(animalType: string, lang: "bn" | "en"): string {
+  const option = ANIMAL_TYPE_OPTIONS.find((o) => o.value === animalType);
+  return option ? optionLabel(option, lang) : animalType;
+}
+
 export function LivestockBreedsList() {
+  const { lang, pick } = useAdminI18n();
   const [rows, setRows] = useState<AdminLivestockBreedRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -49,15 +57,14 @@ export function LivestockBreedsList() {
       );
       setRows(data.breeds);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "লোড করা যায়নি");
+      setError(e instanceof Error ? e.message : pick("লোড করা যায়নি", "Could not load."));
       setRows([]);
     } finally {
       setLoading(false);
     }
-  }, [appliedQ, animalType, activeFilter]);
+  }, [appliedQ, animalType, activeFilter, pick]);
 
   useEffect(() => {
-     
     void load();
   }, [load]);
 
@@ -79,14 +86,27 @@ export function LivestockBreedsList() {
   const showEmpty = !loading && !error && filtered.length === 0;
 
   return (
-    <div className="space-y-6" lang="bn">
-      <AdminFormSection title="ফিল্টার">
+    <div className="space-y-5">
+      <AdminPageHeader
+        title={pick("পশুর জাত", "Livestock breeds")}
+        description={pick(
+          "সিমেন টেমপ্লেটের জাত মিশ্রণে ব্যবহৃত মাস্টার।",
+          "The master used by semen template breed mixes.",
+        )}
+        actions={
+          <AdminActionButton href="/admin/livestock-breeds/new" variant="primary">
+            {pick("নতুন জাত", "New breed")}
+          </AdminActionButton>
+        }
+      />
+
+      <AdminFormSection title={pick("ফিল্টার", "Filters")}>
         <form
           onSubmit={onSearch}
           className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end"
         >
           <label className={cn("min-w-0 flex-1 sm:max-w-md", khLabelClass())}>
-            অনুসন্ধান
+            {pick("অনুসন্ধান", "Search")}
             <input
               type="search"
               value={q}
@@ -95,22 +115,22 @@ export function LivestockBreedsList() {
             />
           </label>
           <label className={cn("sm:w-48", khLabelClass())}>
-            প্রাণীর ধরন
+            {pick("প্রাণীর ধরন", "Animal type")}
             <select
               value={animalType}
               onChange={(ev) => setAnimalType(ev.target.value)}
               className={khInputClass()}
             >
-              <option value="">সব</option>
+              <option value="">{pick("সব", "All")}</option>
               {ANIMAL_TYPE_OPTIONS.map((a) => (
                 <option key={a.value} value={a.value}>
-                  {a.label}
+                  {optionLabel(a, lang)}
                 </option>
               ))}
             </select>
           </label>
           <label className={cn("sm:w-44", khLabelClass())}>
-            সক্রিয়তা
+            {pick("সক্রিয়তা", "Status")}
             <select
               value={activeFilter}
               onChange={(ev) =>
@@ -118,64 +138,62 @@ export function LivestockBreedsList() {
               }
               className={khInputClass()}
             >
-              <option value="all">সব</option>
-              <option value="true">সক্রিয়</option>
-              <option value="false">নিষ্ক্রিয়</option>
+              <option value="all">{pick("সব", "All")}</option>
+              <option value="true">{pick("সক্রিয়", "Active")}</option>
+              <option value="false">{pick("নিষ্ক্রিয়", "Inactive")}</option>
             </select>
           </label>
           <AdminActionButton type="submit" variant="primary">
-            প্রয়োগ
+            {pick("প্রয়োগ", "Apply")}
           </AdminActionButton>
         </form>
       </AdminFormSection>
 
       {error ? <AdminErrorState message={error} onRetry={() => void load()} /> : null}
-      {showInitialLoading ? <AdminLoadingState message="জাত লোড হচ্ছে…" /> : null}
+      {showInitialLoading ? (
+        <AdminLoadingState message={pick("জাত লোড হচ্ছে…", "Loading breeds…")} />
+      ) : null}
       {showEmpty ? (
         <AdminEmptyState
-          title="কোনো জাত নেই"
+          title={pick("কোনো জাত নেই", "No breeds yet")}
           action={
             <AdminActionButton href="/admin/livestock-breeds/new" variant="primary">
-              নতুন জাত
+              {pick("নতুন জাত", "New breed")}
             </AdminActionButton>
           }
         />
       ) : null}
 
       {!error && !showInitialLoading && !showEmpty ? (
-        <AdminTable>
-          <thead className="bg-zinc-50/95 text-left text-xs font-semibold uppercase tracking-wide text-zinc-600 dark:bg-zinc-900/80 dark:text-zinc-400">
-            <tr>
-              <th className="px-3 py-3">নাম (EN)</th>
-              <th className="px-3 py-3">নাম (BN)</th>
-              <th className="px-3 py-3">ধরন</th>
-              <th className="px-3 py-3">সক্রিয়</th>
-              <th className="px-3 py-3 text-end">কর্ম</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-zinc-200 bg-[var(--pd-admin-surface)] dark:divide-zinc-800">
-            {filtered.map((r) => (
-              <tr key={r.id} className="hover:bg-zinc-50/80 dark:hover:bg-zinc-800/40">
-                <td className="px-3 py-3 font-medium">{r.nameEn}</td>
-                <td className="px-3 py-3">{r.nameBn}</td>
-                <td className="px-3 py-3 font-mono text-xs">{r.animalType}</td>
-                <td className="px-3 py-3">
-                  <AdminBadge variant={r.isActive ? "success" : "neutral"}>
-                    {r.isActive ? "হ্যাঁ" : "না"}
-                  </AdminBadge>
-                </td>
-                <td className="px-3 py-3 text-end">
-                  <Link
-                    href={`/admin/livestock-breeds/${r.id}/edit`}
-                    className="text-sm font-medium text-emerald-800 hover:underline dark:text-emerald-400"
-                  >
-                    সম্পাদনা
-                  </Link>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </AdminTable>
+        <AdminTable
+          caption={pick("পশুর জাতের তালিকা", "Livestock breed list")}
+          headers={[
+            pick("নাম (EN)", "Name (EN)"),
+            pick("নাম (BN)", "Name (BN)"),
+            pick("ধরন", "Type"),
+            pick("সক্রিয়", "Active"),
+            pick("কর্ম", "Actions"),
+          ]}
+          rows={filtered.map((r) => [
+            <span key="en" className="font-medium">
+              {r.nameEn}
+            </span>,
+            <span key="bn">{r.nameBn}</span>,
+            <AdminBadge key="type" variant="info">
+              {animalTypeLabel(r.animalType, lang)}
+            </AdminBadge>,
+            <AdminBadge key="active" variant={r.isActive ? "success" : "neutral"}>
+              {r.isActive ? pick("হ্যাঁ", "Yes") : pick("না", "No")}
+            </AdminBadge>,
+            <Link
+              key="edit"
+              href={`/admin/livestock-breeds/${r.id}/edit`}
+              className="text-sm font-medium text-emerald-800 hover:underline dark:text-emerald-400"
+            >
+              {pick("সম্পাদনা", "Edit")}
+            </Link>,
+          ])}
+        />
       ) : null}
     </div>
   );

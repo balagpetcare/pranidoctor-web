@@ -1,3 +1,5 @@
+import type { AdminLang } from "@/lib/admin-i18n/messages";
+
 import type { AdminLoginErrorCode } from "./admin-login-errors";
 
 /** Maps API `error.code` from `POST /api/admin/auth/login`. */
@@ -41,14 +43,15 @@ export function formatAdminLoginError(code: AdminLoginErrorCode | string): strin
   return `${adminLoginErrorEn(code)} — ${adminLoginErrorBn(code)}`;
 }
 
-export function adminLoginRedirectMessage(reason: string | null): string | null {
+export function adminLoginRedirectMessage(reason: string | null, lang: AdminLang): string | null {
+  const text = (bn: string, en: string) => (lang === "en" ? en : bn);
   switch (reason) {
     case "idle":
-      return "নিষ্ক্রিয়তার কারণে সেশন শেষ হয়েছে। আবার লগ ইন করুন। / Signed out due to inactivity.";
+      return text("নিষ্ক্রিয়তার কারণে সেশন শেষ হয়েছে। আবার লগ ইন করুন।", "Signed out due to inactivity. Please sign in again.");
     case "expired":
-      return "সেশনের মেয়াদ শেষ। আবার লগ ইন করুন। / Session expired. Please sign in again.";
+      return text("সেশনের মেয়াদ শেষ। আবার লগ ইন করুন।", "Session expired. Please sign in again.");
     case "session_invalid":
-      return "সেশন আর বৈধ নয়। আবার লগ ইন করুন। / Session is no longer valid. Please sign in again.";
+      return text("সেশন আর বৈধ নয়। আবার লগ ইন করুন।", "Session is no longer valid. Please sign in again.");
     default:
       return null;
   }

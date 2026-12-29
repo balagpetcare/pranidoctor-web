@@ -1,462 +1,441 @@
 "use client";
 
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Dna,
+  GraduationCap,
+  Loader2,
+  MapPin,
+  Save,
+  ShieldCheck,
+  Siren,
+  Stethoscope,
+  Syringe,
+  UserRound,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 
 import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
+import { AdminCard } from "@/components/admin-ui/AdminCard";
 import { AdminErrorState } from "@/components/admin-ui/AdminErrorState";
-import { AdminFormSection } from "@/components/admin-ui/AdminFormSection";
 import { AdminLoadingState } from "@/components/admin-ui/AdminLoadingState";
+import { adminHintClass, adminInputClass, adminLabelClass } from "@/components/admin-ui/form-styles";
+import { followsUnionRule, UnionCoveragePicker } from "@/components/admin/coverage/UnionCoveragePicker";
+import { adminErrorText } from "@/lib/admin/admin-error-text";
 import { adminFetch } from "@/lib/admin/admin-fetch";
 import { readAdminJson } from "@/lib/admin/read-admin-json";
+import { adminToast } from "@/lib/admin/toast";
+import { useAdminI18n } from "@/lib/admin-i18n/AdminLanguageProvider";
 import { cn } from "@/lib/cn";
-import { AdminFieldCoveragePicker } from "@/components/admin/coverage/AdminFieldCoveragePicker";
-import type { AdminServiceCategoryOption } from "@/types/admin-doctors";
 import type { AdminTechnicianDetail } from "@/types/admin-ai-technicians";
+import type { AdminServiceCategoryOption } from "@/types/admin-doctors";
 
-import { userStatusBn } from "./technician-labels";
+import { technicianStatusLabel } from "./technician-labels";
+import { useAdminList } from "./technician-ui";
 
-function inputClassName(): string {
-  return cn(
-    "mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm",
-    "outline-none ring-emerald-600 focus:border-emerald-600 focus:ring-2",
-    "dark:border-zinc-600 dark:bg-zinc-950 dark:text-zinc-100",
-  );
+const API = "/api/admin/ai-technicians";
+const USER_STATUSES = ["ACTIVE", "SUSPENDED", "PENDING_VERIFICATION", "INVITED"] as const;
+const EMERGENCY = "emergency";
+
+/** What an AI technician may offer, by service category slug. */
+const SERVICES: { slug: string; bn: string; en: string; hintBn: string; hintEn: string; icon: LucideIcon }[] = [
+  { slug: "ai-service", bn: "এআই সার্ভিস", en: "AI service", hintBn: "কৃত্রিম প্রজনন", hintEn: "Artificial insemination", icon: Dna },
+  { slug: EMERGENCY, bn: "ইমার্জেন্সি", en: "Emergency", hintBn: "জরুরি ডাকে মাঠে যান", hintEn: "Goes to the field for urgent calls", icon: Siren },
+  { slug: "vaccination", bn: "ভ্যাকসিনেশন", en: "Vaccination", hintBn: "টিকা দেওয়া", hintEn: "Giving vaccines", icon: Syringe },
+  { slug: "livestock-health-check", bn: "হেলথ চেকআপ ও ডায়াগনস্টিক", en: "Health check-up and diagnostics", hintBn: "প্রাণীর স্বাস্থ্য পরীক্ষা", hintEn: "Checking animal health", icon: Stethoscope },
+];
+
+type SectionKey = "identity" | "professional" | "areas" | "services" | "status";
+const SECTIONS: { key: SectionKey; bn: string; en: string; hintBn: string; hintEn: string; icon: LucideIcon }[] = [
+  { key: "identity", bn: "পরিচয় ও যোগাযোগ", en: "Identity and contact", hintBn: "এই ইমেইল ও ফোন দিয়ে টেকনিশিয়ান অ্যাকাউন্টে ঢোকেন।", hintEn: "The technician signs in with this email and phone.", icon: UserRound },
+  { key: "professional", bn: "পেশাগত তথ্য", en: "Professional details", hintBn: "সার্টিফিকেট, ফি ও পরিচিতি।", hintEn: "Certificate, fee and introduction.", icon: GraduationCap },
+  { key: "areas", bn: "কাজের এলাকা", en: "Working areas", hintBn: "একটি উপজেলা, আর তার ভেতরের ইউনিয়ন।", hintEn: "One upazila, and unions inside it.", icon: MapPin },
+  { key: "services", bn: "সেবাসমূহ", en: "Services", hintBn: "টেকনিশিয়ান যেসব কাজ করবেন।", hintEn: "The work this technician does.", icon: Wrench },
+  { key: "status", bn: "অ্যাকাউন্টের অবস্থা", en: "Account status", hintBn: "স্থগিত করলে টেকনিশিয়ান কাজ করতে পারবেন না।", hintEn: "A suspended technician cannot work.", icon: ShieldCheck },
+];
+
+type Props = { mode: "create"; technicianId?: undefined } | { mode: "edit"; technicianId: string };
+type Categories = { categories: AdminServiceCategoryOption[] };
+
+export function TechnicianProfileForm({ mode, technicianId }: Props) {
+  return mode === "edit" ? <EditTechnician id={technicianId} /> : <LoadCategories technician={null} />;
 }
 
-export type TechnicianProfileFormProps = {
-  mode: "create" | "edit";
-  technicianId?: string;
-};
+function EditTechnician({ id }: Readonly<{ id: string }>) {
+  const { lang, pick } = useAdminI18n();
+  const { data, error, reload } = useAdminList<{ technician: AdminTechnicianDetail }>(`${API}/${id}`);
+  if (error) {
+    return (
+      <AdminErrorState
+        message={adminErrorText(error, lang, pick("টেকনিশিয়ানের তথ্য লোড করা যায়নি।", "Could not load the technician."))}
+        onRetry={() => void reload()}
+      />
+    );
+  }
+  if (!data) return <AdminLoadingState message={pick("ফর্ম লোড হচ্ছে…", "Loading the form…")} />;
+  return <LoadCategories technician={data.technician} />;
+}
 
-const USER_STATUS_OPTIONS = [
-  "ACTIVE",
-  "SUSPENDED",
-  "PENDING_VERIFICATION",
-  "INVITED",
-] as const;
+function LoadCategories({ technician }: Readonly<{ technician: AdminTechnicianDetail | null }>) {
+  const { lang, pick } = useAdminI18n();
+  const { data, error, reload } = useAdminList<Categories>("/api/admin/service-categories");
+  if (error) {
+    return (
+      <AdminErrorState
+        message={adminErrorText(error, lang, pick("সেবার তালিকা লোড করা যায়নি।", "Could not load the services."))}
+        onRetry={() => void reload()}
+      />
+    );
+  }
+  if (!data) return <AdminLoadingState message={pick("ফর্ম লোড হচ্ছে…", "Loading the form…")} />;
+  return <TechnicianForm technician={technician} categories={data.categories} />;
+}
 
-export function TechnicianProfileForm({
-  mode,
-  technicianId,
-}: TechnicianProfileFormProps) {
+function initialValues(technician: AdminTechnicianDetail | null) {
+  return {
+    displayName: technician?.displayName ?? "",
+    email: technician?.user.email ?? "",
+    phone: technician?.user.phone ?? "",
+    password: "",
+    certification: technician?.certification ?? "",
+    bio: technician?.bio ?? "",
+    fee: technician?.serviceFeeBdt ?? "",
+    userStatus: technician?.user.status ?? "ACTIVE",
+  };
+}
+
+function TechnicianForm({
+  technician,
+  categories,
+}: Readonly<{ technician: AdminTechnicianDetail | null; categories: AdminServiceCategoryOption[] }>) {
   const router = useRouter();
-  const [loadingRefs, setLoadingRefs] = useState(true);
-  const [loadingTech, setLoadingTech] = useState(mode === "edit");
-  const [loadRefsError, setLoadRefsError] = useState<string | null>(null);
-  const [refsRetryKey, setRefsRetryKey] = useState(0);
-  const [loadTechnicianError, setLoadTechnicianError] = useState<string | null>(
-    null,
-  );
-  const [loadRetryKey, setLoadRetryKey] = useState(0);
+  const { lang, pick, n } = useAdminI18n();
+  const creating = technician === null;
+  const savedAreas = technician?.workingAreas.map((link) => link.area) ?? [];
+
+  const [section, setSection] = useState<SectionKey>("identity");
+  const [values, setValues] = useState(() => initialValues(technician));
+  const [areaIds, setAreaIds] = useState<string[]>(() => savedAreas.map((area) => area.id));
+  const [slugs, setSlugs] = useState<string[]>(() => {
+    if (!technician) return ["ai-service"];
+    const saved = technician.serviceCategories.map((link) => link.serviceCategory.slug);
+    // "Takes emergencies" and the emergency service are one switch here; either one stored counts as on.
+    return technician.acceptsEmergency && !saved.includes(EMERGENCY) ? [...saved, EMERGENCY] : saved;
+  });
+  const [problem, setProblem] = useState<{ section: SectionKey; message: string } | null>(null);
   const [saving, setSaving] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
 
-  const [initialAreas, setInitialAreas] = useState<AdminTechnicianDetail["workingAreas"][number]["area"][]>([]);
-  const [categories, setCategories] = useState<AdminServiceCategoryOption[]>(
-    [],
+  const set = (key: keyof typeof values) => (value: string) => setValues((old) => ({ ...old, [key]: value }));
+  const toggle = (slug: string) =>
+    setSlugs((old) => (old.includes(slug) ? old.filter((item) => item !== slug) : [...old, slug]));
+
+  const sections = SECTIONS.filter((item) => !creating || item.key !== "status");
+  const index = sections.findIndex((item) => item.key === section);
+  const current = sections[index]!;
+  const previous = sections[index - 1];
+  const next = sections[index + 1];
+  const others = categories.filter(
+    (category) => slugs.includes(category.slug) && !SERVICES.some((service) => service.slug === category.slug),
   );
 
-  const [password, setPassword] = useState("");
-  const [displayName, setDisplayName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [certification, setCertification] = useState("");
-  const [bio, setBio] = useState("");
-  const [serviceFeeBdt, setServiceFeeBdt] = useState("");
-  const [acceptsEmergency, setAcceptsEmergency] = useState(false);
-  const [userStatus, setUserStatus] = useState<string>("ACTIVE");
+  const chosenSaved = savedAreas.filter((area) => areaIds.includes(area.id));
+  const complete: Record<SectionKey, boolean | null> = {
+    identity: Boolean(values.displayName.trim() && values.phone.trim() && values.email.trim() && (!creating || values.password.length >= 8)),
+    professional: Boolean(values.certification.trim()),
+    areas: areaIds.length > 0 && followsUnionRule(chosenSaved),
+    services: slugs.length > 0,
+    status: null,
+  };
 
-  const [selectedAreaIds, setSelectedAreaIds] = useState<string[]>([]);
-  const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([]);
-
-  useEffect(() => {
-    let cancelled = false;
-    async function loadRefs() {
-      setLoadingRefs(true);
-      setLoadRefsError(null);
-      try {
-        const catRes = await adminFetch("/api/admin/service-categories");
-        const catData = await readAdminJson<{
-          categories: AdminServiceCategoryOption[];
-        }>(catRes);
-        if (!cancelled) {
-          setCategories(catData.categories);
-        }
-      } catch {
-        if (!cancelled) {
-          setLoadRefsError("এলাকা বা সেবা বিভাগ লোড করা যায়নি।");
-        }
-      } finally {
-        if (!cancelled) setLoadingRefs(false);
-      }
-    }
-    void loadRefs();
-    return () => {
-      cancelled = true;
-    };
-  }, [refsRetryKey]);
-
-  useEffect(() => {
-    if (mode !== "edit" || !technicianId) return;
-    let cancelled = false;
-    async function loadTechnician() {
-      setLoadingTech(true);
-      setLoadTechnicianError(null);
-      try {
-        const data = await readAdminJson<{ technician: AdminTechnicianDetail }>(
-          await adminFetch(`/api/admin/ai-technicians/${technicianId}`),
-        );
-        if (cancelled) return;
-        const t = data.technician;
-        setDisplayName(t.displayName ?? "");
-        setEmail(t.user.email);
-        setPhone(t.user.phone ?? "");
-        setCertification(t.certification ?? "");
-        setBio(t.bio ?? "");
-        setServiceFeeBdt(t.serviceFeeBdt ?? "");
-        setAcceptsEmergency(t.acceptsEmergency);
-        setUserStatus(t.user.status);
-        setSelectedAreaIds(t.workingAreas.map((w) => w.area.id));
-        setInitialAreas(t.workingAreas.map((w) => w.area));
-        setSelectedCategoryIds(
-          t.serviceCategories.map((c) => c.serviceCategory.id),
-        );
-      } catch (e) {
-        if (!cancelled) {
-          setLoadTechnicianError(
-            e instanceof Error ? e.message : "Could not load technician",
-          );
-        }
-      } finally {
-        if (!cancelled) setLoadingTech(false);
-      }
-    }
-    void loadTechnician();
-    return () => {
-      cancelled = true;
-    };
-  }, [mode, technicianId, loadRetryKey]);
-
-  function toggleArea(id: string) {
-    setSelectedAreaIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-    );
+  function firstProblem(): { section: SectionKey; message: string } | null {
+    const identity = (bn: string, en: string) => ({ section: "identity" as const, message: pick(bn, en) });
+    if (!values.displayName.trim()) return identity("নাম লিখুন।", "Enter the name.");
+    if (values.phone.trim().length < 10) return identity("অন্তত ১০ সংখ্যার ফোন নম্বর দিন।", "Enter a phone number of at least 10 digits.");
+    if (!/^\S+@\S+\.\S+$/.test(values.email.trim())) return identity("সঠিক ইমেইল দিন।", "Enter a valid email.");
+    if (creating && values.password.length < 8) return identity("পাসওয়ার্ডে অন্তত ৮টি অক্ষর দিন।", "The password needs at least 8 characters.");
+    if (creating && !values.certification.trim())
+      return { section: "professional", message: pick("সার্টিফিকেট বা নিবন্ধন লিখুন।", "Enter the certificate or registration.") };
+    if (values.fee.trim() && !(Number(values.fee) >= 0))
+      return { section: "professional", message: pick("সেবা ফি শূন্য বা তার বেশি সংখ্যা হতে হবে।", "The service fee must be zero or more.") };
+    return null;
   }
 
-  function toggleCategory(id: string) {
-    setSelectedCategoryIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-    );
-  }
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setSaving(true);
-    setFormError(null);
-
-    const feeNum = serviceFeeBdt.trim()
-      ? Number.parseFloat(serviceFeeBdt)
-      : undefined;
-    if (
-      serviceFeeBdt.trim() !== "" &&
-      (feeNum === undefined || Number.isNaN(feeNum) || feeNum < 0)
-    ) {
-      setFormError("Service fee must be a valid non-negative number.");
-      setSaving(false);
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    const found = firstProblem();
+    setProblem(found);
+    if (found) {
+      setSection(found.section);
       return;
     }
-
+    setSaving(true);
+    const send = async (url: string, method: string, body: unknown) =>
+      readAdminJson<{ technician: AdminTechnicianDetail }>(
+        await adminFetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
+      );
+    const fee = values.fee.trim() ? Number(values.fee) : null;
+    const categoryIds = categories.filter((category) => slugs.includes(category.slug)).map((category) => category.id);
+    const shared = {
+      email: values.email.trim(),
+      phone: values.phone.trim(),
+      acceptsEmergency: slugs.includes(EMERGENCY),
+    };
+    let step: SectionKey = "identity";
     try {
-      if (mode === "create") {
-        if (password.length < 8) {
-          setFormError("Password must be at least 8 characters.");
-          setSaving(false);
-          return;
-        }
-
-        const created = await readAdminJson<{ technician: AdminTechnicianDetail }>(
-          await adminFetch("/api/admin/ai-technicians", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              email: email.trim(),
-              phone: phone.trim(),
-              password,
-              displayName: displayName.trim(),
-              certification: certification.trim(),
-              bio: bio.trim() || undefined,
-              serviceFeeBdt: feeNum,
-              acceptsEmergency,
-              initialAreaIds:
-                selectedAreaIds.length > 0 ? selectedAreaIds : undefined,
-              initialServiceCategoryIds:
-                selectedCategoryIds.length > 0
-                  ? selectedCategoryIds
-                  : undefined,
-            }),
-          }),
-        );
-
-        const id = created.technician.id;
-
-        router.push(`/admin/ai-technicians/${id}`);
-        router.refresh();
-        return;
+      let id = technician?.id;
+      if (!id) {
+        const created = await send(API, "POST", {
+          ...shared,
+          password: values.password,
+          displayName: values.displayName.trim(),
+          certification: values.certification.trim(),
+          bio: values.bio.trim() || undefined,
+          serviceFeeBdt: fee ?? undefined,
+          initialAreaIds: areaIds,
+          initialServiceCategoryIds: categoryIds,
+        });
+        id = created.technician.id;
+      } else {
+        await send(`${API}/${id}`, "PATCH", {
+          ...shared,
+          displayName: values.displayName.trim(),
+          certification: values.certification.trim() || null,
+          bio: values.bio.trim() || null,
+          serviceFeeBdt: fee,
+          ...(USER_STATUSES.some((status) => status === values.userStatus) ? { userStatus: values.userStatus } : {}),
+        });
+        step = "areas";
+        await send(`${API}/${id}/working-areas`, "PUT", { areaIds });
+        step = "services";
+        await send(`${API}/${id}/service-categories`, "PUT", { serviceCategoryIds: categoryIds });
       }
-
-      if (!technicianId) {
-        setFormError("Missing technician id.");
-        setSaving(false);
-        return;
-      }
-
-      const patchBody: Record<string, unknown> = {
-        email: email.trim(),
-        phone: phone.trim(),
-        displayName: displayName.trim() || null,
-        certification: certification.trim() || null,
-        bio: bio.trim() || null,
-        serviceFeeBdt:
-          serviceFeeBdt.trim() === "" ? null : (feeNum ?? null),
-        acceptsEmergency,
-      };
-
-      if (USER_STATUS_OPTIONS.some((o) => o === userStatus)) {
-        patchBody.userStatus = userStatus;
-      }
-
-      await readAdminJson(
-        await adminFetch(`/api/admin/ai-technicians/${technicianId}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(patchBody),
-        }),
-      );
-
-      await readAdminJson(
-        await adminFetch(
-          `/api/admin/ai-technicians/${technicianId}/working-areas`,
-          {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ areaIds: selectedAreaIds }),
-          },
-        ),
-      );
-
-      await readAdminJson(
-        await adminFetch(
-          `/api/admin/ai-technicians/${technicianId}/service-categories`,
-          {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              serviceCategoryIds: selectedCategoryIds,
-            }),
-          },
-        ),
-      );
-
-      router.push(`/admin/ai-technicians/${technicianId}`);
+      adminToast.success(pick("টেকনিশিয়ানের তথ্য সংরক্ষিত হয়েছে।", "Technician saved."));
+      router.push(`${API.replace("/api", "")}/${id}`);
       router.refresh();
-    } catch (err) {
-      setFormError(err instanceof Error ? err.message : "Save failed");
+    } catch (e) {
+      setProblem({ section: step, message: adminErrorText(e, lang, pick("সংরক্ষণ করা যায়নি।", "Could not save.")) });
+      setSection(step);
     } finally {
       setSaving(false);
     }
   }
 
-  if (loadingRefs || (mode === "edit" && loadingTech)) {
-    return <AdminLoadingState message="ফর্ম লোড হচ্ছে…" />;
-  }
-
-  if (loadRefsError) {
-    return (
-      <div className="space-y-4" lang="bn">
-        <AdminErrorState
-          message={loadRefsError}
-          onRetry={() => setRefsRetryKey((k) => k + 1)}
-        />
-      </div>
-    );
-  }
-
-  if (mode === "edit" && loadTechnicianError) {
-    return (
-      <div className="space-y-4" lang="bn">
-        <AdminErrorState
-          message={loadTechnicianError}
-          onRetry={() => setLoadRetryKey((k) => k + 1)}
-        />
-      </div>
-    );
-  }
-
-
   return (
     <form
-      onSubmit={(ev) => void handleSubmit(ev)}
-      className="space-y-6"
-      lang="bn"
+      onSubmit={(event) => void submit(event)}
+      noValidate
+      lang={lang}
+      className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[16rem_minmax(0,1fr)]"
     >
-      {formError ? (
-        <AdminErrorState title="সংরক্ষণ বা ডেটা ত্রুটি" message={formError} />
-      ) : null}
+      <div className="min-w-0 space-y-5 lg:sticky lg:top-[calc(var(--bs-topbar-height)+0.5rem)]">
+        <nav
+          aria-label={pick("ফর্মের অংশ", "Form sections")}
+          className="flex gap-1 overflow-x-auto rounded-[var(--pd-admin-radius)] bg-[var(--pd-admin-surface)] p-2 shadow-[var(--pd-admin-card-shadow)] lg:flex-col"
+        >
+          {sections.map(({ key, bn, en, icon: Icon }) => (
+            <button
+              key={key}
+              type="button"
+              aria-current={key === section ? "step" : undefined}
+              onClick={() => setSection(key)}
+              className={cn(
+                "flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2.5 text-start text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-[#ff6c2f]",
+                key === section
+                  ? "bg-[#ff6c2f]/10 text-[#ff6c2f]"
+                  : "text-[var(--pd-admin-muted)] hover:bg-[var(--pd-admin-app-bg)] hover:text-[var(--pd-admin-app-fg)]",
+              )}
+            >
+              <Icon className="size-4 shrink-0" aria-hidden />
+              <span className="flex-1 whitespace-nowrap">{pick(bn, en)}</span>
+              {complete[key] === true ? (
+                <Check className="size-4 shrink-0 text-green-600 dark:text-green-400" aria-label={pick("সম্পন্ন", "Done")} />
+              ) : complete[key] === false ? (
+                <span role="img" aria-label={pick("বাকি", "To do")} className="mx-1 size-2 shrink-0 rounded-full bg-amber-500" />
+              ) : null}
+            </button>
+          ))}
+        </nav>
+        <AdminCard>
+          <div className="space-y-2">
+            <AdminActionButton type="submit" disabled={saving} className="w-full">
+              {saving ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Save className="size-4" aria-hidden />}
+              {saving
+                ? pick("সংরক্ষণ হচ্ছে…", "Saving…")
+                : creating
+                  ? pick("টেকনিশিয়ান তৈরি", "Create technician")
+                  : pick("সব সংরক্ষণ", "Save all")}
+            </AdminActionButton>
+            <AdminActionButton
+              variant="secondary"
+              className="w-full"
+              href={technician ? `/admin/ai-technicians/${technician.id}` : "/admin/ai-technicians"}
+            >
+              {pick("বাতিল", "Cancel")}
+            </AdminActionButton>
+          </div>
+        </AdminCard>
+      </div>
 
-      <AdminFormSection
-        title="পরিচয় ও যোগাযোগ"
-        description={
-          mode === "create"
-            ? "নতুন এআই টেকনিশিয়ান অ্যাকাউন্ট; পাসওয়ার্ড বাধ্যতামূলক।"
-            : "ইমেইল ও ফোন আপডেট করুন।"
-        }
-      >
-        <div className="grid gap-4 sm:grid-cols-2">
-          {mode === "create" ? (
-            <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-              পাসওয়ার্ড *
-              <input
-                type="password"
-                autoComplete="new-password"
-                required
-                value={password}
-                onChange={(ev) => setPassword(ev.target.value)}
-                className={inputClassName()}
-              />
-            </label>
+      <AdminCard title={pick(current.bn, current.en)} subtitle={pick(current.hintBn, current.hintEn)} className="min-w-0">
+        <div className="space-y-5">
+          {problem?.section === section ? (
+            <p role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-600 dark:text-red-400">
+              {problem.message}
+            </p>
           ) : null}
-          <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-            প্রদর্শন নাম *
-            <input
-              required
-              value={displayName}
-              onChange={(ev) => setDisplayName(ev.target.value)}
-              className={inputClassName()}
-            />
-          </label>
-          <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-            ইমেইল *
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(ev) => setEmail(ev.target.value)}
-              className={inputClassName()}
-            />
-          </label>
-          <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-            ফোন *
-            <input
-              required
-              value={phone}
-              onChange={(ev) => setPhone(ev.target.value)}
-              className={inputClassName()}
-            />
-          </label>
-          <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-            সার্টিফিকেট / নিবন্ধন *
-            <input
-              required
-              value={certification}
-              onChange={(ev) => setCertification(ev.target.value)}
-              className={inputClassName()}
-            />
-          </label>
-          <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-            সেবা ফি (BDT)
-            <input
-              inputMode="decimal"
-              value={serviceFeeBdt}
-              onChange={(ev) => setServiceFeeBdt(ev.target.value)}
-              placeholder="যেমন ১২০০"
-              className={inputClassName()}
-            />
-          </label>
-          {mode === "edit" ? (
-            <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-              অ্যাকাউন্ট স্ট্যাটাস
-              <select
-                value={userStatus}
-                onChange={(ev) => setUserStatus(ev.target.value)}
-                className={inputClassName()}
-              >
-                {USER_STATUS_OPTIONS.map((o) => (
-                  <option key={o} value={o}>
-                    {userStatusBn(o)}
+
+          {section === "identity" ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Text label={pick("নাম", "Name")} required value={values.displayName} onChange={set("displayName")} />
+              <Text label={pick("ফোন", "Phone")} required type="tel" value={values.phone} onChange={set("phone")} />
+              <Text label={pick("ইমেইল", "Email")} required type="email" value={values.email} onChange={set("email")} />
+              {creating ? (
+                <Text
+                  label={pick("পাসওয়ার্ড", "Password")}
+                  required
+                  type="password"
+                  autoComplete="new-password"
+                  hint={pick("অন্তত ৮টি অক্ষর", "At least 8 characters")}
+                  value={values.password}
+                  onChange={set("password")}
+                />
+              ) : null}
+            </div>
+          ) : null}
+
+          {section === "professional" ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Text
+                label={pick("সার্টিফিকেট বা নিবন্ধন", "Certificate or registration")}
+                required={creating}
+                value={values.certification}
+                onChange={set("certification")}
+              />
+              <Text
+                label={pick("সেবা ফি (টাকা)", "Service fee (BDT)")}
+                inputMode="decimal"
+                placeholder="250"
+                hint={pick("ইংরেজি সংখ্যায় লিখুন।", "Numbers only.")}
+                value={values.fee}
+                onChange={set("fee")}
+              />
+              <label className="sm:col-span-2">
+                <span className={adminLabelClass("mb-1.5")}>{pick("পরিচিতি", "About")}</span>
+                <textarea rows={5} value={values.bio} onChange={(event) => set("bio")(event.target.value)} className={adminInputClass()} />
+              </label>
+            </div>
+          ) : null}
+
+          {/* Kept mounted so the chosen district and upazila survive a visit to another section. */}
+          <div hidden={section !== "areas"}>
+            <UnionCoveragePicker role="AI_TECHNICIAN" saved={savedAreas} selected={areaIds} onChange={setAreaIds} />
+          </div>
+
+          {section === "services" ? (
+            <div className="space-y-4">
+              <div className="grid gap-3 sm:grid-cols-2">
+                {SERVICES.map(({ slug, bn, en, hintBn, hintEn, icon: Icon }) => (
+                  <label
+                    key={slug}
+                    className="flex cursor-pointer items-center gap-3 rounded-lg border border-[var(--pd-admin-border)] p-4 hover:bg-[var(--pd-admin-app-bg)] has-[:checked]:border-[#ff6c2f] has-[:checked]:bg-[#ff6c2f]/10"
+                  >
+                    <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#ff6c2f]/15 text-[#ff6c2f]">
+                      <Icon className="size-5" aria-hidden />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className={adminLabelClass()}>{pick(bn, en)}</span>
+                      <span className={cn(adminHintClass, "mt-0")}>{pick(hintBn, hintEn)}</span>
+                    </span>
+                    <input
+                      type="checkbox"
+                      checked={slugs.includes(slug)}
+                      onChange={() => toggle(slug)}
+                      className="size-5 shrink-0 accent-[#ff6c2f]"
+                    />
+                  </label>
+                ))}
+              </div>
+              {others.length > 0 ? (
+                <div className="space-y-2">
+                  <p className="text-sm text-[var(--pd-admin-muted)]">
+                    {pick(
+                      `আগে দেওয়া আরও ${n(others.length)}টি বিভাগ। টেকনিশিয়ানের কাজ না হলে সরিয়ে দিন।`,
+                      `${n(others.length)} more categories from before. Remove any that is not technician work.`,
+                    )}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {others.map((category) => (
+                      <AdminActionButton
+                        key={category.id}
+                        variant="secondary"
+                        aria-label={`${pick("সরান", "Remove")} ${category.name}`}
+                        onClick={() => toggle(category.slug)}
+                      >
+                        {category.name} ×
+                      </AdminActionButton>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+
+          {section === "status" ? (
+            <label className="block sm:max-w-sm">
+              <span className={adminLabelClass("mb-1.5")}>{pick("অবস্থা", "Status")}</span>
+              <select value={values.userStatus} onChange={(event) => set("userStatus")(event.target.value)} className={adminInputClass()}>
+                {USER_STATUSES.map((status) => (
+                  <option key={status} value={status}>
+                    {technicianStatusLabel(status, lang)}
                   </option>
                 ))}
               </select>
             </label>
           ) : null}
+
+          <div className="flex items-center justify-between gap-3 border-t border-[var(--pd-admin-border)] pt-5">
+            {previous ? (
+              <AdminActionButton variant="secondary" onClick={() => setSection(previous.key)}>
+                <ChevronLeft className="size-4" aria-hidden />
+                {pick("আগের অংশ", "Previous")}
+              </AdminActionButton>
+            ) : (
+              <span />
+            )}
+            {next ? (
+              <AdminActionButton key="next" variant="secondary" onClick={() => setSection(next.key)}>
+                {pick("পরের অংশ", "Next")}
+                <ChevronRight className="size-4" aria-hidden />
+              </AdminActionButton>
+            ) : null}
+          </div>
         </div>
-      </AdminFormSection>
-
-      <AdminFormSection title="পরিচিতি ও মাঠ সেবা" description="জরুরি মাঠে উপলব্ধতা।">
-        <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-          পরিচিতি
-          <textarea
-            rows={4}
-            value={bio}
-            onChange={(ev) => setBio(ev.target.value)}
-            className={cn(inputClassName(), "font-normal")}
-          />
-        </label>
-        <label className="mt-4 flex items-center gap-2 text-sm font-medium text-zinc-800 dark:text-zinc-200">
-          <input
-            type="checkbox"
-            checked={acceptsEmergency}
-            onChange={(ev) => setAcceptsEmergency(ev.target.checked)}
-            className="h-4 w-4 rounded border-zinc-400 text-emerald-700"
-          />
-          জরুরি মাঠ সেবা গ্রহণ
-        </label>
-      </AdminFormSection>
-
-      <AdminFormSection title="সার্ভিস এলাকা" description="জেলা, উপজেলা বা ইউনিয়ন অনুসারে এলাকা খুঁজে বাছুন।">
-        <AdminFieldCoveragePicker selected={selectedAreaIds} initialAreas={initialAreas} onChange={setSelectedAreaIds} />
-      </AdminFormSection>
-      <AdminFormSection
-        title="সেবা বিভাগ"
-        description="কৃত্রিম প্রজনন ও সংশ্লিষ্ট সেবা — ক্যাটালগ থেকে বেছে নিন।"
-      >
-        <div className="max-h-48 space-y-1 overflow-y-auto rounded-lg border border-zinc-200 p-2 dark:border-zinc-700">
-          {categories.map((c) => (
-            <label
-              key={c.id}
-              className="flex cursor-pointer items-start gap-2 text-sm text-zinc-800 dark:text-zinc-200"
-            >
-              <input
-                type="checkbox"
-                checked={selectedCategoryIds.includes(c.id)}
-                onChange={() => toggleCategory(c.id)}
-                className="mt-0.5 h-4 w-4 rounded border-zinc-400 text-emerald-700"
-              />
-              <span>{c.name}</span>
-            </label>
-          ))}
-        </div>
-      </AdminFormSection>
-
-      <div className="flex flex-wrap gap-3">
-        <AdminActionButton type="submit" variant="primary" disabled={saving}>
-          {saving
-            ? "সংরক্ষণ…"
-            : mode === "create"
-              ? "এআই টেকনিশিয়ান তৈরি"
-              : "পরিবর্তন সংরক্ষণ"}
-        </AdminActionButton>
-        <AdminActionButton
-          href={
-            mode === "edit" && technicianId
-              ? `/admin/ai-technicians/${technicianId}`
-              : "/admin/ai-technicians"
-          }
-          variant="secondary"
-        >
-          বাতিল
-        </AdminActionButton>
-      </div>
+      </AdminCard>
     </form>
+  );
+}
+
+function Text({
+  label,
+  hint,
+  required,
+  onChange,
+  ...input
+}: Readonly<
+  { label: ReactNode; hint?: string; onChange: (value: string) => void } & Omit<React.ComponentProps<"input">, "onChange" | "className">
+>) {
+  return (
+    <label>
+      <span className={adminLabelClass("mb-1.5")}>
+        {label} {required ? <span className="text-red-600">*</span> : null}
+      </span>
+      <input {...input} required={required} onChange={(event) => onChange(event.target.value)} className={adminInputClass()} />
+      {hint ? <span className={adminHintClass}>{hint}</span> : null}
+    </label>
   );
 }

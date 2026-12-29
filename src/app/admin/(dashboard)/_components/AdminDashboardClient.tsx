@@ -1,7 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { formatDistanceToNow } from "date-fns";
+import { useEffect, useState } from "react";
+import { formatDistance } from "date-fns";
 import { bn, enUS } from "date-fns/locale";
 import { RefreshCw } from "lucide-react";
 
@@ -59,17 +60,31 @@ const AdminDashboardRevenueSection = dynamic(
 
 export type AdminDashboardClientProps = Readonly<{
   initialData: AdminDashboardPageData;
+  renderedAt: number;
   sessionEmail: string | null;
 }>;
 
 export function AdminDashboardClient({
   initialData,
+  renderedAt,
   sessionEmail,
 }: AdminDashboardClientProps) {
   const { t, lang } = useAdminI18n();
   const { data, isRefreshing, lastUpdated, error, refresh } = useAdminDashboardRealtime({
     initialData,
+    initialTimestamp: renderedAt,
   });
+  // The server and the first client render must use the same reference time.
+  const [referenceTime, setReferenceTime] = useState(renderedAt);
+  useEffect(() => {
+    const update = () => setReferenceTime(Date.now());
+    const frame = window.requestAnimationFrame(update);
+    const interval = window.setInterval(update, 30_000);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearInterval(interval);
+    };
+  }, []);
 
   return (
     <div className="pd-stack" lang={lang}>
@@ -101,7 +116,7 @@ export function AdminDashboardClient({
                 aria-hidden
               />
               {t("dash.live")} ·{" "}
-              {formatDistanceToNow(lastUpdated, { addSuffix: true, locale: lang === "en" ? enUS : bn })}
+              {formatDistance(lastUpdated, new Date(referenceTime), { addSuffix: true, locale: lang === "en" ? enUS : bn })}
             </span>
             <AdminActionButton
               variant="secondary"

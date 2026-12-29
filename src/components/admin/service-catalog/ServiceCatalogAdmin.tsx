@@ -16,6 +16,7 @@ import { AdminIconButton, AdminRowActions } from "@/components/admin-ui/AdminRow
 import { AdminStatCard } from "@/components/admin-ui/AdminStatCard";
 import { cn } from "@/lib/cn";
 
+import { CatalogImageCarousel } from "./CatalogImageCarousel";
 import { KINDS, TYPES, api, inputCls, priceRange, type Category, type Row, type Summary } from "./catalog-shared";
 
 type Status = "all" | "active" | "inactive" | "archived";
@@ -26,7 +27,7 @@ export function ServiceCatalogAdmin() {
   const [cats, setCats] = useState<Category[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [view, setView] = useState<"grid" | "list">("grid");
+  const [view, setView] = useState<"grid" | "list">("list");
   const [q, setQ] = useState("");
   const [query, setQuery] = useState("");
   const [categoryId, setCategoryId] = useState("");
@@ -99,14 +100,14 @@ export function ServiceCatalogAdmin() {
   const s = data?.summary;
   const fmt = (n: number | undefined) => (n ?? 0).toLocaleString("bn-BD");
 
-  const actions = (r: Row) => (
+  const actions = (r: Row, expanded = false) => (
     <AdminRowActions>
       <AdminIconButton icon={Pencil} tone="primary" label="সম্পাদনা" href={`/admin/service-catalog/${r.id}/edit`} />
       {r.archived ? (
         <AdminIconButton icon={ArchiveRestore} tone="success" label="পুনরুদ্ধার" disabled={busy} onClick={() => void act(() => api(`/api/admin/catalog/items/${r.id}/restore`, "POST"), "পুনরুদ্ধার হয়েছে।")} />
       ) : (
         <>
-          <AdminIconButton icon={Copy} tone="info" label="কপি করুন" disabled={busy} onClick={() => void act(() => api(`/api/admin/catalog/items/${r.id}/duplicate`, "POST"), "কপি তৈরি হয়েছে (নিষ্ক্রিয় অবস্থায়)।")} />
+          <AdminIconButton className={expanded ? "order-last" : undefined} icon={Copy} tone="info" label="ডুপ্লিকেট করুন" disabled={busy} onClick={() => void act(() => api(`/api/admin/catalog/items/${r.id}/duplicate`, "POST"), "কপি তৈরি হয়েছে (নিষ্ক্রিয় অবস্থায়)।")} />
           <AdminIconButton icon={r.usedBy > 0 ? Archive : Trash2} tone="danger" label={r.usedBy > 0 ? "আর্কাইভ করুন" : "মুছুন"} disabled={busy} onClick={() => setConfirm(r)} />
         </>
       )}
@@ -149,8 +150,8 @@ export function ServiceCatalogAdmin() {
           <option value="all">সব অবস্থা</option><option value="active">সক্রিয়</option><option value="inactive">নিষ্ক্রিয়</option><option value="archived">আর্কাইভ</option>
         </select>
         <div className="ml-auto flex overflow-hidden rounded-lg border border-zinc-300 dark:border-zinc-600" role="group" aria-label="দেখার ধরন">
-          <button type="button" aria-pressed={view === "grid"} className={cn("p-2", view === "grid" && "bg-orange-50 text-orange-600 dark:bg-zinc-800")} onClick={() => setView("grid")}><LayoutGrid className="size-4" /></button>
-          <button type="button" aria-pressed={view === "list"} className={cn("p-2", view === "list" && "bg-orange-50 text-orange-600 dark:bg-zinc-800")} onClick={() => setView("list")}><List className="size-4" /></button>
+          <button type="button" title="কার্ড ভিউ" aria-label="কার্ড ভিউ" aria-pressed={view === "grid"} className={cn("p-2", view === "grid" && "bg-orange-50 text-orange-600 dark:bg-zinc-800")} onClick={() => setView("grid")}><LayoutGrid className="size-4" /></button>
+          <button type="button" title="টেবিল ভিউ" aria-label="টেবিল ভিউ" aria-pressed={view === "list"} className={cn("p-2", view === "list" && "bg-orange-50 text-orange-600 dark:bg-zinc-800")} onClick={() => setView("list")}><List className="size-4" /></button>
         </div>
       </div>
 
@@ -168,30 +169,26 @@ export function ServiceCatalogAdmin() {
       ) : view === "grid" ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {rows.map((r) => (
-            <article key={r.id} className={cn("overflow-hidden rounded-xl border bg-white dark:bg-zinc-900", selected.has(r.id) ? "border-orange-400" : "border-zinc-200 dark:border-zinc-700", r.archived && "opacity-70")}>
-              <div className="relative aspect-[16/9] bg-zinc-100 dark:bg-zinc-800">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                {r.coverUrl ? <img src={r.coverUrl} alt="" className="size-full object-cover" /> : <div className="grid size-full place-items-center text-xs text-zinc-400">ডিফল্ট ছবি নেই</div>}
-                <input type="checkbox" className="absolute left-2 top-2 size-4" aria-label={`${r.titleBn} নির্বাচন`} checked={selected.has(r.id)} onChange={() => toggleSel(r.id)} />
-                <div className="absolute right-2 top-2 flex gap-1">
-                  {r.hasVideo && <span className="inline-flex items-center gap-1 rounded bg-black/65 px-1.5 py-0.5 text-[11px] text-white"><Video className="size-3" />ভিডিও</span>}
-                  {r.imageCount > 0 && <span className="rounded bg-black/65 px-1.5 py-0.5 text-[11px] text-white">{r.imageCount.toLocaleString("bn-BD")} ছবি</span>}
+            <article key={`${r.id}-${r.updatedAt}`} className={cn(
+              "flex min-w-0 flex-col gap-3 rounded-xl border bg-[var(--pd-admin-surface)] p-4 shadow-sm",
+              selected.has(r.id) ? "border-orange-400" : "border-[var(--pd-admin-border)]",
+              r.archived && "opacity-75",
+            )}>
+              <div className="flex items-start gap-2">
+                <input type="checkbox" className="mt-1 size-4 shrink-0" aria-label={`${r.titleBn} নির্বাচন`} checked={selected.has(r.id)} onChange={() => toggleSel(r.id)} />
+                <h3 className="min-w-0 flex-1 text-sm font-semibold leading-relaxed text-[var(--pd-admin-app-fg)]">{r.titleBn}</h3>
+                <AdminBadge variant={r.archived ? "neutral" : r.isActive ? "success" : "warning"}>{r.archived ? "আর্কাইভ" : r.isActive ? "সক্রিয়" : "নিষ্ক্রিয়"}</AdminBadge>
+              </div>
+              <CatalogImageCarousel row={r} />
+              <div className="space-y-2">
+                <p className="text-sm text-[var(--pd-admin-muted)]">{TYPES[r.type] ?? r.type} · {priceRange(r.minPriceBdt, r.maxPriceBdt)}{r.suggestedDurationMinutes ? ` · ${r.suggestedDurationMinutes.toLocaleString("bn-BD")} মিনিট` : ""}</p>
+                <div className="flex flex-wrap gap-1">
+                  {r.categories.map((c) => <span key={c.id} className="rounded-full bg-[var(--pd-admin-app-bg,var(--pd-admin-surface))] px-2 py-0.5 text-xs text-[var(--pd-admin-muted)]">{c.nameBn}</span>)}
                 </div>
               </div>
-              <div className="space-y-2 p-3">
-                <div className="flex items-start justify-between gap-2">
-                  <h3 className="text-sm font-semibold leading-snug">{r.titleBn}</h3>
-                  <AdminBadge variant={r.archived ? "neutral" : r.isActive ? "success" : "warning"}>{r.archived ? "আর্কাইভ" : r.isActive ? "সক্রিয়" : "নিষ্ক্রিয়"}</AdminBadge>
-                </div>
-                <p className="text-xs text-zinc-500">{TYPES[r.type] ?? r.type} · {priceRange(r.minPriceBdt, r.maxPriceBdt)}{r.suggestedDurationMinutes ? ` · ${r.suggestedDurationMinutes.toLocaleString("bn-BD")} মিনিট` : ""}</p>
-                <div className="flex flex-wrap gap-1">
-                  {r.categories.slice(0, 3).map((c) => <span key={c.id} className="rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] dark:bg-zinc-800">{c.nameBn}</span>)}
-                  {r.categories.length > 3 && <span className="text-[11px] text-zinc-500">+{(r.categories.length - 3).toLocaleString("bn-BD")}</span>}
-                </div>
-                <div className="flex items-center justify-between border-t border-zinc-100 pt-2 dark:border-zinc-800">
-                  <span className="text-xs text-zinc-500">{r.providerKinds.map((k) => KINDS[k] ?? k).join(", ")} · {r.usedBy.toLocaleString("bn-BD")} জন</span>
-                  {actions(r)}
-                </div>
+              <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-[var(--pd-admin-border)] pt-3">
+                <span className="text-xs text-[var(--pd-admin-muted)]">{r.providerKinds.map((k) => KINDS[k] ?? k).join(", ")} · {r.usedBy.toLocaleString("bn-BD")} জন</span>
+                {actions(r, true)}
               </div>
             </article>
           ))}
@@ -202,19 +199,27 @@ export function ServiceCatalogAdmin() {
             <thead className="bg-zinc-50 text-xs text-zinc-500 dark:bg-zinc-800">
               <tr>
                 <th className="p-3"><input type="checkbox" aria-label="সব নির্বাচন" checked={allSel} onChange={() => setSelected(allSel ? new Set() : new Set(rows.map((r) => r.id)))} /></th>
-                <th className="p-3">সেবা</th><th className="p-3">ক্যাটাগরি</th><th className="p-3">সেবাদাতা</th><th className="p-3">দাম</th><th className="p-3">অবস্থা</th><th className="p-3" />
+                <th className="hidden p-3 md:table-cell">ছবি</th><th className="p-3">সেবা</th><th className="hidden p-3 md:table-cell">ক্যাটাগরি</th><th className="hidden p-3 lg:table-cell">সেবাদাতা</th><th className="hidden p-3 lg:table-cell">দাম</th><th className="hidden p-3 md:table-cell">অবস্থা</th><th className="p-3" />
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.id} className="border-t border-zinc-100 dark:border-zinc-800">
+                <tr key={`${r.id}-${r.updatedAt}`} className="border-t border-zinc-100 hover:bg-zinc-50/70 dark:border-zinc-800 dark:hover:bg-zinc-800/50">
                   <td className="p-3"><input type="checkbox" aria-label={`${r.titleBn} নির্বাচন`} checked={selected.has(r.id)} onChange={() => toggleSel(r.id)} /></td>
-                  <td className="p-3"><div className="font-medium">{r.titleBn}</div><div className="text-xs text-zinc-500">{TYPES[r.type] ?? r.type} · {r.key}</div></td>
-                  <td className="p-3 text-xs">{r.categories.map((c) => c.nameBn).join(", ") || "—"}</td>
-                  <td className="p-3 text-xs">{r.providerKinds.map((k) => KINDS[k] ?? k).join(", ")}</td>
-                  <td className="p-3 text-xs">{priceRange(r.minPriceBdt, r.maxPriceBdt)}</td>
-                  <td className="p-3"><AdminBadge variant={r.archived ? "neutral" : r.isActive ? "success" : "warning"}>{r.archived ? "আর্কাইভ" : r.isActive ? "সক্রিয়" : "নিষ্ক্রিয়"}</AdminBadge></td>
-                  <td className="p-3">{actions(r)}</td>
+                  <td className="hidden px-3 py-2 md:table-cell"><CatalogImageCarousel row={r} compact /></td>
+                  <td className="p-3">
+                    <div className="font-medium">{r.titleBn}</div>
+                    <div className="text-xs text-[var(--pd-admin-muted)]">{TYPES[r.type] ?? r.type} · <span className="hidden md:inline">{r.key}</span><span className="md:hidden">{priceRange(r.minPriceBdt, r.maxPriceBdt)}</span></div>
+                    <div className="mt-2 space-y-2 md:hidden">
+                      <AdminBadge variant={r.archived ? "neutral" : r.isActive ? "success" : "warning"}>{r.archived ? "আর্কাইভ" : r.isActive ? "সক্রিয়" : "নিষ্ক্রিয়"}</AdminBadge>
+                      {r.coverUrl && <CatalogImageCarousel row={r} compact />}
+                    </div>
+                  </td>
+                  <td className="hidden p-3 text-xs md:table-cell">{r.categories.map((c) => c.nameBn).join(", ") || "—"}</td>
+                  <td className="hidden p-3 text-xs lg:table-cell">{r.providerKinds.map((k) => KINDS[k] ?? k).join(", ")}</td>
+                  <td className="hidden p-3 text-xs lg:table-cell">{priceRange(r.minPriceBdt, r.maxPriceBdt)}</td>
+                  <td className="hidden p-3 md:table-cell"><AdminBadge variant={r.archived ? "neutral" : r.isActive ? "success" : "warning"}>{r.archived ? "আর্কাইভ" : r.isActive ? "সক্রিয়" : "নিষ্ক্রিয়"}</AdminBadge></td>
+                  <td className="p-2 md:p-3"><div className="flex justify-end">{actions(r)}</div></td>
                 </tr>
               ))}
             </tbody>

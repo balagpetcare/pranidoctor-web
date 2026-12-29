@@ -1,22 +1,18 @@
-import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
-import { AdminPageHeader } from "@/components/admin-ui/AdminPageHeader";
+import type { Metadata } from "next";
+
+import { USER_ROLE } from "@/lib/admin-auth/user-role";
+import { ensureAdminRole } from "@/lib/admin-auth/dashboard-guard";
+import { adminPageMetadata } from "@/lib/admin-i18n/admin-page-metadata";
+
 import { SemenProviderForm } from "@/components/admin/semen/SemenProviderForm";
 
-type PageProps = { params: Promise<{ id: string }> };
+export function generateMetadata(): Promise<Metadata> {
+  return adminPageMetadata("প্রদানকারী সম্পাদনা", "Edit semen provider");
+}
 
-export default async function EditSemenProviderPage(props: PageProps) {
+export default async function Page(props: { params: Promise<{ id: string }> }) {
   const { id } = await props.params;
-  return (
-    <div className="mx-auto max-w-7xl space-y-6" lang="bn">
-      <AdminPageHeader
-        title="প্রদানকারী সম্পাদনা"
-        actions={
-          <AdminActionButton href="/admin/semen-providers" variant="ghost">
-            ← তালিকা
-          </AdminActionButton>
-        }
-      />
-      <SemenProviderForm mode="edit" providerId={id} />
-    </div>
-  );
+  await ensureAdminRole(USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN);
+
+  return <SemenProviderForm mode="edit" providerId={id} />;
 }

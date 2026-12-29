@@ -11,24 +11,18 @@ export type AdminNavSectionModel = Readonly<{
 }>;
 
 /**
- * Enterprise IA: visual section headers in the sidebar. Routes and groups are
- * unchanged — this only controls grouping order and Bengali section labels.
+ * Section headers in the sidebar and the order of the groups under them.
+ * A group whose id is not listed here does not render at all.
  */
 const SECTION_SPECS: readonly { id: string; titleBn: string; titleKey: AdminMessageKey; groupIds: readonly string[] }[] = [
-  { id: "sec-dash", titleBn: "ড্যাশবোর্ড", titleKey: "sec.dash", groupIds: ["overview"] },
-  // Future engines (nutrition, feed formulation…) get their own group id here.
-  { id: "sec-engines", titleBn: "ডেডিকেটেড ইঞ্জিন", titleKey: "sec.engines", groupIds: ["engine-vaccination", "engine-deworming", "engine-qurbani", "engine-feed"] },
-  { id: "sec-pd-products", titleBn: "নিজস্ব পণ্য", titleKey: "sec.pdProducts", groupIds: ["pd-products"] },
-  { id: "sec-loc", titleBn: "লোকেশন ও খামার", titleKey: "sec.loc", groupIds: ["location-area", "farm-setup"] },
-  { id: "sec-partners", titleBn: "পার্টনার", titleKey: "sec.med", groupIds: ["medical-team", "ai-technician-mgmt", "health-worker-mgmt", "service-management"] },
-  { id: "sec-free-zone", titleBn: "ফ্রি জোন", titleKey: "sec.freeZone", groupIds: ["free-zone"] },
-  { id: "sec-ai-center", titleBn: "এআই সেন্টার", titleKey: "sec.aiCenter", groupIds: ["ai-center"] },
-  { id: "sec-semen", titleBn: "সিমেন ও ব্রিডিং ব্যবস্থাপনা", titleKey: "sec.semen", groupIds: ["semen-breeding"] },
-  { id: "sec-feed", titleBn: "খাদ্য ও পশু ইকোসিস্টেম", titleKey: "sec.feed", groupIds: ["feed-ecosystem"] },
-  { id: "sec-cust", titleBn: "গ্রাহক ও প্রাণীর রেকর্ড", titleKey: "sec.cust", groupIds: ["customer-animal"] },
-  { id: "sec-svc", titleBn: "সেবা, চিকিৎসা ও আর্থিক", titleKey: "sec.svc", groupIds: ["service-treatment", "finance"] },
-  { id: "sec-content", titleBn: "কন্টেন্ট ও যোগাযোগ", titleKey: "sec.content", groupIds: ["content-comms"] },
-  { id: "sec-sys", titleBn: "সিস্টেম ও ডেভেলপার", titleKey: "sec.sys", groupIds: ["developer-tools", "system"] },
+  { id: "sec-home", titleBn: "হোম", titleKey: "sec.dash", groupIds: ["overview", "analytics"] },
+  { id: "sec-operations", titleBn: "দৈনিক কাজ", titleKey: "sec.operations", groupIds: ["service-treatment", "customer-animal", "support-center", "finance"] },
+  { id: "sec-partners", titleBn: "পার্টনার ও সেবা", titleKey: "sec.partners", groupIds: ["partner-team", "service-management", "free-zone"] },
+  { id: "sec-community", titleBn: "কমিউনিটি", titleKey: "sec.community", groupIds: ["community"] },
+  { id: "sec-care", titleBn: "প্রাণীর যত্ন", titleKey: "sec.care", groupIds: ["engine-vaccination", "engine-deworming", "engine-feed", "engine-qurbani"] },
+  { id: "sec-products", titleBn: "পণ্য ও প্রতিষ্ঠান", titleKey: "sec.products", groupIds: ["shop", "portals-medicine", "portals-semen", "portals-authorities", "portals-admin", "haat"] },
+  { id: "sec-books", titleBn: "বইঘর", titleKey: "sec.books", groupIds: ["books"] },
+  { id: "sec-system", titleBn: "সিস্টেম", titleKey: "sec.sys", groupIds: ["ai-center", "content-comms", "setup", "system"] },
 ];
 
 export function getAdminNavSectionsForSidebar(groups: AdminNavGroup[]): AdminNavSectionModel[] {

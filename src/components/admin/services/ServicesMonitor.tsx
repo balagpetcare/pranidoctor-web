@@ -11,6 +11,7 @@ import { AdminPageHeader } from "@/components/admin-ui/AdminPageHeader";
 import { adminFetch } from "@/lib/admin/admin-fetch";
 import { readAdminJson } from "@/lib/admin/read-admin-json";
 import { cn } from "@/lib/cn";
+import type { AdminDoctorListRow } from "@/types/admin-doctors";
 
 import { APPROVAL_LABEL, APPROVAL_VARIANT, KIND_LABEL, MODE_LABEL } from "./service-labels";
 
@@ -37,16 +38,93 @@ type Row = {
 type Data = {
   total: number;
   rows: Row[];
-  summary: { all: number; pendingServices: number; pendingEdits: number; pendingImages: number };
+  summary: { all: number; pendingServices: number; pendingEdits: number; pendingImages: number; noServiceDoctors?: number };
+  noServiceDoctors?: { id: string; name: string }[];
 };
 
 const PAGE = 20;
 const selectCls = "rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-950";
 
+type DoctorChoice = { id: string; name: string };
+
+/** Search a doctor by name, phone, e-mail or licence number instead of pasting an ID. */
+function DoctorFilter({ value, onPick }: { value: DoctorChoice | null; onPick: (doctor: DoctorChoice | null) => void }) {
+  const [text, setText] = useState("");
+  const [results, setResults] = useState<DoctorChoice[]>([]);
+  const [open, setOpen] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const term = text.trim();
+    if (term.length < 2) {
+      setResults([]);
+      setFailed(false);
+      return;
+    }
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        const params = new URLSearchParams({ limit: "8", offset: "0", q: term });
+        const found = await readAdminJson<{ doctors: AdminDoctorListRow[] }>(await adminFetch(`/api/admin/doctors?${params}`));
+        if (cancelled) return;
+        setFailed(false);
+        setResults(found.doctors.map((d) => ({ id: d.id, name: [d.displayName ?? "নামহীন ডাক্তার", d.user.phone ?? d.user.email].filter(Boolean).join(" · ") })));
+      } catch {
+        if (!cancelled) {
+          setFailed(true);
+          setResults([]);
+        }
+      }
+    }, 300);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [text]);
+
+  if (value) {
+    return (
+      <span className="inline-flex items-center gap-2 rounded-md border border-emerald-300 bg-emerald-50 px-2 py-1.5 text-sm dark:border-emerald-800 dark:bg-emerald-950/30">
+        {value.name}
+        <button type="button" aria-label="ডাক্তার ফিল্টার সরান" className="text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100" onClick={() => onPick(null)}>✕</button>
+      </span>
+    );
+  }
+  return (
+    <div className="relative">
+      <input
+        className={cn(selectCls, "w-56")}
+        placeholder="ডাক্তার খুঁজুন (নাম/ফোন/লাইসেন্স)"
+        value={text}
+        onChange={(e) => { setText(e.target.value); setOpen(true); }}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setTimeout(() => setOpen(false), 150)}
+      />
+      {open && text.trim().length >= 2 ? (
+        <ul className="absolute z-20 mt-1 max-h-60 w-72 overflow-auto rounded-md border border-zinc-200 bg-white text-sm shadow-lg dark:border-zinc-700 dark:bg-zinc-950">
+          {failed ? <li className="px-3 py-2 text-red-600">খোঁজা যায়নি, আবার চেষ্টা করুন</li> : null}
+          {!failed && results.length === 0 ? <li className="px-3 py-2 text-zinc-500">কোনো ডাক্তার পাওয়া যায়নি</li> : null}
+          {results.map((d) => (
+            <li key={d.id}>
+              <button type="button" className="block w-full px-3 py-2 text-left hover:bg-zinc-100 dark:hover:bg-zinc-900" onMouseDown={(e) => e.preventDefault()} onClick={() => { onPick(d); setText(""); setOpen(false); }}>
+                {d.name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
 export function ServicesMonitor() {
   const [kind, setKind] = useState("");
   const [approval, setApproval] = useState("");
   const [active, setActive] = useState("");
+  const [mode, setMode] = useState("");
+  const [doctor, setDoctor] = useState<DoctorChoice | null>(null);
+  const providerId = doctor?.id ?? "";
+  const [species, setSpecies] = useState("");
   const [attention, setAttention] = useState(false);
   const [q, setQ] = useState("");
   const [query, setQuery] = useState("");
@@ -60,6 +138,9 @@ export function ServicesMonitor() {
     if (kind) p.set("kind", kind);
     if (approval) p.set("approval", approval);
     if (active) p.set("active", active);
+    if (mode) p.set("mode", mode);
+    if (providerId) p.set("providerId", providerId);
+    if (species) p.set("species", species);
     if (attention) p.set("attention", "1");
     if (query) p.set("q", query);
     try {
@@ -67,7 +148,7 @@ export function ServicesMonitor() {
     } catch (e) {
       setError(e instanceof Error ? e.message : "লোড করা যায়নি");
     }
-  }, [kind, approval, active, attention, query, offset]);
+  }, [kind, approval, active, mode, providerId, species, attention, query, offset]);
   useEffect(() => {
     void load();
   }, [load]);
@@ -104,6 +185,7 @@ export function ServicesMonitor() {
         {stat("নতুন সেবা অনুমোদনের অপেক্ষায়", s?.pendingServices, () => reset(() => { setApproval("PENDING"); setAttention(false); }), true)}
         {stat("বিবরণ পরিবর্তন অপেক্ষমাণ", s?.pendingEdits, () => reset(() => setAttention(true)), true)}
         {stat("নতুন ছবি অপেক্ষমাণ", s?.pendingImages, () => reset(() => setAttention(true)), true)}
+        {stat("সেবা ছাড়া সক্রিয় ডাক্তার", s?.noServiceDoctors, undefined, true)}
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -130,16 +212,24 @@ export function ServicesMonitor() {
           <option value="REJECTED">প্রত্যাখ্যাত</option>
         </select>
         <select className={selectCls} value={active} onChange={(e) => reset(() => setActive(e.target.value))}>
-          <option value="">চালু ও বন্ধ</option>
-          <option value="1">শুধু চালু</option>
-          <option value="0">বন্ধ / লুকানো</option>
+          <option value="">চালু ও বন্ধ</option><option value="1">শুধু চালু</option><option value="0">বন্ধ / লুকানো</option>
         </select>
+        <select className={selectCls} value={mode} onChange={(e) => reset(() => setMode(e.target.value))}>
+          <option value="">সব মোড</option><option value="ONLINE_CONSULTATION">অনলাইন</option><option value="HOME_VISIT">হোম ভিজিট</option><option value="EMERGENCY_CALL">জরুরি কল</option>
+        </select>
+        <DoctorFilter value={doctor} onPick={(d) => reset(() => setDoctor(d))} />
+        <input className={selectCls} placeholder="প্রাণী কোড" value={species} onChange={(e) => setSpecies(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") reset(() => setSpecies(e.currentTarget.value.trim())); }} />
         <label className="flex items-center gap-1.5 text-sm">
           <input type="checkbox" checked={attention} onChange={(e) => reset(() => setAttention(e.target.checked))} />
           পদক্ষেপ দরকার
         </label>
       </div>
-
+      {data && (data.noServiceDoctors?.length ?? 0) > 0 ? (
+        <section className="rounded-lg border border-amber-300 bg-amber-50 p-4 dark:bg-amber-950/30">
+          <h2 className="font-semibold">সক্রিয় সেবা নেই এমন ডাক্তার ({data.noServiceDoctors!.length})</h2>
+          <ul className="mt-2 grid gap-1 text-sm sm:grid-cols-2">{data.noServiceDoctors!.map((p) => <li key={p.id}>{p.name} <span className="text-zinc-500">({p.id})</span></li>)}</ul>
+        </section>
+      ) : null}
       {error ? <AdminErrorState message={error} onRetry={() => void load()} /> : null}
       {!data && !error ? <AdminLoadingState message="লোড হচ্ছে…" /> : null}
       {data && data.rows.length === 0 ? <AdminEmptyState title="কোনো সেবা নেই" description="ফিল্টার বদলে দেখুন।" /> : null}

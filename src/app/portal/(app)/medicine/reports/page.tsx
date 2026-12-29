@@ -1,6 +1,114 @@
 "use client";
-import { useEffect, useState } from "react";
+
+import { ClipboardCheck } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+
+import { Alert, Card, Empty, Field, PageHeader, StatusPill, fmtDateTime, inputClass } from "@/components/portal/portal-ui";
+import { useAdminI18n } from "@/lib/admin-i18n/AdminLanguageProvider";
 import { portalFetch, post } from "@/lib/portal/api";
-type Report = { id: string; category: string; severity: string; status: string; description: string; companyResponse?: string | null };
-export default function Page() { const [rows, setRows] = useState<Report[]>([]); const [response, setResponse] = useState<Record<string, string>>({}); const [error, setError] = useState<string | null>(null); const [busy, setBusy] = useState<string | null>(null); async function load() { const r = await portalFetch<Report[]>("medicine/reports"); if (r.ok) setRows(r.data); else setError(r.message); } // eslint-disable-next-line react-hooks/set-state-in-effect
- useEffect(() => { void load(); }, []); async function respond(id: string) { setBusy(id); const r = await post(`medicine/reports/${id}/respond`, { response: response[id] ?? "" }); setBusy(null); if (r.ok) void load(); else setError(r.message); } return <section><header className="portal-page-header"><div><h1 className="portal-page-title">Quality reports</h1><p className="portal-page-description">Review quality reports and provide company responses.</p></div></header>{error ? <div role="alert" className="portal-card portal-card-body mb-4 text-sm text-red-600">{error} <button className="underline" onClick={() => void load()}>Try again</button></div> : null}{!rows.length ? <div className="portal-card portal-card-body text-sm text-slate-500">No reports available.</div> : <div className="space-y-4">{rows.map((r) => <article key={r.id} className="portal-card portal-card-body"><div className="flex flex-wrap justify-between gap-2"><h2 className="font-semibold">{r.category} · {r.severity}</h2><span className="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600">{r.status}</span></div><p className="mt-3 text-sm text-slate-700">{r.description}</p>{r.companyResponse ? <p className="mt-3 border-l-2 border-orange-500 pl-3 text-sm">Response: {r.companyResponse}</p> : <div className="mt-4 space-y-2"><label className="block text-sm font-medium">Company response<textarea value={response[r.id] ?? ""} onChange={(e) => setResponse((v) => ({ ...v, [r.id]: e.target.value }))} className="portal-input min-h-24" /></label><button disabled={busy === r.id} onClick={() => void respond(r.id)} className="portal-button">{busy === r.id ? "Submitting..." : "Submit response"}</button></div>}</article>)}</div>}</section>; }
+
+type Report = {
+  id: string;
+  category: string;
+  severity: string;
+  status: string;
+  description: string;
+  companyResponse?: string | null;
+  createdAt?: string | null;
+};
+
+export default function Page() {
+  const { t } = useAdminI18n();
+  const [rows, setRows] = useState<Report[] | null>(null);
+  const [response, setResponse] = useState<Record<string, string>>({});
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    const r = await portalFetch<Report[]>("medicine/reports");
+    if (r.ok) {
+      setRows(r.data);
+      setError(null);
+    } else setError(r.message);
+  }, []);
+  /* The first fetch fills the view; it runs once per endpoint. */
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load();
+  }, [load]);
+
+  async function respond(id: string) {
+    setBusy(id);
+    const r = await post(`medicine/reports/${id}/respond`, { response: response[id] ?? "" });
+    setBusy(null);
+    if (r.ok) void load();
+    else setError(r.message);
+  }
+
+  return (
+    <section>
+      <PageHeader
+        title={t("portal.reports.title")}
+        description={t("portal.reports.body")}
+        actions={
+          <button type="button" className="portal-button portal-button-secondary" onClick={() => void load()}>
+            {t("portal.common.refresh")}
+          </button>
+        }
+      />
+
+      <Alert message={error} />
+
+      {rows === null ? (
+        error ? null : (
+          <Card>
+            <p className="portal-note">{t("portal.common.loading")}</p>
+          </Card>
+        )
+      ) : rows.length === 0 ? (
+        <Card>
+          <Empty icon={ClipboardCheck} body={t("portal.reports.empty")} />
+        </Card>
+      ) : (
+        <div className="portal-stack">
+          {rows.map((report) => (
+            <Card
+              key={report.id}
+              title={report.category}
+              subtitle={fmtDateTime(report.createdAt)}
+              actions={
+                <div className="portal-row">
+                  <StatusPill status={report.severity} />
+                  <StatusPill status={report.status} />
+                </div>
+              }
+            >
+              <p className="portal-body-text">{report.description}</p>
+              {report.companyResponse ? (
+                <p className="portal-quote">{t("portal.reports.response", { text: report.companyResponse })}</p>
+              ) : (
+                <div className="portal-stack-tight">
+                  <Field label={t("portal.reports.responseLabel")}>
+                    <textarea
+                      value={response[report.id] ?? ""}
+                      onChange={(e) => setResponse((v) => ({ ...v, [report.id]: e.target.value }))}
+                      className={`${inputClass} portal-textarea`}
+                    />
+                  </Field>
+                  <button
+                    type="button"
+                    disabled={busy === report.id}
+                    onClick={() => void respond(report.id)}
+                    className="portal-button portal-button-sm portal-self-start"
+                  >
+                    {busy === report.id ? t("portal.reports.submitting") : t("portal.reports.submit")}
+                  </button>
+                </div>
+              )}
+            </Card>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}

@@ -4,10 +4,12 @@ import { useAdminI18n } from "@/lib/admin-i18n/AdminLanguageProvider";
 import { translateDoctorCopy } from "@/components/admin/doctors/doctor-copy";
 
 import { useCallback, useEffect, useState } from "react";
-import { ClipboardCheck, FileCheck, FileText, MapPin, ShieldCheck, UserRound, Stethoscope, ChevronDown } from "lucide-react";
+import { ChevronLeft, ChevronRight, ClipboardCheck, FileCheck, House, MapPin, ShieldCheck, UserRound, Stethoscope, ChevronDown } from "lucide-react";
 import { ReviewEvidencePreview } from "./ReviewEvidencePreview";
-import { AddDoctorPractice, DoctorPracticeEditor } from "./DoctorPracticeEditor";
+import { AddDoctorPractice, DoctorPracticeEditor, type PetSpeciesOption } from "./DoctorPracticeEditor";
 import { PartnerDocumentUpload } from "./PartnerDocumentUpload";
+import { PartnerDocumentReview } from "./PartnerDocumentReview";
+import { PartnerReviewNav, type ReviewMark, type ReviewNavItem } from "./PartnerReviewNav";
 import { PartnerProfileDetailsEditor } from "./PartnerProfileDetailsEditor";
 import { OtherPartnerEditors } from "./OtherPartnerEditors";
 import { DoctorLocationEditor } from "./DoctorLocationEditor";
@@ -19,6 +21,10 @@ import { DoctorErrorState as AdminErrorState } from "@/components/admin/doctors/
 import { AdminFormSection } from "@/components/admin-ui/AdminFormSection";
 import { AdminLoadingState } from "@/components/admin-ui/AdminLoadingState";
 import { AdminPageHeader } from "@/components/admin-ui/AdminPageHeader";
+import { AdminCard } from "@/components/admin-ui/AdminCard";
+import { adminSectionScrollClass } from "@/components/admin-ui/AdminSectionNav";
+import { adminInputClass } from "@/components/admin-ui/form-styles";
+import { TechnicianAvatar, technicianDate } from "@/components/admin/ai-technicians/technician-ui";
 import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
 import { adminConfirm } from "@/components/admin-ui/admin-dialogs";
 import { adminFetch } from "@/lib/admin/admin-fetch";
@@ -41,15 +47,17 @@ type PetReview = {
   monthlyCases: number | null;
   experienceSummary?: string | null;
   evidenceDocumentIds?: string[];
+  confirmedReusableDocumentIds?: string[];
   legacy: boolean;
   history?: { action: Action; at: string; reviewerId: string | null; note: string | null }[];
 };
 
 type Detail = {
+  petSpeciesOptions: PetSpeciesOption[];
   coverage?: {
     pending: { id: string; areaIds: string[]; createdAt: string } | null;
     selectedIds: string[];
-    areas: { id: string; name: string; nameBn: string | null; type: string }[];
+    areas: { id: string; name: string; nameBn: string | null; type: string; parentId: string | null }[];
   };
   row: {
     id: string;
@@ -71,6 +79,7 @@ type Detail = {
     title: string | null;
     reviewStatus: Exclude<DocState, "MISSING">;
     reviewNote: string | null;
+    awaitingReupload?: boolean;
     createdAt: string;
     fileId: string;
     mimeType: string;
@@ -192,6 +201,43 @@ function PracticeDisclosure({ id, title, badge, children }: {
   </details>;
 }
 
+function DocumentReviewRow({ document: doc, number, busy, note, allowReupload, onNote, onDecision }: {
+  document: Detail["documents"][number]; number: number; busy: boolean; note: string;
+  allowReupload: boolean; onNote: (value: string) => void; onDecision: (action: "approve" | "reject" | "request_changes") => void;
+}) {
+  const { pick, lang, n } = useAdminI18n();
+  const [expanded, setExpanded] = useState(false);
+  const status = DOC_STATE[doc.reviewStatus];
+  return <details onToggle={e => setExpanded(e.currentTarget.open)}
+    className="group/document rounded-lg border border-[var(--pd-admin-border)] bg-[var(--pd-admin-surface)]">
+    <summary className="flex cursor-pointer list-none flex-wrap items-center gap-3 p-3 focus-visible:outline-2 focus-visible:outline-[var(--pd-admin-primary)] [&::-webkit-details-marker]:hidden">
+      <span className="min-w-0 flex-1 basis-36 break-words text-sm font-medium">{n(number)}. {doc.originalName}</span>
+      <span className="text-sm text-[var(--pd-admin-muted)]">{new Date(doc.createdAt).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB")}</span>
+      <AdminBadge variant={status.variant}>{doc.awaitingReupload ? pick("পুনরায় জমার অপেক্ষায়", "Awaiting re-upload") : lang === "bn" ? status.label : ({ PENDING_REVIEW: "Needs review", APPROVED: "Accepted", REJECTED: "Needs attention", MISSING: "Missing" }[doc.reviewStatus])}</AdminBadge>
+      <ChevronDown size={16} className="shrink-0 group-open/document:rotate-180" aria-hidden />
+    </summary>
+    {expanded && <div className="space-y-3 border-t border-[var(--pd-admin-border)] p-3">
+      <div className="max-w-md"><Preview fileId={doc.fileId} mime={doc.mimeType} name={doc.originalName} /></div>
+      {doc.reviewNote && <p className="break-words text-sm text-[var(--pd-admin-muted)]">{doc.reviewNote}</p>}
+      {!doc.awaitingReupload && (doc.reviewStatus === "PENDING_REVIEW" || allowReupload) && <>
+      <label className="block space-y-1 text-sm">
+        <span className="font-medium">{pick("সংশোধনের কারণ বা নির্দেশনা", "Reason or correction instructions")}</span>
+        <input value={note} disabled={busy} onChange={e => onNote(e.target.value)}
+          className="block w-full rounded-lg border border-[var(--pd-admin-border)] bg-[var(--pd-admin-surface)] px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-[var(--pd-admin-primary)]" />
+      </label>
+      <div className="flex flex-wrap gap-2">
+        {doc.reviewStatus === "PENDING_REVIEW" && <AdminActionButton variant="success" disabled={busy} onClick={() => onDecision("approve")}>{pick("গ্রহণ", "Accept")}</AdminActionButton>}
+        {doc.reviewStatus === "PENDING_REVIEW" && <AdminActionButton variant="warning" disabled={busy} onClick={() => onDecision("reject")}>{pick("মনোযোগ প্রয়োজন", "Needs attention")}</AdminActionButton>}
+        {allowReupload && <AdminActionButton variant="secondary" disabled={busy} onClick={() => onDecision("request_changes")}>{pick("আবার আপলোড চাই", "Request re-upload")}</AdminActionButton>}
+      </div>
+      </>}
+    </div>}
+  </details>;
+}
+
+const REVIEW_MARK: Record<DocState, ReviewMark> = { APPROVED: "done", PENDING_REVIEW: "todo", REJECTED: "problem", MISSING: "problem" };
+const hashView = () => decodeURIComponent(window.location.hash.slice(1));
+
 export type PartnerReviewSection = "application" | "practice" | "locations" | "documents" | "decision" | "activity" | "coverage";
 
 export function PartnerApplicationDetail({ role, id, section, onUpdated }: {
@@ -207,12 +253,20 @@ export function PartnerApplicationDetail({ role, id, section, onUpdated }: {
   const [success, setSuccess] = useState(false);
   const [docNote, setDocNote] = useState<Record<string, string>>({});
   const [trackNote, setTrackNote] = useState<Record<string, string>>({});
+  const [evidenceChecked, setEvidenceChecked] = useState<Record<string, boolean>>({});
   const [coverageNote, setCoverageNote] = useState("");
+  // The full page shows one section at a time; its name is the hash, so a reload or a shared link opens the same one.
+  const [view, setView] = useState(() => (typeof window === "undefined" ? "" : hashView()));
+  const speciesTitle = (code: string) => {
+    const option = data?.petSpeciesOptions?.find(s => s.code === code);
+    return option ? pick(option.labelBn, option.labelEn) : tr(PET_SPECIES_LABEL[code] ?? code);
+  };
 
   const load = useCallback(async () => {
     setError(null);
     try {
       setData(await readAdminJson<Detail>(await adminFetch(`/api/admin/partner-verifications/${role}/${id}`)));
+      setEvidenceChecked({});
       return true;
     } catch (e) {
       setError(e instanceof Error ? e.message : tr("তথ্য লোড করা যায়নি"));
@@ -225,9 +279,16 @@ export function PartnerApplicationDetail({ role, id, section, onUpdated }: {
   }, [load]);
 
   useEffect(() => {
+    if (section) return;
+    const follow = () => setView(hashView());
+    window.addEventListener("hashchange", follow);
+    return () => window.removeEventListener("hashchange", follow);
+  }, [section]);
+
+  useEffect(() => {
     if (!data || section !== "practice") return;
     const hash = window.location.hash;
-    if (/^#pet-species-(cat|dog|rabbit|bird|reptile|other_pet)$/.test(hash)) {
+    if (/^#pet-species-[a-z0-9_]+$/.test(hash)) {
       const target = document.getElementById(hash.slice(1));
       for (let node: HTMLElement | null = target; node; node = node.parentElement) {
         if (node instanceof HTMLDetailsElement) node.open = true;
@@ -264,11 +325,17 @@ export function PartnerApplicationDetail({ role, id, section, onUpdated }: {
     }
   }
 
-  const decide = (action: Action) => {
+  const decide = async (action: Action) => {
     if ((action === "reject" || action === "request_changes") && !note.trim()) {
       setMsg(tr("কারণ বা কী কী কাগজ/সংশোধন লাগবে তা লিখুন। আবেদনকারী এটি দেখতে পাবেন।"));
       return;
     }
+    const open = data?.checklist.filter((c) => c.required && c.state !== "APPROVED").length ?? 0;
+    if (action === "approve" && open > 0 && !await adminConfirm({
+      title: pick("নথি যাচাই বাকি", "Documents still open"),
+      message: pick(`${n(open)}টি আবশ্যিক নথি এখনো গৃহীত হয়নি। তবু অনুমোদন দেবেন?`, `${n(open)} required documents are not accepted yet. Approve anyway?`),
+      confirmLabel: pick("অনুমোদন দিন", "Approve"), cancelLabel: pick("বাতিল", "Cancel"),
+    })) return;
     void post(
       `/api/admin/partner-verifications/${role}/${id}/decision`,
       { action, ...(note.trim() ? { note: note.trim() } : {}) },
@@ -276,10 +343,10 @@ export function PartnerApplicationDetail({ role, id, section, onUpdated }: {
     );
   };
 
-  const decideDoc = (docId: string, action: "approve" | "reject") => {
+  const decideDoc = (docId: string, action: "approve" | "reject" | "request_changes") => {
     const n = docNote[docId]?.trim();
-    if (action === "reject" && !n) {
-      setMsg(tr("ডকুমেন্ট বাতিলের কারণ লিখুন।"));
+    if ((action === "reject" || action === "request_changes") && !n) {
+      setMsg(pick("সংশোধনের কারণ বা নির্দেশনা লিখুন।", "Enter a reason or correction instructions."));
       return;
     }
     void post(`/api/admin/partner-documents/${docId}/decision`, { action, ...(n ? { note: n } : {}) });
@@ -294,6 +361,7 @@ export function PartnerApplicationDetail({ role, id, section, onUpdated }: {
     void post(`/api/admin/partner-verifications/${role}/${id}/tracks/${kind}/decision`, {
       action,
       ...(species ? { species } : {}),
+      ...(species && evidenceChecked[species] ? { evidenceReviewed: true } : {}),
       ...(n ? { note: n } : {}),
     });
   };
@@ -303,19 +371,41 @@ export function PartnerApplicationDetail({ role, id, section, onUpdated }: {
 
   const { row } = data;
   const b = BUCKET[row.bucket];
-  const sections = [
-    { id: "application", label: pick("আবেদন", "Application") },
-    { id: "practice", label: pick("কাজের ক্ষেত্র", "Practice") },
-    { id: "coverage", label: pick("সার্ভিস কভারেজ", "Service coverage") },
-    { id: "documents", label: pick("ডকুমেন্ট", "Documents") },
-    { id: "decision", label: pick("সিদ্ধান্ত", "Decision") },
+  const documentTypes = [
+    ...data.checklist,
+    ...Array.from(new Set(data.documents.filter(d => !data.checklist.some(c => c.type === d.type)).map(d => d.type)))
+      .map(type => ({ type, labelBn: TYPE_LABEL[type] ?? type, hintBn: "", required: false,
+        state: "PENDING_REVIEW" as DocState, count: data.documents.filter(d => d.type === type).length })),
   ];
-  const visible = (name: PartnerReviewSection) => !section || section === name;
-  const fieldClass = "block w-full rounded-lg border border-[var(--pd-admin-border)] bg-[var(--pd-admin-surface)] px-3 py-2 text-sm text-[var(--pd-admin-app-fg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pd-admin-primary)] disabled:opacity-60";
+  const unaccepted = data.checklist.filter((c) => c.required && c.state !== "APPROVED").length;
+  const requiredCount = data.checklist.filter((c) => c.required).length;
+  const navItems: ReviewNavItem[] = [
+    { view: "application", label: pick("আবেদনের তথ্য", "Application"), icon: ClipboardCheck },
+    ...(data.coverage ? [{ view: "coverage", label: pick("সার্ভিস কভারেজ", "Service coverage"), icon: MapPin,
+      mark: data.coverage.pending || !data.coverage.selectedIds.length ? "todo" as const : "done" as const }] : []),
+    ...(row.role === "DOCTOR" ? [
+      { view: "practice", label: pick("কাজের ক্ষেত্র", "Practice"), icon: Stethoscope },
+      { view: "locations", label: pick("হোম ভিজিটের অবস্থান", "Home visit locations"), icon: House },
+    ] : []),
+    { view: "documents", label: pick("ডকুমেন্ট", "Documents"), icon: FileCheck, mark: unaccepted ? "todo" : "done",
+      children: documentTypes.map((c) => ({ view: "documents/" + c.type, label: tr(c.labelBn), required: c.required,
+        mark: c.state === "MISSING" && !c.required ? "none" as const : REVIEW_MARK[c.state] })) },
+    { view: "decision", label: pick("সিদ্ধান্ত", "Decision"), icon: ShieldCheck, mark: row.bucket === "PENDING" || row.bucket === "CORRECTION" ? "todo" : "none" },
+  ];
+  const steps = navItems.flatMap((item) => [{ view: item.view, label: item.label }, ...(item.children ?? [])]);
+  const currentView = steps.some((step) => step.view === view) ? view : "application";
+  const shown = section ?? currentView.split("/")[0];
+  const documentType = section ? undefined : documentTypes.find((c) => c.type === currentView.split("/")[1]);
+  const visible = (name: PartnerReviewSection) => shown === name;
+  // Editors with unsaved input stay mounted on the full page while another section is open.
+  const mounted = (name: PartnerReviewSection) => !section || visible(name);
+  const openView = (target: string) => {
+    window.history.replaceState(window.history.state, "", "#" + target);
+    setView(target);
+    window.scrollTo({ top: 0 });
+  };
+  const fieldClass = adminInputClass();
   const muted = "text-sm text-[var(--pd-admin-muted)]";
-  const pending = data.checklist.filter((c) => c.state === "PENDING_REVIEW").length;
-  const missing = data.checklist.filter((c) => c.required && c.state === "MISSING").length;
-  const approved = data.checklist.filter((c) => c.state === "APPROVED").length;
   const noteField = (key: string, label: string) => (
     <label className="mt-3 block space-y-1 text-sm">
       <span className="font-medium">{label}</span>
@@ -326,7 +416,7 @@ export function PartnerApplicationDetail({ role, id, section, onUpdated }: {
   const actionButtons = (actions: Action[], run: (a: Action) => void) => (
     <div className="mt-3 flex flex-wrap gap-2">
       {actions.map((a) => <AdminActionButton key={a} disabled={busy}
-        variant={a === "approve" || a === "reactivate" ? "primary" : a === "reject" ? "danger" : "secondary"}
+        variant={a === "approve" || a === "reactivate" ? "success" : a === "reject" ? "danger" : a === "request_changes" || a === "suspend" ? "warning" : "secondary"}
         onClick={() => run(a)}>{tr(ACTION_LABEL[a])}</AdminActionButton>)}
     </div>
   );
@@ -341,7 +431,7 @@ export function PartnerApplicationDetail({ role, id, section, onUpdated }: {
       </div>)}
     </dl>
   );
-  const evidenceCards = (ids: string[] | undefined) => {
+  const evidenceCards = (ids: string[] | undefined, shared: string[] = []) => {
     const docs = (ids ?? []).map(docId => data.documents.find(d => d.id === docId)).filter(
       (d): d is Detail["documents"][number] => !!d,
     );
@@ -352,6 +442,7 @@ export function PartnerApplicationDetail({ role, id, section, onUpdated }: {
           <Preview fileId={d.fileId} mime={d.mimeType} name={d.originalName} />
           <p className="break-words text-sm font-medium">{tr(TYPE_LABEL[d.type] ?? d.type)}</p>
           <p className={"break-all " + muted}>{d.originalName}</p>
+          {shared.includes(d.id) && <p className={muted}>{pick("অন্য প্রজাতিতেও যুক্ত। এই প্রজাতির জন্য প্রযোজ্যতা যাচাই করুন।", "Also linked to another species. Verify relevance to this species.")}</p>}
           <AdminBadge variant={DOC_STATE[d.reviewStatus].variant}>{tr(DOC_STATE[d.reviewStatus].label)}</AdminBadge>
           {d.reviewNote && <p className={muted}>{d.reviewNote}</p>}
           {d.reviewStatus === "PENDING_REVIEW" && <>
@@ -367,54 +458,35 @@ export function PartnerApplicationDetail({ role, id, section, onUpdated }: {
         </div>)}</div>}
     </div>;
   };
-  const trackDecision = (kind: string, status: string, species?: string) => <>
+  const trackDecision = (kind: string, status: string, species?: string, awaitingResubmission = false, verifyEvidence = false) => <>
     {noteField(species ?? kind, pick("সিদ্ধান্তের কারণ বা সংশোধনের নির্দেশনা", "Decision reason or correction instructions"))}
-    <div className="mt-3 flex flex-wrap gap-2">{trackActions(status).map(action =>
-      <AdminActionButton key={action} disabled={busy} variant={action === "approve" || action === "reactivate" ? "primary" : action === "reject" ? "danger" : "secondary"}
+    {species && verifyEvidence && (status === "PENDING_VERIFICATION" || status === "SUSPENDED") && <label className="mt-3 flex items-start gap-2 text-sm">
+      <input type="checkbox" checked={!!evidenceChecked[species]} disabled={busy}
+        onChange={e => setEvidenceChecked(m => ({ ...m, [species]: e.target.checked }))} />
+      {pick("এই প্রজাতির জন্য প্রমাণপত্রের প্রযোজ্যতা যাচাই করেছি", "I verified the evidence for this species")}
+    </label>}
+    <div className="mt-3 flex flex-wrap gap-2">{(species && status === "ACTIVE" ? ["request_changes" as Action, ...trackActions(status)] : trackActions(status).filter(action => !awaitingResubmission || action !== "approve")).map(action =>
+      <AdminActionButton key={action} disabled={busy || (!!species && verifyEvidence && (action === "approve" || action === "reactivate") && !evidenceChecked[species])} variant={action === "approve" || action === "reactivate" ? "success" : action === "reject" ? "danger" : action === "request_changes" || action === "suspend" ? "warning" : "secondary"}
         onClick={() => decideTrack(kind, action, species)}>
-        {action === "request_changes" ? pick("সংশোধন ও পুনরায় জমার অনুরোধ", "Request changes and resubmission") : tr(ACTION_LABEL[action])}
+        {action === "request_changes" ? (status === "ACTIVE" && species
+          ? pick("প্রমাণপত্র পুনরায় যাচাই চান", "Request evidence re-verification")
+          : pick("সংশোধন ও পুনরায় জমার অনুরোধ", "Request changes and resubmission")) : tr(ACTION_LABEL[action])}
       </AdminActionButton>)}</div>
   </>;
-  return <div className="w-full min-w-0 space-y-5" lang={lang}>
-    {!section && <>
-    <AdminPageHeader className="mb-0" title={pick("আবেদন যাচাই", "Application review")}
-      description={pick("পরিচয়, পেশাগত যোগ্যতা ও সেবার তথ্য যাচাই করুন।", "Review identity, credentials and service information.")}
-      actions={<AdminBadge variant={b.variant}>{tr(b.label)}</AdminBadge>} />
-    <section className="rounded-xl border border-[var(--pd-admin-border)] bg-[var(--pd-admin-surface)] p-4 shadow-sm sm:p-6">
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex min-w-0 items-center gap-4">
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[var(--pd-admin-primary-soft)] text-[var(--pd-admin-primary)]">
-            <UserRound size={30} aria-hidden />
-          </div>
-          <div className="min-w-0">
-            <h2 className="break-words text-xl font-semibold">{row.name}</h2>
-            <p className={muted}>{tr(ROLE_LABEL[row.role])}</p>
-          </div>
-        </div>
-        <div className="min-w-0 space-y-1 break-words">
-          <p className={muted}>{pick("যোগাযোগ", "Contact")}</p>
-          <p>{row.email || "—"}{row.phone ? " · " + row.phone : ""}</p>
-        </div>
-        <div><p className={muted}>{pick("আবেদনের সময়", "Submitted")}</p>
-          <p className="font-medium">{new Date(row.submittedAt).toLocaleString(lang === "bn" ? "bn-BD" : "en-GB")}</p>
-        </div>
-      </div>
-    </section>
-    <div className="grid gap-3 sm:grid-cols-3">
-      {[
-        [pick("গৃহীত নথির ধরন", "Approved document types"), approved],
-        [pick("যাচাই বাকি", "Awaiting review"), pending],
-        [pick("বাধ্যতামূলক নথি অনুপস্থিত", "Required types missing"), missing],
-      ].map(([label, value]) => <div key={String(label)} className={itemClass}>
-        <p className={muted}>{label}</p><p className="mt-1 text-2xl font-semibold">{n(Number(value))}</p>
-      </div>)}
-    </div>
-    <nav aria-label={pick("আবেদনের বিভাগ", "Review sections")}
-      className="flex flex-wrap gap-2 border-b border-[var(--pd-admin-border)] pb-3">
-      {sections.map((s) => <a key={s.id} href={"#" + s.id}
-        className="rounded-lg border border-[var(--pd-admin-border)] bg-[var(--pd-admin-surface)] px-4 py-2 text-sm font-medium hover:underline">{s.label}</a>)}
-    </nav></>}
-    {visible("coverage") && data.coverage && <div id="coverage" className="scroll-mt-24"><AdminFormSection
+  const nextPending = documentTypes.find((c) => c.type !== documentType?.type && c.state === "PENDING_REVIEW");
+  const reviewed = <>
+    {mounted("application") && <div id="application" hidden={!visible("application")} className={adminSectionScrollClass}>
+      <AdminFormSection title={<span className="flex items-center gap-2"><ClipboardCheck size={19} />{tr("আবেদনের তথ্য")}</span>}
+        description={tr("আবেদনকারীর দেওয়া পেশাগত তথ্য")}>
+        {role === "DOCTOR" && <AdminActionButton href={`/admin/doctors/${id}/edit`} variant="secondary">
+          {pick("প্রোফাইল ও ফি সম্পাদনা", "Edit profile and fees")}</AdminActionButton>}
+        {(role === "AI_TECHNICIAN" || role === "HEALTH_WORKER") && <OtherPartnerEditors role={role} id={id} onSaved={load} />}
+        <PartnerProfileDetailsEditor userId={row.userId} onSaved={load} />
+        {row.details.length ? facts(row.details.map((d) => [tr(d.label), d.value]))
+          : <p className={muted}>{pick("পেশাগত তথ্য নেই।", "No professional details provided.")}</p>}
+      </AdminFormSection>
+    </div>}
+    {mounted("coverage") && data.coverage && <div id="coverage" hidden={!visible("coverage")} className={adminSectionScrollClass}><AdminFormSection
       title={pick("সার্ভিস কভারেজ", "Service coverage")}
       description={pick("অনুমোদিত এলাকা এবং পরিবর্তনের আবেদন যাচাই করুন।", "Review current coverage and requested changes.")}>
       {[
@@ -446,18 +518,7 @@ export function PartnerApplicationDetail({ role, id, section, onUpdated }: {
         })}
       </>}
     </AdminFormSection></div>}
-    {visible("application") && <div id="application" className="scroll-mt-24">
-      <AdminFormSection title={<span className="flex items-center gap-2"><ClipboardCheck size={19} />{tr("আবেদনের তথ্য")}</span>}
-        description={tr("আবেদনকারীর দেওয়া পেশাগত তথ্য")}>
-        {role === "DOCTOR" && <AdminActionButton href={`/admin/doctors/${id}/edit`} variant="secondary">
-          {pick("প্রোফাইল ও ফি সম্পাদনা", "Edit profile and fees")}</AdminActionButton>}
-        {(role === "AI_TECHNICIAN" || role === "HEALTH_WORKER") && <OtherPartnerEditors role={role} id={id} onSaved={load} />}
-        <PartnerProfileDetailsEditor userId={row.userId} onSaved={load} />
-        {row.details.length ? facts(row.details.map((d) => [tr(d.label), d.value]))
-          : <p className={muted}>{pick("পেশাগত তথ্য নেই।", "No professional details provided.")}</p>}
-      </AdminFormSection>
-    </div>}
-    {(visible("practice") || visible("locations")) && <div id="practice" className="scroll-mt-24 space-y-5">
+    {(section || role === "DOCTOR") && (visible("practice") || visible("locations")) && <div id="practice" className={adminSectionScrollClass + " space-y-5"}>
       {visible("locations") && role === "DOCTOR" && <AdminFormSection
         title={<span className="flex items-center gap-2"><MapPin size={19} />{tr("হোম ভিজিটের সেবা-লোকেশন")}</span>}
         description={tr("স্থানাঙ্ক ব্যক্তিগত। অবস্থান ও ব্যাসার্ধ যাচাই করে সিদ্ধান্ত দিন।")}>
@@ -493,7 +554,7 @@ export function PartnerApplicationDetail({ role, id, section, onUpdated }: {
           ? <PracticeDisclosure key={t.kind} id="practice-pets" title={tr(TRACK_LABEL.PET)}
               badge={<span className={muted}>{pick("প্রজাতিভিত্তিক", "By species")} · {n(Object.keys(t.petReviews ?? {}).length)}</span>}>
             {Object.entries(t.petReviews ?? {}).map(([species, r]) => <PracticeDisclosure key={species}
-              id={"pet-species-" + species} title={tr(PET_SPECIES_LABEL[species] ?? species)}
+              id={"pet-species-" + species} title={speciesTitle(species)}
               badge={<AdminBadge variant={TRACK_STATUS[r.status]?.variant ?? "neutral"}>{r.status === "PENDING_VERIFICATION" && r.reviewNote ? pick("সংশোধন চাওয়া হয়েছে", "Changes requested") : tr(TRACK_STATUS[r.status]?.label ?? r.status)}</AdminBadge>}>
             {facts([[tr("প্র্যাকটিসের নাম"), r.practiceName], [tr("ধরন"), r.practiceType ? tr(PRACTICE_TYPE[r.practiceType] ?? r.practiceType) : null],
               [tr("ঠিকানা"), r.practiceAddress], [tr("লাইসেন্স"), r.practiceLicenseNo],
@@ -502,7 +563,8 @@ export function PartnerApplicationDetail({ role, id, section, onUpdated }: {
               [tr("সিদ্ধান্তের মন্তব্য"), r.reviewNote]])}
             <DoctorPracticeEditor key={species + ":" + (r.submittedAt ?? "")} doctorId={id} kind="PET" species={species}
               initial={r} documents={data.documents} onSaved={load} />
-            {evidenceCards(r.evidenceDocumentIds)}
+            {evidenceCards(r.evidenceDocumentIds, (r.evidenceDocumentIds ?? []).filter(docId =>
+              Object.entries(t.petReviews ?? {}).some(([other, review]) => other !== species && review.evidenceDocumentIds?.includes(docId))))}
             {r.legacy && <p className={"mt-3 " + muted}>{tr("পুরোনো যৌথ আবেদন থেকে এসেছে। প্রজাতির প্রমাণ যাচাই করুন।")}</p>}
             {!!r.history?.length && <details className={"mt-3 " + muted}><summary className="cursor-pointer">{tr("সিদ্ধান্তের ইতিহাস")}</summary>
               <ul className="space-y-1">{r.history.map((event, index) => <li key={event.at + index}>
@@ -510,7 +572,9 @@ export function PartnerApplicationDetail({ role, id, section, onUpdated }: {
                 {event.reviewerId ? " · " + event.reviewerId : ""}{event.note ? " · " + event.note : ""}
               </li>)}</ul>
             </details>}
-            {trackDecision("PET", r.status, species)}
+            {trackDecision("PET", r.status, species, r.status === "PENDING_VERIFICATION" && !!r.reviewNote,
+              !!r.history?.some(event => event.action === "request_changes") || (r.evidenceDocumentIds ?? []).some(docId =>
+                Object.entries(t.petReviews ?? {}).some(([other, review]) => other !== species && review.evidenceDocumentIds?.includes(docId))))}
           </PracticeDisclosure>)}
             {!Object.keys(t.petReviews ?? {}).length && <p className={muted}>{pick("কোনো প্রজাতির আবেদন নেই।", "No species applications.")}</p>}
           </PracticeDisclosure>
@@ -522,47 +586,59 @@ export function PartnerApplicationDetail({ role, id, section, onUpdated }: {
             {evidenceCards(data.documents.filter(d => ["BVC_CERTIFICATE", "DEGREE_CERTIFICATE", "EXPERIENCE_PROOF"].includes(d.type)).map(d => d.id))}
             {trackDecision(t.kind, t.status)}
           </PracticeDisclosure>)}</div>
-        <AddDoctorPractice doctorId={id} tracks={data.tracks} documents={data.documents} onSaved={load} />
+        <AddDoctorPractice doctorId={id} tracks={data.tracks} speciesOptions={data.petSpeciesOptions ?? []} documents={data.documents} onSaved={load} />
         {data.tracks.some((t) => t.kind === "PET" && !Object.keys(t.petReviews ?? {}).length) &&
           <p className={muted}>{tr("কোনো প্রজাতির আবেদন নেই।")}</p>}
       </AdminFormSection>}
-      {((section === "practice" && !data.tracks.length) || (section === "locations" && !data.serviceBases?.length) ||
-        (!section && !data.tracks.length && !data.serviceBases?.length)) && <AdminFormSection
-        title={section === "locations" ? pick("হোম ভিজিটের অবস্থান", "Home visit locations") : pick("কাজের ক্ষেত্র", "Practice areas")}>
+      {((visible("practice") && !data.tracks.length) || (visible("locations") && !data.serviceBases?.length)) && <AdminFormSection
+        title={visible("locations") ? pick("হোম ভিজিটের অবস্থান", "Home visit locations") : pick("কাজের ক্ষেত্র", "Practice areas")}>
         <p className={muted}>{pick("কাজের ক্ষেত্র বা হোম ভিজিট লোকেশন জমা হয়নি।", "No practice areas or home visit locations submitted.")}</p>
       </AdminFormSection>}
     </div>}
-    {visible("documents") && <div id="documents" className="scroll-mt-24 space-y-5">
-      <PartnerDocumentUpload role={role} id={id} types={data.checklist} onUploaded={load} />
+    {visible("documents") && documentType && <PartnerDocumentReview key={documentType.type}
+      title={tr(documentType.labelBn)} hint={documentType.hintBn ? tr(documentType.hintBn) : ""} required={documentType.required}
+      documents={data.documents.filter(d => d.type === documentType.type)} busy={busy} allowReupload={role === "DOCTOR"}
+      notes={docNote} onNote={(docId, value) => setDocNote(m => ({ ...m, [docId]: value }))} onDecision={decideDoc}
+      onNextPending={nextPending ? () => openView("documents/" + nextPending.type) : null}
+      upload={data.checklist.some(c => c.type === documentType.type)
+        ? <PartnerDocumentUpload role={role} id={id} types={data.checklist} fixedType={documentType.type} onUploaded={load} /> : null} />}
+    {visible("documents") && !documentType && <div id="documents" className={adminSectionScrollClass + " space-y-5"}>
+      {!section && <AdminCard flush title={pick("সব নথি", "All documents")}
+        subtitle={pick("যাচাই করতে নথির নামে চাপুন। * চিহ্নিতগুলো আবশ্যিক।", "Choose a document to review it. * Required.")}>
+        <ul className="divide-y divide-[var(--pd-admin-border)]">{documentTypes.map((c) => <li key={c.type}>
+          <button type="button" onClick={() => openView("documents/" + c.type)}
+            className="flex w-full items-center gap-3 px-5 py-3.5 text-start text-sm hover:bg-[var(--pd-admin-app-bg)] focus-visible:outline-2 focus-visible:outline-[#ff6c2f]">
+            <FileCheck className="size-4 shrink-0 text-[var(--pd-admin-muted)]" aria-hidden />
+            <span className="min-w-0 flex-1 break-words font-medium text-[var(--pd-admin-app-fg)]">{tr(c.labelBn)}{c.required ? <span className="text-red-600"> *</span> : null}</span>
+            <AdminBadge variant={c.state === "MISSING" && !c.required ? "neutral" : DOC_STATE[c.state].variant}>{tr(DOC_STATE[c.state].label)}{c.count > 1 ? " (" + n(c.count) + ")" : ""}</AdminBadge>
+            <ChevronRight className="size-4 shrink-0 text-[var(--pd-admin-muted)]" aria-hidden />
+          </button></li>)}</ul>
+      </AdminCard>}
+      {section && <><PartnerDocumentUpload role={role} id={id} types={data.checklist} onUploaded={load} />
       <AdminFormSection title={<span className="flex items-center gap-2"><FileCheck size={19} />{tr("ডকুমেন্ট চেকলিস্ট")}</span>}
-        description={tr("* চিহ্নিতগুলো বাধ্যতামূলক")}>
-        <ul className="divide-y divide-[var(--pd-admin-border)]">{data.checklist.map((c) => <li key={c.type}
-          className="flex flex-wrap items-center justify-between gap-3 py-3">
-          <div><p className="font-medium">{tr(c.labelBn)}{c.required ? " *" : ""}</p><p className={muted}>{tr(c.hintBn)}</p></div>
-          <AdminBadge variant={DOC_STATE[c.state].variant}>{tr(DOC_STATE[c.state].label)}{c.count > 1 ? " (" + n(c.count) + ")" : ""}</AdminBadge>
-        </li>)}</ul>
-      </AdminFormSection>
-      <AdminFormSection title={<span className="flex items-center gap-2"><FileText size={19} />{tr("জমা দেওয়া ডকুমেন্ট")}</span>}
-        description={pick("মোট " + n(data.documents.length) + "টি", "Total " + n(data.documents.length))}>
-        {!data.documents.length ? <p className={muted}>{tr("এখনো কোনো ডকুমেন্ট জমা হয়নি।")}</p> :
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{data.documents.map((d) => <div key={d.id} className={itemClass + " space-y-3"}>
-            <Preview fileId={d.fileId} mime={d.mimeType} name={d.originalName} />
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-semibold">{tr(TYPE_LABEL[d.type] ?? d.type)}</h3>
-              <AdminBadge variant={DOC_STATE[d.reviewStatus].variant}>{tr(DOC_STATE[d.reviewStatus].label)}</AdminBadge>
-            </div>
-            <p className={"break-words " + muted}>{d.originalName} · {new Date(d.createdAt).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB")}</p>
-            {d.reviewNote && <p className={muted}>{d.reviewNote}</p>}
-            <label className="block space-y-1 text-sm"><span className="font-medium">{tr("বাতিলের কারণ (বাতিল করলে বাধ্যতামূলক)")}</span>
-              <input className={fieldClass} value={docNote[d.id] ?? ""} disabled={busy}
-                onChange={(e) => setDocNote((m) => ({ ...m, [d.id]: e.target.value }))} />
-            </label>
-            <div className="flex flex-wrap gap-2">
-              <AdminActionButton disabled={busy} onClick={() => decideDoc(d.id, "approve")}>{tr("গ্রহণ")}</AdminActionButton>
-              <AdminActionButton variant="danger" disabled={busy} onClick={() => decideDoc(d.id, "reject")}>{tr("প্রত্যাখ্যান")}</AdminActionButton>
-            </div>
-          </div>)}</div>}
-      </AdminFormSection>
+        description={pick("বিস্তারিত দেখতে প্রতিটি সারি খুলুন। * চিহ্নিতগুলো বাধ্যতামূলক।", "Expand a row to review its documents. * Required.")}>
+        <div className="divide-y divide-[var(--pd-admin-border)] overflow-hidden rounded-lg border border-[var(--pd-admin-border)]">
+          {documentTypes.map((c, index) => {
+            const documents = data.documents.filter(d => d.type === c.type);
+            return <details key={c.type} className="group">
+              <summary className="flex cursor-pointer list-none flex-wrap items-center gap-3 px-3 py-3 focus-visible:outline-2 focus-visible:outline-[var(--pd-admin-primary)] sm:px-4 [&::-webkit-details-marker]:hidden">
+                <span className="min-w-7 text-sm tabular-nums text-[var(--pd-admin-muted)]">{n(index + 1)}.</span>
+                <span className="min-w-0 flex-1 basis-36 break-words text-sm font-semibold">{tr(c.labelBn)}{c.required ? " *" : ""}</span>
+                <AdminBadge variant={DOC_STATE[c.state].variant}>{tr(DOC_STATE[c.state].label)}{c.count > 1 ? " (" + n(c.count) + ")" : ""}</AdminBadge>
+                <ChevronDown size={18} className="shrink-0 text-[var(--pd-admin-muted)] group-open:rotate-180" aria-hidden />
+              </summary>
+              <div className="space-y-3 border-t border-[var(--pd-admin-border)] bg-[var(--pd-admin-app-bg)] p-3 sm:p-4">
+                {c.hintBn && <p className={muted}>{tr(c.hintBn)}</p>}
+                {!documents.length && <p className={muted}>{pick("এই ধরনের কোনো নথি জমা হয়নি।", "No documents submitted for this type.")}</p>}
+                {documents.map((d, documentIndex) => <DocumentReviewRow key={d.id} document={d}
+                  number={documentIndex + 1} busy={busy} allowReupload={role === "DOCTOR"} note={docNote[d.id] ?? ""}
+                  onNote={value => setDocNote(m => ({ ...m, [d.id]: value }))}
+                  onDecision={action => decideDoc(d.id, action)} />)}
+              </div>
+            </details>;
+          })}
+        </div>
+      </AdminFormSection></>}
       {!!data.legacyDocuments.length && <AdminFormSection title={tr("আগের আবেদন প্রক্রিয়ার ডকুমেন্ট")}
         description={tr("এআই টেকনিশিয়ানের আগের আবেদন থেকে (শুধু দেখার জন্য)")}>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{data.legacyDocuments.map((d) => <div key={d.id} className={itemClass + " space-y-2"}>
@@ -571,18 +647,114 @@ export function PartnerApplicationDetail({ role, id, section, onUpdated }: {
         </div>)}</div>
       </AdminFormSection>}
     </div>}
-    {visible("decision") && <div id="decision" className="scroll-mt-24">
-      <AdminFormSection title={<span className="flex items-center gap-2"><ShieldCheck size={19} />{tr("সিদ্ধান্ত")}</span>}
-        description={pick("সংশোধন বা প্রত্যাখ্যানের কারণ আবেদনকারী দেখতে পাবেন।", "The applicant can see reasons for changes or rejection.")}>
+  </>;
+  const decision = <>
+    {visible("decision") && <div id="decision" className={adminSectionScrollClass + " space-y-5"}>
+      {!section && <AdminCard flush title={pick("আবশ্যিক নথির অবস্থা", "Required documents")}
+        subtitle={pick(`${n(requiredCount)}টির মধ্যে ${n(requiredCount - unaccepted)}টি গৃহীত`, `${n(requiredCount - unaccepted)} of ${n(requiredCount)} accepted`)}>
+        <ul className="divide-y divide-[var(--pd-admin-border)]">{data.checklist.filter(c => c.required).map(c => <li key={c.type}
+          className="flex flex-wrap items-center gap-3 px-5 py-3 text-sm">
+          <span className="min-w-0 flex-1 break-words font-medium text-[var(--pd-admin-app-fg)]">{tr(c.labelBn)}</span>
+          <AdminBadge variant={DOC_STATE[c.state].variant}>{tr(DOC_STATE[c.state].label)}</AdminBadge>
+          {c.state !== "APPROVED" && <AdminActionButton variant="secondary" onClick={() => openView("documents/" + c.type)}>{pick("খুলুন", "Open")}</AdminActionButton>}
+        </li>)}</ul>
+      </AdminCard>}
+      <AdminFormSection title={<span className="flex items-center gap-2"><ShieldCheck size={19} />{role === "DOCTOR" ? pick("পেশাগত অনুমোদন", "Professional approval") : tr("সিদ্ধান্ত")}</span>}
+        description={role === "DOCTOR"
+          ? pick("আবশ্যিক নথি যাচাই করে এখানে পেশাগত অনুমোদন দিন। সংশোধন চাইলে কারণ লিখুন।", "Review required documents, then approve the professional profile here. Add a reason to request changes.")
+          : pick("সংশোধন বা প্রত্যাখ্যানের কারণ আবেদনকারী দেখতে পাবেন।", "The applicant can see reasons for changes or rejection.")}>
+        {role === "DOCTOR" && row.bucket !== "ACTIVE" && <>
+          <AdminBadge variant={b.variant}>{tr(b.label)}</AdminBadge>
+          {data.checklist.some(c => c.required && c.state !== "APPROVED") && <p className="text-sm text-[var(--pd-admin-muted)]">
+            {pick("অনুমোদনের আগে সব আবশ্যিক নথি গ্রহণ করতে হবে।", "All required documents must be accepted before approval.")}
+          </p>}
+          {section && <AdminActionButton href={`/admin/doctors/${encodeURIComponent(id)}?section=documents`} variant="secondary">
+            {pick("নথি যাচাই করুন", "Review documents")}
+          </AdminActionButton>}
+        </>}
         {row.reviewNote && <p className={muted}>{tr("সর্বশেষ মন্তব্য:")} {row.reviewNote}</p>}
         <label className="block space-y-2 text-sm"><span className="font-medium">{pick("সিদ্ধান্তের মন্তব্য", "Decision note")}</span>
           <textarea className={fieldClass} rows={4} maxLength={1000} value={note} disabled={busy}
             onChange={(e) => setNote(e.target.value)}
             placeholder={pick("প্রয়োজনীয় সংশোধন বা কারণ লিখুন", "Enter required changes or a reason")} />
         </label>
-        {actionButtons(actionsFor(row.bucket), (a) => void decide(a))}
+        {role === "DOCTOR" && actionsFor(row.bucket).includes("approve") ? <>
+          <AdminActionButton variant="success" disabled={busy || data.checklist.some(c => c.required && c.state !== "APPROVED")} onClick={() => decide("approve")}>
+            {pick("পেশাগত অনুমোদন দিন", "Approve professional profile")}
+          </AdminActionButton>
+          {actionButtons(actionsFor(row.bucket).filter(a => a !== "approve"), (a) => void decide(a))}
+        </> : actionButtons(actionsFor(row.bucket), (a) => void decide(a))}
       </AdminFormSection>
     </div>}
+  </>;
+  const notices = (msg || success) && <AdminToastNotice message={msg || pick("সিদ্ধান্ত সংরক্ষিত হয়েছে।", "Decision saved.")}
+    kind={msg ? "error" : "success"} onDismiss={() => { setMsg(null); setSuccess(false); }} />;
+
+  if (!section) {
+    const at = steps.findIndex((step) => step.view === currentView);
+    const previous = steps[at - 1];
+    const next = steps[at + 1];
+    const profileHref = row.role === "DOCTOR" ? `/admin/doctors/${id}` : row.role === "AI_TECHNICIAN" ? `/admin/ai-technicians/${id}` : null;
+    return <div className="w-full min-w-0 space-y-5" lang={lang}>
+      <AdminPageHeader title={pick("আবেদন যাচাই", "Application review")}
+        description={pick("পরিচয়, পেশাগত যোগ্যতা ও সেবার তথ্য যাচাই করুন।", "Review identity, credentials and service information.")}
+        actions={profileHref ? <AdminActionButton href={profileHref} variant="secondary">
+          <UserRound className="size-4" aria-hidden />{pick("প্রোফাইল দেখুন", "View profile")}
+        </AdminActionButton> : null} />
+
+      <AdminCard>
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+          <TechnicianAvatar name={row.name} size="lg" />
+          <div className="min-w-0 flex-1 space-y-2">
+            <h2 className="break-words text-xl font-semibold text-[var(--pd-admin-app-fg)]">{row.name}</h2>
+            <p className={"break-words " + muted}>{[row.phone, row.email].filter(Boolean).join(" · ") || "—"}</p>
+            <div className="flex flex-wrap gap-2">
+              <AdminBadge variant={b.variant}>{tr(b.label)}</AdminBadge>
+              <AdminBadge>{tr(ROLE_LABEL[row.role])}</AdminBadge>
+            </div>
+          </div>
+          <dl className="text-sm sm:text-end">
+            <dt className={muted}>{pick("আবেদনের সময়", "Submitted")}</dt>
+            <dd className="mt-1 font-medium text-[var(--pd-admin-app-fg)]">{technicianDate(row.submittedAt, lang)}</dd>
+          </dl>
+        </div>
+      </AdminCard>
+
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[17rem_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-5 lg:sticky lg:top-[calc(var(--bs-topbar-height)+0.5rem)] lg:max-h-[calc(100vh-var(--bs-topbar-height)-1rem)] lg:overflow-y-auto" style={{ scrollbarWidth: "thin" }}>
+          <PartnerReviewNav items={navItems} view={currentView} onView={openView} />
+          <AdminCard>
+            <div className="space-y-2 text-sm">
+              <p className="flex justify-between gap-3">
+                <span className={muted}>{pick("আবশ্যিক নথি গৃহীত", "Required documents accepted")}</span>
+                <span className="font-semibold text-[var(--pd-admin-app-fg)]">{n(requiredCount - unaccepted)}/{n(requiredCount)}</span>
+              </p>
+              <div className="h-2 overflow-hidden rounded-full bg-[var(--pd-admin-border)]" aria-hidden>
+                <div className="h-full rounded-full bg-[#ff6c2f]" style={{ width: `${requiredCount ? ((requiredCount - unaccepted) / requiredCount) * 100 : 100}%` }} />
+              </div>
+            </div>
+          </AdminCard>
+        </div>
+        <div className="min-w-0 space-y-5">
+          {reviewed}
+          {decision}
+          <div className="flex items-center justify-between gap-3">
+            {previous ? <AdminActionButton variant="secondary" onClick={() => openView(previous.view)}>
+              <ChevronLeft className="size-4 shrink-0" aria-hidden />{previous.label}
+            </AdminActionButton> : <span />}
+            {next ? <AdminActionButton variant="secondary" onClick={() => openView(next.view)}>
+              {next.label}<ChevronRight className="size-4 shrink-0" aria-hidden />
+            </AdminActionButton> : null}
+          </div>
+        </div>
+      </div>
+      {notices}
+    </div>;
+  }
+
+  return <div className="w-full min-w-0 space-y-5" lang={lang}>
+    {reviewed}
+    {decision}
     {section === "activity" && <AdminFormSection title={pick("সংরক্ষিত যাচাইয়ের ইতিহাস", "Recorded review history")}>
       {row.reviewedAt && <p className="text-sm">
         {pick("সর্বশেষ আবেদন যাচাই", "Last application review")} · {new Date(row.reviewedAt).toLocaleString(lang === "bn" ? "bn-BD" : "en-GB")}
@@ -590,14 +762,13 @@ export function PartnerApplicationDetail({ role, id, section, onUpdated }: {
       {row.reviewNote && <p className={"mt-2 " + muted}>{row.reviewNote}</p>}
       {data.tracks.flatMap((track) => Object.entries(track.petReviews ?? {}).flatMap(([species, review]) =>
         (review.history ?? []).map((event, index) => <div key={species + event.at + index} className="border-b border-[var(--pd-admin-border)] py-3 text-sm">
-          <p className="font-medium">{tr(PET_SPECIES_LABEL[species] ?? species)} · {tr(ACTION_LABEL[event.action])}</p>
+          <p className="font-medium">{speciesTitle(species)} · {tr(ACTION_LABEL[event.action])}</p>
           <p className={muted}>{new Date(event.at).toLocaleString(lang === "bn" ? "bn-BD" : "en-GB")}</p>
           {event.note && <p className={muted}>{event.note}</p>}
         </div>)))}
       {!row.reviewedAt && !data.tracks.some((track) => Object.values(track.petReviews ?? {}).some((review) => !!review.history?.length)) &&
         <p className={muted}>{pick("সংরক্ষিত যাচাইয়ের ইতিহাস নেই।", "No recorded review history available.")}</p>}
     </AdminFormSection>}
-    {(msg || success) && <AdminToastNotice message={msg || pick("সিদ্ধান্ত সংরক্ষিত হয়েছে।", "Decision saved.")}
-      kind={msg ? "error" : "success"} onDismiss={() => { setMsg(null); setSuccess(false); }} />}
+    {notices}
   </div>;
 }

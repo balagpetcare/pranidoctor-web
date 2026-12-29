@@ -1,21 +1,36 @@
 "use client";
 
+import { Flag, PencilLine, RefreshCw, Users } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 
 import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
-import { AdminBadge } from "@/components/admin-ui/AdminBadge";
+import { AdminActionModal, AdminField } from "@/components/admin-ui/AdminActionModal";
+import { AdminBadge, type AdminBadgeVariant } from "@/components/admin-ui/AdminBadge";
+import { AdminCard } from "@/components/admin-ui/AdminCard";
 import { AdminEmptyState } from "@/components/admin-ui/AdminEmptyState";
 import { AdminErrorState } from "@/components/admin-ui/AdminErrorState";
-import { AdminFormSection } from "@/components/admin-ui/AdminFormSection";
 import { AdminLoadingState } from "@/components/admin-ui/AdminLoadingState";
 import { AdminPageHeader } from "@/components/admin-ui/AdminPageHeader";
+import { AdminPagination } from "@/components/admin-ui/AdminPagination";
+import { AdminIconButton, AdminRowActions } from "@/components/admin-ui/AdminRowActions";
 import { AdminTable } from "@/components/admin-ui/AdminTable";
+import { adminInputClass } from "@/components/admin-ui/form-styles";
+import { adminErrorText } from "@/lib/admin/admin-error-text";
 import { adminFetch } from "@/lib/admin/admin-fetch";
 import { readAdminJson } from "@/lib/admin/read-admin-json";
-import { cn } from "@/lib/cn";
+import { adminToast } from "@/lib/admin/toast";
+import { useAdminI18n } from "@/lib/admin-i18n/AdminLanguageProvider";
 
-const PAGE_SIZE = 25;
+import {
+  sumCounts,
+  TECHNICIAN_PAGE_SIZES,
+  technicianDate,
+  technicianLinkClass,
+  TechnicianTabs,
+  useAdminList,
+  useStatusCounts,
+} from "./technician-ui";
 
 type ComplaintStatus = "OPEN" | "UNDER_REVIEW" | "RESOLVED" | "REJECTED";
 
@@ -32,329 +47,219 @@ type ComplaintRow = {
   updatedAt: string;
 };
 
-function statusBn(s: ComplaintStatus): string {
-  switch (s) {
-    case "OPEN":
-      return "খোলা";
-    case "UNDER_REVIEW":
-      return "পর্যালোচনাধীন";
-    case "RESOLVED":
-      return "নিষ্পত্তি";
-    case "REJECTED":
-      return "প্রত্যাখ্যান";
-    default:
-      return s;
-  }
-}
+type ListData = { complaints: ComplaintRow[]; pagination: { total: number } };
 
-function statusBadgeVariant(
-  s: ComplaintStatus,
-): "warning" | "info" | "success" | "danger" | "default" {
-  switch (s) {
-    case "OPEN":
-      return "warning";
-    case "UNDER_REVIEW":
-      return "info";
-    case "RESOLVED":
-      return "success";
-    case "REJECTED":
-      return "danger";
-    default:
-      return "default";
-  }
-}
+const STATUSES = ["OPEN", "UNDER_REVIEW", "RESOLVED", "REJECTED"] as const;
 
-const FILTER_TABS: { key: string; label: string; status?: ComplaintStatus }[] = [
-  { key: "all", label: "সব" },
-  { key: "open", label: "খোলা", status: "OPEN" },
-  { key: "under", label: "পর্যালোচনা", status: "UNDER_REVIEW" },
-  { key: "resolved", label: "নিষ্পত্তি", status: "RESOLVED" },
-  { key: "rejected", label: "প্রত্যাখ্যান", status: "REJECTED" },
-];
+const STATUS: Record<ComplaintStatus, { bn: string; en: string; variant: AdminBadgeVariant }> = {
+  OPEN: { bn: "নতুন", en: "Open", variant: "warning" },
+  UNDER_REVIEW: { bn: "পর্যালোচনাধীন", en: "Under review", variant: "info" },
+  RESOLVED: { bn: "নিষ্পত্তি হয়েছে", en: "Resolved", variant: "success" },
+  REJECTED: { bn: "প্রত্যাখ্যাত", en: "Rejected", variant: "danger" },
+};
 
-function inputClassName(): string {
-  return cn(
-    "mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm",
-    "outline-none ring-emerald-600 focus:border-emerald-600 focus:ring-2",
-    "dark:border-zinc-600 dark:bg-zinc-950 dark:text-zinc-100",
-  );
-}
-
-function ComplaintDetailForm({
-  row,
-  saving,
-  onSave,
-}: {
-  row: ComplaintRow;
-  saving: boolean;
-  onSave: (status: ComplaintStatus, adminNote: string) => Promise<void>;
-}) {
-  const [editStatus, setEditStatus] = useState<ComplaintStatus>(row.status);
-  const [editNote, setEditNote] = useState(row.adminNote ?? "");
-
-  return (
-    <AdminFormSection title="নির্বাচিত অভিযোগ" description="অবস্থা ও অ্যাডমিন নোট আপডেট করুন।">
-      <div className="space-y-3 text-sm">
-        <p className="whitespace-pre-wrap rounded-lg bg-zinc-50 p-3 text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100">
-          {row.message}
-        </p>
-        {row.aiServiceRequestId ? (
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            অনুরোধ আইডি:{" "}
-            <code className="rounded bg-zinc-200 px-1 py-0.5 dark:bg-zinc-800">{row.aiServiceRequestId}</code>
-          </p>
-        ) : null}
-        <label className="block">
-          <span className="font-medium text-zinc-800 dark:text-zinc-100">নতুন অবস্থা</span>
-          <select
-            className={inputClassName()}
-            value={editStatus}
-            onChange={(e) => setEditStatus(e.target.value as ComplaintStatus)}
-            disabled={saving}
-          >
-            {(["OPEN", "UNDER_REVIEW", "RESOLVED", "REJECTED"] as const).map((s) => (
-              <option key={s} value={s}>
-                {statusBn(s)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="block">
-          <span className="font-medium text-zinc-800 dark:text-zinc-100">অ্যাডমিন নোট (ঐচ্ছিক)</span>
-          <textarea
-            className={cn(inputClassName(), "min-h-[88px]")}
-            value={editNote}
-            onChange={(e) => setEditNote(e.target.value)}
-            disabled={saving}
-            maxLength={4000}
-          />
-        </label>
-        <AdminActionButton
-          variant="primary"
-          disabled={saving}
-          onClick={() => void onSave(editStatus, editNote)}
-        >
-          {saving ? "সংরক্ষণ…" : "সংরক্ষণ করুন"}
-        </AdminActionButton>
-      </div>
-    </AdminFormSection>
-  );
-}
+const countUrl = (status: ComplaintStatus) => `/api/admin/ai-technician-complaints?limit=1&status=${status}`;
+const countOf = (data: unknown) => (data as ListData).pagination.total;
 
 export function AiTechnicianComplaintsAdmin() {
-  const [tab, setTab] = useState("all");
-  const [rows, setRows] = useState<ComplaintRow[]>([]);
-  const [total, setTotal] = useState(0);
-  const [offset, setOffset] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
+  const { lang, pick } = useAdminI18n();
+  const [status, setStatus] = useState<ComplaintStatus | "ALL">("ALL");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<number>(TECHNICIAN_PAGE_SIZES[0]);
+  const [selected, setSelected] = useState<ComplaintRow | null>(null);
 
-  const selected = useMemo(
-    () => (selectedId ? (rows.find((r) => r.id === selectedId) ?? null) : null),
-    [rows, selectedId],
-  );
-
-  const statusParam = useMemo(() => {
-    const t = FILTER_TABS.find((x) => x.key === tab);
-    return t?.status;
-  }, [tab]);
-
-  const loadList = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const params = new URLSearchParams();
-      params.set("limit", String(PAGE_SIZE));
-      params.set("offset", String(offset));
-      if (statusParam) params.set("status", statusParam);
-
-      const data = await readAdminJson<{
-        complaints: ComplaintRow[];
-        pagination: { total: number; hasMore: boolean };
-      }>(await adminFetch(`/api/admin/ai-technician-complaints?${params}`));
-
-      setRows(data.complaints);
-      setTotal(data.pagination.total);
-      setSelectedId((prev) => {
-        if (!prev) return null;
-        return data.complaints.some((r) => r.id === prev) ? prev : null;
-      });
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "তালিকা লোড করা যায়নি");
-      setRows([]);
-      setTotal(0);
-      setSelectedId(null);
-    } finally {
-      setLoading(false);
-    }
-  }, [offset, statusParam]);
-
-  useEffect(() => {
-     
-    void loadList();
-  }, [loadList]);
-
-  const onSelect = (r: ComplaintRow) => {
-    setSelectedId(r.id);
-  };
-
-  const onSave = async (status: ComplaintStatus, adminNote: string) => {
-    if (!selected) return;
-    setSaving(true);
-    setError(null);
-    try {
-      await readAdminJson<{
-        complaint: { id: string; status: ComplaintStatus; adminNote: string | null };
-      }>(
-        await adminFetch(`/api/admin/ai-technician-complaints/${selected.id}/status`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            status,
-            adminNote: adminNote.trim() || null,
-          }),
-        }),
-      );
-      await loadList();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "আপডেট ব্যর্থ");
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const showInitialLoading = loading && rows.length === 0;
-  const showEmpty = !loading && !error && rows.length === 0;
-  const hasPrev = offset > 0;
-  const hasNext = offset + rows.length < total;
-
-  const toolbar = (
-    <div className="flex flex-wrap gap-2">
-      {FILTER_TABS.map((t) => (
-        <button
-          key={t.key}
-          type="button"
-          onClick={() => {
-            setTab(t.key);
-            setOffset(0);
-            setSelectedId(null);
-          }}
-          className={cn(
-            "rounded-full px-3 py-1 text-xs font-medium ring-1 transition",
-            tab === t.key
-              ? "bg-emerald-600 text-white ring-emerald-700"
-              : "bg-zinc-100 text-zinc-800 ring-zinc-200 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-100 dark:ring-zinc-700",
-          )}
-        >
-          {t.label}
-        </button>
-      ))}
-    </div>
-  );
+  const params = new URLSearchParams({ limit: String(pageSize), offset: String((page - 1) * pageSize) });
+  if (status !== "ALL") params.set("status", status);
+  const { data, error, loading, reload } = useAdminList<ListData>(`/api/admin/ai-technician-complaints?${params}`);
+  const { counts, reload: reloadCounts } = useStatusCounts(STATUSES, countUrl, countOf);
+  const refresh = () => Promise.all([reload(), reloadCounts()]);
+  const rows = data?.complaints ?? [];
 
   return (
-    <div className="space-y-6" lang="bn">
+    <div className="space-y-5" lang={lang}>
       <AdminPageHeader
-        title="এআই টেকনিশিয়ান অভিযোগ"
-        description="খামারিদের জমাকৃত অভিযোগ দেখুন ও অবস্থা আপডেট করুন।"
+        title={pick("এআই টেকনিশিয়ান অভিযোগ", "AI technician complaints")}
+        description={pick("খামারিদের অভিযোগ দেখুন ও নিষ্পত্তি করুন।", "Review and resolve complaints from farmers.")}
         actions={
-          <AdminActionButton href="/admin/ai-technicians" variant="secondary">
-            টেকনিশিয়ান তালিকা
-          </AdminActionButton>
+          <>
+            <AdminActionButton variant="secondary" disabled={loading} onClick={() => void refresh()}>
+              <RefreshCw className="size-4" aria-hidden />
+              {pick("রিফ্রেশ", "Refresh")}
+            </AdminActionButton>
+            <AdminActionButton href="/admin/ai-technicians" variant="secondary">
+              <Users className="size-4" aria-hidden />
+              {pick("টেকনিশিয়ান তালিকা", "Technician list")}
+            </AdminActionButton>
+          </>
         }
       />
 
-      {error ? <AdminErrorState message={error} onRetry={() => void loadList()} /> : null}
-
-      {showInitialLoading ? (
-        <AdminLoadingState message="লোড হচ্ছে…" />
-      ) : showEmpty ? (
-        <AdminEmptyState title="কোনো অভিযোগ নেই" description="এই ফিল্টারে কিছু পাওয়া যায়নি।" />
-      ) : (
-        <AdminFormSection title="অভিযোগ তালিকা" description={`মোট ${total}`}>
-          <AdminTable toolbar={toolbar}>
-            <thead className="bg-zinc-50 text-xs uppercase text-zinc-600 dark:bg-zinc-900/60 dark:text-zinc-400">
-              <tr>
-                <th className="px-4 py-2">তারিখ</th>
-                <th className="px-4 py-2">অবস্থা</th>
-                <th className="px-4 py-2">বিভাগ</th>
-                <th className="px-4 py-2">টেকনিশিয়ান</th>
-                <th className="px-4 py-2">বার্তা</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
-              {rows.map((r) => {
-                const active = selected?.id === r.id;
-                return (
-                  <tr
-                    key={r.id}
-                    className={cn(
-                      "cursor-pointer hover:bg-zinc-50/80 dark:hover:bg-zinc-900/40",
-                      active ? "bg-emerald-50/60 dark:bg-emerald-950/25" : "",
-                    )}
-                    onClick={() => onSelect(r)}
-                  >
-                    <td className="whitespace-nowrap px-4 py-2 text-xs text-zinc-600 dark:text-zinc-400">
-                      {r.createdAt.slice(0, 16).replace("T", " ")}
-                    </td>
-                    <td className="px-4 py-2">
-                      <AdminBadge variant={statusBadgeVariant(r.status)}>{statusBn(r.status)}</AdminBadge>
-                    </td>
-                    <td className="px-4 py-2 font-medium text-zinc-900 dark:text-zinc-50">{r.category}</td>
-                    <td className="px-4 py-2">
-                      <Link
-                        href={`/admin/ai-technicians/${r.technicianProfileId}`}
-                        className="text-emerald-700 underline-offset-2 hover:underline dark:text-emerald-400"
-                        onClick={(ev) => ev.stopPropagation()}
-                      >
-                        {r.technicianDisplayName?.trim() || r.technicianProfileId.slice(0, 8)}
-                      </Link>
-                    </td>
-                    <td className="max-w-md px-4 py-2 text-sm text-zinc-700 dark:text-zinc-200">
-                      <span className="line-clamp-2">{r.message}</span>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </AdminTable>
-        </AdminFormSection>
-      )}
-
-      {!showInitialLoading && !showEmpty && total > PAGE_SIZE ? (
-        <div className="flex items-center justify-between gap-3 text-sm">
-          <span className="text-zinc-600 dark:text-zinc-400">
-            মোট {total} · দেখানো {offset + 1}–{Math.min(offset + rows.length, total)}
-          </span>
-          <div className="flex gap-2">
-            <AdminActionButton
-              variant="secondary"
-              disabled={!hasPrev || loading}
-              onClick={() => setOffset((o) => Math.max(0, o - PAGE_SIZE))}
-            >
-              পূর্ববর্তী
-            </AdminActionButton>
-            <AdminActionButton
-              variant="secondary"
-              disabled={!hasNext || loading}
-              onClick={() => setOffset((o) => o + PAGE_SIZE)}
-            >
-              পরবর্তী
-            </AdminActionButton>
-          </div>
+      <AdminCard flush>
+        <div className="border-b border-[var(--pd-admin-border)] px-6 py-4">
+          <TechnicianTabs
+            label={pick("অবস্থা অনুযায়ী দেখুন", "Filter by status")}
+            value={status}
+            onChange={(next) => {
+              setStatus(next);
+              setPage(1);
+            }}
+            tabs={[
+              { key: "ALL", label: pick("সব", "All"), count: sumCounts(...STATUSES.map((key) => counts[key])) },
+              ...STATUSES.map((key) => ({ key, label: pick(STATUS[key].bn, STATUS[key].en), count: counts[key] })),
+            ]}
+          />
         </div>
-      ) : null}
+
+        {error ? (
+          <div className="p-6">
+            <AdminErrorState
+              message={adminErrorText(error, lang, pick("অভিযোগ লোড করা যায়নি।", "Could not load the complaints."))}
+              onRetry={() => void reload()}
+            />
+          </div>
+        ) : !data ? (
+          <AdminLoadingState message={pick("অভিযোগ লোড হচ্ছে…", "Loading complaints…")} />
+        ) : rows.length === 0 ? (
+          <AdminEmptyState
+            className="shadow-none"
+            icon={Flag}
+            title={pick("কোনো অভিযোগ নেই", "No complaints")}
+            description={pick("খামারিরা অভিযোগ করলে এখানে দেখা যাবে।", "Complaints from farmers will appear here.")}
+          />
+        ) : (
+          <div aria-busy={loading} className={loading ? "opacity-60 transition-opacity" : undefined}>
+            <AdminTable
+              className="rounded-none shadow-none"
+              caption={pick("অভিযোগের তালিকা", "Complaint list")}
+              headers={[
+                pick("অভিযোগ", "Complaint"),
+                pick("টেকনিশিয়ান", "Technician"),
+                pick("অবস্থা", "Status"),
+                pick("সময়", "Received"),
+                pick("কাজ", "Actions"),
+              ]}
+              rows={rows.map((row) => [
+                <span key="message" className="block min-w-[16rem] max-w-md">
+                  <span className="block font-medium">{row.category}</span>
+                  <span className="line-clamp-2 text-sm text-[var(--pd-admin-muted)]">{row.message}</span>
+                </span>,
+                <Link key="technician" href={`/admin/ai-technicians/${row.technicianProfileId}`} className={technicianLinkClass}>
+                  {row.technicianDisplayName?.trim() || pick("নাম দেওয়া হয়নি", "No name given")}
+                </Link>,
+                <AdminBadge key="status" variant={STATUS[row.status].variant}>
+                  {pick(STATUS[row.status].bn, STATUS[row.status].en)}
+                </AdminBadge>,
+                <span key="received" className="whitespace-nowrap text-[var(--pd-admin-muted)]">
+                  {technicianDate(row.createdAt, lang)}
+                </span>,
+                <AdminRowActions key="actions">
+                  <AdminIconButton
+                    icon={PencilLine}
+                    tone="primary"
+                    label={pick("দেখুন ও আপডেট করুন", "View and update")}
+                    onClick={() => setSelected(row)}
+                  />
+                </AdminRowActions>,
+              ])}
+            />
+            <AdminPagination
+              page={page}
+              pageSize={pageSize}
+              total={data.pagination.total}
+              loading={loading}
+              pageSizes={TECHNICIAN_PAGE_SIZES}
+              onPage={setPage}
+              onPageSize={(size) => {
+                setPageSize(size);
+                setPage(1);
+              }}
+            />
+          </div>
+        )}
+      </AdminCard>
 
       {selected ? (
-        <ComplaintDetailForm
-          key={`${selected.id}-${selected.updatedAt}`}
+        <ComplaintModal
           row={selected}
-          saving={saving}
-          onSave={onSave}
+          onClose={() => setSelected(null)}
+          onDone={() => {
+            setSelected(null);
+            void refresh();
+          }}
         />
       ) : null}
     </div>
+  );
+}
+
+function ComplaintModal({
+  row,
+  onClose,
+  onDone,
+}: Readonly<{ row: ComplaintRow; onClose: () => void; onDone: () => void }>) {
+  const { lang, pick } = useAdminI18n();
+  const [status, setStatus] = useState<ComplaintStatus>(row.status);
+  const [note, setNote] = useState(row.adminNote ?? "");
+
+  return (
+    <AdminActionModal
+      size="lg"
+      title={row.category}
+      description={`${row.technicianDisplayName ?? pick("নাম দেওয়া হয়নি", "No name given")} · ${technicianDate(row.createdAt, lang)}`}
+      submitLabel={pick("সংরক্ষণ", "Save")}
+      submitBusyLabel={pick("সংরক্ষণ হচ্ছে…", "Saving…")}
+      cancelLabel={pick("বাতিল", "Cancel")}
+      closeLabel={pick("বন্ধ করুন", "Close")}
+      onClose={onClose}
+      onSubmit={async () => {
+        try {
+          await readAdminJson(
+            await adminFetch(`/api/admin/ai-technician-complaints/${row.id}/status`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ status, adminNote: note.trim() || null }),
+            }),
+          );
+        } catch (e) {
+          throw new Error(adminErrorText(e, lang, pick("সংরক্ষণ করা যায়নি।", "Could not save.")));
+        }
+        adminToast.success(pick("অভিযোগ আপডেট হয়েছে।", "Complaint updated."));
+        onDone();
+      }}
+    >
+      <p className="whitespace-pre-wrap rounded-lg bg-[var(--pd-admin-app-bg)] p-4 text-sm leading-relaxed text-[var(--pd-admin-app-fg)]">
+        {row.message}
+      </p>
+      {row.aiServiceRequestId ? (
+        <p className="break-all text-xs text-[var(--pd-admin-muted)]">
+          {pick("সেবা অনুরোধ: ", "Service request: ")}
+          {row.aiServiceRequestId}
+        </p>
+      ) : null}
+      <AdminField htmlFor="complaint-status" label={pick("অবস্থা", "Status")}>
+        <select
+          id="complaint-status"
+          value={status}
+          onChange={(event) => setStatus(event.target.value as ComplaintStatus)}
+          className={adminInputClass()}
+        >
+          {STATUSES.map((key) => (
+            <option key={key} value={key}>
+              {pick(STATUS[key].bn, STATUS[key].en)}
+            </option>
+          ))}
+        </select>
+      </AdminField>
+      <AdminField htmlFor="complaint-note" label={pick("অ্যাডমিন নোট (ঐচ্ছিক)", "Admin note (optional)")}>
+        <textarea
+          id="complaint-note"
+          rows={4}
+          maxLength={4000}
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
+          className={adminInputClass()}
+        />
+      </AdminField>
+    </AdminActionModal>
   );
 }

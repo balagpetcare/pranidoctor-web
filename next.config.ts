@@ -7,6 +7,12 @@ const backendOrigin =
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // isomorphic-dompurify pulls in jsdom on the server. jsdom reads its default
+  // stylesheet with fs.readFileSync(__dirname + ...), which webpack rewrites to the
+  // build output and the file is never copied there, so the webpack build failed while
+  // collecting page data. Loading it through Node's own resolution keeps __dirname
+  // pointing at the real package.
+  serverExternalPackages: ["isomorphic-dompurify"],
   env: {
     BACKEND_URL: backendOrigin,
   },

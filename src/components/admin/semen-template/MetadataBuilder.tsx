@@ -1,46 +1,25 @@
 "use client";
 
-import { Plus, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Lock, Plus, Trash2, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
-import { khInputClass, khLabelClass } from "@/components/admin/knowledge-hub/styles";
-import { cn } from "@/lib/cn";
+import { AdminIconButton } from "@/components/admin-ui/AdminRowActions";
+import { adminHintClass, adminInputClass } from "@/components/admin-ui/form-styles";
+import { useAdminI18n } from "@/lib/admin-i18n/AdminLanguageProvider";
+import { isCatalogTag, readTemplateTags } from "@/lib/admin-semen/template-tags";
 
 type Row = { clientKey: string; k: string; v: string };
+
+const newRow = (k = "", v = ""): Row => ({ clientKey: crypto.randomUUID(), k, v });
 
 function rowsToJson(rows: Row[]): string {
   const obj: Record<string, string> = {};
   for (const r of rows) {
     const key = r.k.trim();
-    if (!key) continue;
-    obj[key] = r.v;
+    if (key) obj[key] = r.v;
   }
   return Object.keys(obj).length === 0 ? "" : JSON.stringify(obj, null, 2);
-}
-
-function parseJsonToRows(text: string): { rows: Row[]; error: string | null } {
-  const t = text.trim();
-  if (!t) return { rows: [{ clientKey: crypto.randomUUID(), k: "", v: "" }], error: null };
-  try {
-    const parsed = JSON.parse(t) as unknown;
-    if (parsed === null) return { rows: [{ clientKey: crypto.randomUUID(), k: "", v: "" }], error: null };
-    if (typeof parsed !== "object" || Array.isArray(parsed)) {
-      return { rows: [], error: "JSON অবশ্যই অবজেক্ট হতে হবে (তালিকা নয়)।" };
-    }
-    const entries = Object.entries(parsed as Record<string, unknown>);
-    const rows: Row[] = entries.map(([k, val]) => ({
-      clientKey: crypto.randomUUID(),
-      k,
-      v: typeof val === "string" ? val : JSON.stringify(val),
-    }));
-    return {
-      rows: rows.length > 0 ? rows : [{ clientKey: crypto.randomUUID(), k: "", v: "" }],
-      error: null,
-    };
-  } catch {
-    return { rows: [], error: "অবৈধ JSON।" };
-  }
 }
 
 export type MetadataBuilderProps = Readonly<{
@@ -49,197 +28,175 @@ export type MetadataBuilderProps = Readonly<{
   disabled?: boolean;
 }>;
 
-export function MetadataBuilder(props: MetadataBuilderProps) {
-  const { valueJson, onChange, disabled } = props;
-  const [rows, setRows] = useState<Row[]>([{ clientKey: crypto.randomUUID(), k: "", v: "" }]);
-  const [parseError, setParseError] = useState<string | null>(null);
-  const lastEmittedRef = useRef<string>("");
+/** Edits template tags in whichever shape they are stored: see `readTemplateTags`. */
+export function MetadataBuilder({ valueJson, onChange, disabled }: MetadataBuilderProps) {
+  const { pick } = useAdminI18n();
+  const value = useMemo(() => readTemplateTags(valueJson), [valueJson]);
 
-  const emit = useCallback(
-    (next: Row[]) => {
-      const json = rowsToJson(next);
-      lastEmittedRef.current = json;
-      setRows(next);
-      onChange(json);
-      setParseError(null);
-    },
-    [onChange],
-  );
-
-  useEffect(() => {
-    if (valueJson === lastEmittedRef.current) return;
-    const { rows: next, error } = parseJsonToRows(valueJson);
-    lastEmittedRef.current = valueJson;
-    queueMicrotask(() => {
-      if (error) {
-        setParseError(error);
-        return;
-      }
-      setParseError(null);
-      setRows(next);
-    });
-  }, [valueJson]);
-
-  const duplicateKeys = useMemo(() => {
-    const seen = new Set<string>();
-    const dup = new Set<string>();
-    for (const r of rows) {
-      const k = r.k.trim();
-      if (!k) continue;
-      if (seen.has(k)) dup.add(k);
-      seen.add(k);
-    }
-    return dup;
-  }, [rows]);
-
-  const hasEntries = useMemo(
-    () => rows.some((r) => r.k.trim().length > 0 || r.v.trim().length > 0),
-    [rows],
-  );
-
-  function addRow() {
-    emit([...rows, { clientKey: crypto.randomUUID(), k: "", v: "" }]);
+  if (value.kind === "list") {
+    return <TagList tags={value.tags} onChange={(tags) => onChange(JSON.stringify(tags, null, 2))} disabled={disabled} />;
   }
-
-  function removeRow(i: number) {
-    emit(rows.filter((_, idx) => idx !== i));
+  if (value.kind === "opaque") {
+    return (
+      <div className="space-y-2">
+        <p className="text-sm text-[var(--pd-admin-muted)]">
+          {pick(
+            "এই ট্যাগগুলো এখান থেকে সম্পাদনা করা যায় না। সংরক্ষণ করলে যেমন আছে তেমনই থাকবে।",
+            "These tags cannot be edited here. Saving keeps them exactly as they are.",
+          )}
+        </p>
+        <pre className="max-h-64 overflow-auto whitespace-pre-wrap rounded-lg bg-[var(--pd-admin-app-bg)] p-3 text-xs">{valueJson}</pre>
+      </div>
+    );
   }
+  return <KeyValueRows valueJson={valueJson} onChange={onChange} disabled={disabled} />;
+}
 
-  function patchRow(i: number, patch: Partial<Row>) {
-    emit(rows.map((r, idx) => (idx === i ? { ...r, ...patch } : r)));
+function TagList({
+  tags,
+  onChange,
+  disabled,
+}: Readonly<{ tags: string[]; onChange: (tags: string[]) => void; disabled?: boolean }>) {
+  const { pick } = useAdminI18n();
+  const [text, setText] = useState("");
+  const next = text.trim();
+
+  function add() {
+    if (!next || tags.includes(next)) return;
+    onChange([...tags, next]);
+    setText("");
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <label className={cn(khLabelClass(), "text-xs font-semibold text-zinc-800 dark:text-zinc-100")}>
-            কী–মান সারি
-          </label>
-          <p className="text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
-            সিস্টেম ফিল্টার/রিপোর্টে ব্যবহারের জন্য ছোট ট্যাগ যোগ করুন। উদাহরণ: tier, source, region।
-          </p>
-        </div>
-        <span className="rounded-full border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-600 shadow-sm dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300">
-          মোট {rows.length} সারি
-        </span>
-      </div>
-      {parseError ? (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950 dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-100">
-          {parseError}
-          <AdminActionButton
-            type="button"
-            variant="ghost"
-            className="!ml-2 !inline !min-h-0 !px-2 !py-0.5 text-[11px]"
-            disabled={disabled}
-            onClick={() => {
-              lastEmittedRef.current = "";
-              emit([{ clientKey: crypto.randomUUID(), k: "", v: "" }]);
-            }}
+    <div className="space-y-3">
+      <ul className="flex flex-wrap gap-2">
+        {tags.map((tag, i) => (
+          <li
+            key={`${tag}-${i}`}
+            className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-[var(--pd-admin-border)] bg-[var(--pd-admin-app-bg)] px-2.5 py-1 text-xs"
           >
-            খালি করুন
-          </AdminActionButton>
-        </div>
-      ) : null}
-      {duplicateKeys.size > 0 ? (
-        <p className="text-xs text-rose-600 dark:text-rose-400">
-          ডুপ্লিকেট কী: {[...duplicateKeys].join(", ")} — সংরক্ষণের আগে ঠিক করুন।
-        </p>
-      ) : null}
-
-      {!hasEntries ? (
-        <div className="rounded-xl border border-dashed border-emerald-200/80 bg-emerald-50/30 px-4 py-3 text-[11px] text-emerald-900 shadow-sm dark:border-emerald-900/40 dark:bg-emerald-950/25 dark:text-emerald-100">
-          <p className="font-semibold">মেটাডেটা যোগ করলে দ্রুত ফিল্টার/বিশ্লেষণ করা সহজ হবে।</p>
-          <div className="mt-2 flex flex-wrap gap-1.5 text-[10px]">
-            {["tier: premium", "source: ai", "region: north", "channel: partner"].map((item) => (
-              <span
-                key={item}
-                className="rounded-full border border-emerald-200/80 bg-white/70 px-2 py-0.5 text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/50 dark:text-emerald-100"
+            <span className="break-all">{tag}</span>
+            {isCatalogTag(tag) ? (
+              <Lock
+                className="size-3 shrink-0 text-[var(--pd-admin-muted)]"
+                aria-label={pick("ক্যাটালগের ট্যাগ, মোছা যায় না", "Catalogue tag, cannot be removed")}
+              />
+            ) : (
+              <button
+                type="button"
+                className="shrink-0 rounded text-[var(--pd-admin-muted)] hover:text-red-600 disabled:opacity-50"
+                disabled={disabled}
+                onClick={() => onChange(tags.filter((_, idx) => idx !== i))}
+                aria-label={pick(`“${tag}” মুছুন`, `Remove “${tag}”`)}
               >
-                {item}
-              </span>
-            ))}
-          </div>
-        </div>
-      ) : null}
-
-      <div className="overflow-hidden rounded-[var(--pd-admin-radius)] border border-zinc-200/90 bg-[var(--pd-admin-surface)] shadow-sm dark:border-zinc-700 dark:bg-zinc-950/50">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[320px] border-collapse text-left text-[11px]">
-            <thead>
-              <tr className="border-b border-zinc-200 bg-gradient-to-r from-zinc-50 via-white to-zinc-50 text-[10px] font-semibold uppercase tracking-wide text-zinc-500 dark:border-zinc-800 dark:from-zinc-900 dark:via-zinc-950 dark:to-zinc-900 dark:text-zinc-400">
-                <th scope="col" className="px-3 py-3 sm:w-[38%]">
-                  কী
-                </th>
-                <th scope="col" className="px-3 py-3">
-                  মান
-                </th>
-                <th scope="col" className="w-12 px-2 py-3 text-right sm:w-14">
-                  <span className="sr-only">কার্যকলাপ</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
-              {rows.map((r, i) => (
-                <tr
-                  key={r.clientKey}
-                  className="group/row bg-white/80 transition-colors duration-200 hover:bg-emerald-50/30 dark:bg-transparent dark:hover:bg-emerald-950/15"
-                >
-                  <td className="px-3 py-2.5 align-middle">
-                    <label className={cn(khLabelClass(), "sr-only")}>কী সারি {i + 1}</label>
-                    <input
-                      value={r.k}
-                      onChange={(e) => patchRow(i, { k: e.target.value })}
-                      className={cn(khInputClass(), "min-w-0 bg-white/80 dark:bg-zinc-950/40")}
-                      disabled={disabled}
-                      placeholder="উদাহরণ: tier"
-                      aria-invalid={duplicateKeys.has(r.k.trim()) || undefined}
-                    />
-                  </td>
-                  <td className="px-3 py-2.5 align-middle">
-                    <label className={cn(khLabelClass(), "sr-only")}>মান সারি {i + 1}</label>
-                    <input
-                      value={r.v}
-                      onChange={(e) => patchRow(i, { v: e.target.value })}
-                      className={cn(khInputClass(), "min-w-0 bg-white/80 dark:bg-zinc-950/40")}
-                      disabled={disabled}
-                      placeholder="উদাহরণ: premium"
-                    />
-                  </td>
-                  <td className="px-2 py-2.5 align-middle text-right">
-                    <AdminActionButton
-                      type="button"
-                      variant="ghost"
-                      className="!p-2 text-rose-700 transition hover:bg-rose-50 group-hover/row:opacity-100 dark:text-rose-300 dark:hover:bg-rose-950/40"
-                      disabled={disabled || rows.length <= 1}
-                      onClick={() => removeRow(i)}
-                      aria-label={`সারি ${i + 1} মুছুন`}
-                    >
-                      <Trash2 className="h-4 w-4" aria-hidden />
-                    </AdminActionButton>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
-        <p className="leading-relaxed">খালি কী সহ সারি সংরক্ষণে বাদ পড়বে। সব খালি থাকলে মেটাডেটা null যাবে।</p>
-        <AdminActionButton
-          type="button"
-          variant="secondary"
-          className="!px-3 !py-2 text-[11px] font-semibold shadow-sm transition hover:shadow-md"
+                <X className="size-3.5" aria-hidden />
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      <div className="flex max-w-md gap-2">
+        <input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter") return;
+            e.preventDefault(); // Enter adds the tag; it must not submit the whole template.
+            add();
+          }}
+          className={adminInputClass()}
           disabled={disabled}
-          onClick={addRow}
-        >
-          <span className="inline-flex items-center gap-1.5">
-            <Plus className="h-3.5 w-3.5" aria-hidden />
-            নতুন সারি যোগ করুন
-          </span>
+          aria-label={pick("নতুন ট্যাগ", "New tag")}
+          placeholder={pick("যেমন: tier:premium", "e.g. tier:premium")}
+        />
+        <AdminActionButton variant="secondary" disabled={disabled || !next} onClick={add}>
+          <Plus className="size-4" aria-hidden />
+          {pick("যোগ", "Add")}
         </AdminActionButton>
       </div>
+      <p className={adminHintClass}>
+        {pick(
+          "তালার চিহ্ন দেওয়া ট্যাগ দিয়ে ক্যাটালগ এই টেমপ্লেটকে চেনে, তাই সেগুলো মোছা যায় না।",
+          "The catalogue finds this template by its locked tags, so they cannot be removed.",
+        )}
+      </p>
     </div>
   );
+}
+
+function KeyValueRows({ valueJson, onChange, disabled }: MetadataBuilderProps) {
+  const { pick } = useAdminI18n();
+  const [rows, setRows] = useState<Row[]>(() => rowsFrom(valueJson));
+  const lastEmittedRef = useRef(valueJson);
+
+  function emit(next: Row[]) {
+    const json = rowsToJson(next);
+    lastEmittedRef.current = json;
+    setRows(next);
+    onChange(json);
+  }
+
+  // Only a value that did not come from these rows (a loaded template) replaces them.
+  useEffect(() => {
+    if (valueJson === lastEmittedRef.current) return;
+    lastEmittedRef.current = valueJson;
+    queueMicrotask(() => setRows(rowsFrom(valueJson)));
+  }, [valueJson]);
+
+  const duplicates = useMemo(() => {
+    const keys = rows.map((r) => r.k.trim()).filter(Boolean);
+    return [...new Set(keys.filter((k, i) => keys.indexOf(k) !== i))];
+  }, [rows]);
+
+  const patch = (i: number, change: Partial<Row>) => emit(rows.map((r, idx) => (idx === i ? { ...r, ...change } : r)));
+
+  return (
+    <div className="space-y-3">
+      <div className="space-y-2">
+        {rows.map((r, i) => (
+          <div key={r.clientKey} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)_2rem] items-center gap-2">
+            <input
+              value={r.k}
+              onChange={(e) => patch(i, { k: e.target.value })}
+              className={adminInputClass()}
+              disabled={disabled}
+              aria-label={pick(`সারি ${i + 1}, নাম`, `Row ${i + 1}, name`)}
+              aria-invalid={duplicates.includes(r.k.trim()) || undefined}
+              placeholder={pick("নাম, যেমন tier", "Name, e.g. tier")}
+            />
+            <input
+              value={r.v}
+              onChange={(e) => patch(i, { v: e.target.value })}
+              className={adminInputClass()}
+              disabled={disabled}
+              aria-label={pick(`সারি ${i + 1}, মান`, `Row ${i + 1}, value`)}
+              placeholder={pick("মান, যেমন premium", "Value, e.g. premium")}
+            />
+            <AdminIconButton
+              icon={Trash2}
+              tone="danger"
+              label={pick(`সারি ${i + 1} মুছুন`, `Remove row ${i + 1}`)}
+              disabled={disabled || rows.length <= 1}
+              onClick={() => emit(rows.filter((_, idx) => idx !== i))}
+            />
+          </div>
+        ))}
+      </div>
+      {duplicates.length > 0 ? (
+        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+          {pick(`একই নাম দুবার আছে: ${duplicates.join(", ")}`, `The same name is used twice: ${duplicates.join(", ")}`)}
+        </p>
+      ) : null}
+      <AdminActionButton variant="secondary" disabled={disabled} onClick={() => emit([...rows, newRow()])}>
+        <Plus className="size-4" aria-hidden />
+        {pick("সারি যোগ করুন", "Add a row")}
+      </AdminActionButton>
+    </div>
+  );
+}
+
+function rowsFrom(json: string): Row[] {
+  const value = readTemplateTags(json);
+  const rows = value.kind === "object" ? value.entries.map(([k, v]) => newRow(k, v)) : [];
+  return rows.length > 0 ? rows : [newRow()];
 }

@@ -11,6 +11,7 @@ export default function TelemedQuestionBankPage() {
       />
       <Link href="/admin/telemedicine" className="inline-block rounded-lg border px-4 py-2">টেলিমেডিসিন পর্যবেক্ষণ</Link>
       <QuestionBankManager />
+      <Link className="text-sm text-emerald-700 underline" href="/admin/telemed-question-bank/guide">প্রশ্নের ধাপ ও নিয়ম</Link>
     </div>
   );
 }

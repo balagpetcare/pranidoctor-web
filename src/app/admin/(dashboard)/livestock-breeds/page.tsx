@@ -1,20 +1,17 @@
-import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
-import { AdminPageHeader } from "@/components/admin-ui/AdminPageHeader";
+import type { Metadata } from "next";
+
+import { USER_ROLE } from "@/lib/admin-auth/user-role";
+import { ensureAdminRole } from "@/lib/admin-auth/dashboard-guard";
+import { adminPageMetadata } from "@/lib/admin-i18n/admin-page-metadata";
+
 import { LivestockBreedsList } from "@/components/admin/semen/LivestockBreedsList";
 
-export default function LivestockBreedsPage() {
-  return (
-    <div className="mx-auto max-w-7xl space-y-6" lang="bn">
-      <AdminPageHeader
-        title="পশুর জাত"
-        description="সিমেন টেমপ্লেটের জাত মিশ্রণে ব্যবহৃত মাস্টার।"
-        actions={
-          <AdminActionButton href="/admin/livestock-breeds/new" variant="primary">
-            নতুন জাত
-          </AdminActionButton>
-        }
-      />
-      <LivestockBreedsList />
-    </div>
-  );
+export function generateMetadata(): Promise<Metadata> {
+  return adminPageMetadata("পশুর জাত", "Livestock breeds");
+}
+
+export default async function Page() {
+  await ensureAdminRole(USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN);
+
+  return <LivestockBreedsList />;
 }

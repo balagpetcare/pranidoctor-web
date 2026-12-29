@@ -22,7 +22,7 @@ export function FormAsyncControlSkeleton({ id, className, label }: FormAsyncCont
       aria-label={label}
       className={cn(
         "animate-pulse rounded-lg border border-zinc-200/90 bg-zinc-100/80 dark:border-zinc-700 dark:bg-zinc-800/60",
-        "min-h-[2.875rem] w-full",
+        "min-h-[2.5rem] w-full",
         className,
       )}
     >

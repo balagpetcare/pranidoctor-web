@@ -72,7 +72,7 @@ function AddDialog({
   const unusable = sel ? !sel.engineUsable || sel.status === "DISABLED" : false;
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/50 p-4" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="fixed inset-0 z-[1090] flex items-center justify-center bg-slate-900/50 p-4" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div role="dialog" aria-modal="true" aria-label="বাধ্যতামূলক খাবার যোগ" lang="bn" className="flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-zinc-950">
         <div className="border-b border-zinc-200 px-6 py-4 dark:border-zinc-700">
           <h2 className="text-lg font-semibold">বাধ্যতামূলক খাবার যোগ করুন</h2>

@@ -1,50 +1,28 @@
-import { PawPrint } from "lucide-react";
+import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { Suspense } from "react";
 
 import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
-
-import "@/components/admin/login/admin-login-larkon.css";
-
-import { adminFontBengali, adminFontLatin } from "@/lib/admin-ui/admin-dashboard-fonts";
+import { AdminLoginShell } from "@/components/admin/login/AdminLoginShell";
+import { AdminLanguageProvider } from "@/lib/admin-i18n/AdminLanguageProvider";
+import { adminPageMetadata } from "@/lib/admin-i18n/admin-page-metadata";
+import { ADMIN_LANG_COOKIE, parseAdminLang } from "@/lib/admin-i18n/messages";
 import { APP_VERSION } from "@/lib/app-version";
 
-function AdminLoginFormFallback() {
-  return (
-    <div className="pd-lk-auth-form" lang="bn" role="status" aria-live="polite">
-      লোড হচ্ছে… / Loading…
-    </div>
-  );
+export function generateMetadata(): Promise<Metadata> {
+  return adminPageMetadata("সাইন ইন", "Sign In");
 }
 
-export default function AdminLoginPage() {
+export default async function AdminLoginPage() {
+  const lang = parseAdminLang((await cookies()).get(ADMIN_LANG_COOKIE)?.value);
+
   return (
-    <div
-      className={`pd-lk-auth ${adminFontLatin.variable} ${adminFontBengali.variable}`}
-      style={{ fontFamily: "var(--font-pd-admin-latin), var(--font-pd-admin-bn), system-ui, sans-serif" }}
-    >
-      <div className="pd-lk-auth-left">
-        <div className="pd-lk-auth-inner">
-          <div className="pd-lk-auth-logo">
-            <span className="pd-lk-auth-logo-box" aria-hidden>
-              <PawPrint size={20} />
-            </span>
-            <span className="pd-lk-auth-logo-text">
-              Prani Doctor <small lang="bn">প্রাণী ডাক্তার</small>
-            </span>
-          </div>
-          <Suspense fallback={<AdminLoginFormFallback />}>
-            <AdminLoginForm platformVersion={APP_VERSION} />
-          </Suspense>
-        </div>
-      </div>
-      <aside className="pd-lk-auth-right" aria-hidden>
-        <div className="pd-lk-auth-card">
-          <PawPrint size={56} />
-          <h3>Prani Doctor Admin</h3>
-          <p>Veterinary services, farm operations and partner management in one place.</p>
-          <p lang="bn">পশু চিকিৎসা, খামার ও পার্টনার ব্যবস্থাপনা এক জায়গায়।</p>
-        </div>
-      </aside>
-    </div>
+    <AdminLanguageProvider initialLang={lang}>
+      <AdminLoginShell>
+        <Suspense fallback={<p role="status">{lang === "en" ? "Loading…" : "লোড হচ্ছে…"}</p>}>
+          <AdminLoginForm platformVersion={APP_VERSION} />
+        </Suspense>
+      </AdminLoginShell>
+    </AdminLanguageProvider>
   );
 }

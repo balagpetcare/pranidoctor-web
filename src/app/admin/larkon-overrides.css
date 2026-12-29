@@ -1,6 +1,13 @@
 /* Prani Doctor adaptations on top of larkon-shell.css (loaded after it). */
-#pd-admin-root {
+/* The generated shell sets this per theme ([data-bs-theme=light]) to "Play", which is not the name the bundled font is
+   registered under ("PD Play"), so the theme selectors are repeated here to outrank it. Without them light mode fell
+   back to Arial. */
+#pd-admin-root,
+#pd-admin-root[data-bs-theme=light],
+#pd-admin-root[data-bs-theme=dark] {
   --bs-font-sans-serif: var(--font-pd-admin-latin), var(--font-pd-admin-bn), "Noto Sans Bengali", "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+#pd-admin-root {
   --bs-body-font-family: var(--bs-font-sans-serif);
   font-family: var(--bs-body-font-family);
   background-color: var(--bs-body-bg);

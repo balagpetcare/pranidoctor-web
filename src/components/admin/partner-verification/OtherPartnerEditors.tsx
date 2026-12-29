@@ -4,9 +4,11 @@ import { useCallback, useEffect, useState } from "react";
 import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
 import { AdminLoadingState } from "@/components/admin-ui/AdminLoadingState";
 import { useAdminI18n } from "@/lib/admin-i18n/AdminLanguageProvider";
+import { adminInputClass } from "@/components/admin-ui/form-styles";
 import { adminFetch } from "@/lib/admin/admin-fetch";
 import { readAdminJson } from "@/lib/admin/read-admin-json";
 import { AiServiceReviewEditor, type AiServiceDraft } from "@/components/admin/service-catalog/AiServiceReviewEditor";
+import { EditorDisclosure } from "./EditorDisclosure";
 
 type Role = "AI_TECHNICIAN" | "HEALTH_WORKER";
 type Profile = {
@@ -16,8 +18,8 @@ type Profile = {
   acceptsHomeVisit?: boolean; providerStatus: string;
 };
 type Service = { code: string; name: string; feeBdt: number | null; active: boolean; description?: string };
-const field = "block w-full rounded-lg border border-[var(--pd-admin-border)] bg-[var(--pd-admin-surface)] px-3 py-2 text-sm text-[var(--pd-admin-app-fg)] focus-visible:outline-2 focus-visible:outline-[var(--pd-admin-primary)]";
-const box = "mt-3 space-y-4 rounded-lg border border-[var(--pd-admin-border)] p-4";
+const field = adminInputClass();
+const box = "space-y-4";
 
 function ProviderFields({ role, id, onSaved }: { role: Role; id: string; onSaved: () => Promise<boolean> }) {
   const { pick } = useAdminI18n();
@@ -167,16 +169,12 @@ function AiServicesFields({ id }: { id: string }) {
 
 export function OtherPartnerEditors({ role, id, onSaved }: { role: Role; id: string; onSaved: () => Promise<boolean> }) {
   const { pick } = useAdminI18n();
-  const [profileOpen, setProfileOpen] = useState(false);
-  const [servicesOpen, setServicesOpen] = useState(false);
   return <div className="space-y-3">
-    <details onToggle={e => setProfileOpen(e.currentTarget.open)}>
-      <summary className="cursor-pointer text-sm font-medium text-[var(--pd-admin-primary)]">{pick("প্রোফাইল ও ফি সম্পাদনা", "Edit profile and fees")}</summary>
-      {profileOpen && <ProviderFields role={role} id={id} onSaved={onSaved} />}
-    </details>
-    <details onToggle={e => setServicesOpen(e.currentTarget.open)}>
-      <summary className="cursor-pointer text-sm font-medium text-[var(--pd-admin-primary)]">{pick("সেবা সম্পাদনা", "Edit services")}</summary>
-      {servicesOpen && (role === "HEALTH_WORKER" ? <HealthServicesFields id={id} /> : <AiServicesFields id={id} />)}
-    </details>
+    <EditorDisclosure title={pick("প্রোফাইল ও ফি সম্পাদনা", "Edit profile and fees")}>
+      <ProviderFields role={role} id={id} onSaved={onSaved} />
+    </EditorDisclosure>
+    <EditorDisclosure title={pick("সেবা সম্পাদনা", "Edit services")}>
+      {role === "HEALTH_WORKER" ? <HealthServicesFields id={id} /> : <AiServicesFields id={id} />}
+    </EditorDisclosure>
   </div>;
 }

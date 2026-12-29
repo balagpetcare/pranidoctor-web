@@ -1,3 +1,6 @@
+"use client";
+
+import { useAdminI18nOptional } from "@/lib/admin-i18n/AdminLanguageProvider";
 import { cn } from "@/lib/cn";
 
 export type AdminLoadingStateProps = Readonly<{
@@ -6,9 +9,10 @@ export type AdminLoadingStateProps = Readonly<{
 }>;
 
 export function AdminLoadingState({
-  message = "লোড হচ্ছে…",
+  message,
   className,
 }: AdminLoadingStateProps) {
+  const en = useAdminI18nOptional()?.lang === "en";
   return (
     <div
       className={cn(
@@ -23,7 +27,7 @@ export function AdminLoadingState({
         <div className="h-2 w-4/5 animate-pulse rounded bg-zinc-200 dark:bg-zinc-700" />
         <div className="h-2 w-3/5 animate-pulse rounded bg-zinc-200 dark:bg-zinc-700" />
       </div>
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">{message}</p>
+      <p className="text-sm text-zinc-600 dark:text-zinc-400">{message ?? (en ? "Loading…" : "লোড হচ্ছে…")}</p>
     </div>
   );
 }

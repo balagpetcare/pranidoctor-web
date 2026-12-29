@@ -1,10 +1,6 @@
-import { ServiceRequestsPageShell } from "@/components/admin/service-requests/ServiceRequestsPageShell";
+import { redirect } from "next/navigation";
 
-export default function AppointmentsPage() {
-  return (
-    <ServiceRequestsPageShell
-      title="অ্যাপয়েন্টমেন্ট"
-      description="বুক করা সার্ভিস অনুরোধ — সার্ভিস রিকোয়েস্ট API।"
-    />
-  );
+/** Appointments were the same list as service requests under another title; the old address still works. */
+export default function Page() {
+  redirect("/admin/service-requests");
 }

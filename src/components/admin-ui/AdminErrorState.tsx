@@ -1,5 +1,6 @@
 "use client";
 
+import { useAdminI18nOptional } from "@/lib/admin-i18n/AdminLanguageProvider";
 import { cn } from "@/lib/cn";
 
 import { AdminActionButton } from "./AdminActionButton";
@@ -17,15 +18,16 @@ export function AdminErrorState({
   title,
   message,
   onRetry,
-  retryLabel = "আবার চেষ্টা করুন",
+  retryLabel,
   className,
 }: AdminErrorStateProps) {
+  const en = useAdminI18nOptional()?.lang === "en";
   return (
     <>
       <AdminToastNotice kind="error" message={message || title} />
       {onRetry ? <div className={cn("flex justify-start", className)}>
         <AdminActionButton type="button" variant="secondary" onClick={onRetry}>
-          {retryLabel}
+          {retryLabel ?? (en ? "Try again" : "আবার চেষ্টা করুন")}
         </AdminActionButton>
       </div> : null}
     </>

@@ -40,3 +40,31 @@ export async function portalFetch<T>(path: string, init?: RequestInit): Promise<
 
 export const post = <T,>(path: string, body?: unknown) =>
   portalFetch<T>(path, { method: "POST", body: body === undefined ? undefined : JSON.stringify(body) });
+
+/**
+ * Multipart upload through the same BFF proxy.
+ *
+ * `portalFetch` cannot be used for a file: it sets `content-type: application/json`, which would strip the
+ * multipart boundary and the backend would read an empty form. The browser owns the content type here.
+ */
+export async function portalUpload<T>(path: string, form: FormData): Promise<PortalApiResult<T>> {
+  try {
+    const res = await fetch(`/api/portal/${path}`, {
+      method: "POST",
+      credentials: "same-origin",
+      body: form,
+    });
+    const body = (await res.json().catch(() => null)) as
+      | { ok?: boolean; data?: T; error?: { code?: string; message?: string } }
+      | null;
+    if (res.ok && body?.ok) return { ok: true, data: body.data as T };
+    return {
+      ok: false,
+      status: res.status,
+      code: body?.error?.code ?? "ERROR",
+      message: body?.error?.message ?? "আপলোড করা যায়নি।",
+    };
+  } catch {
+    return { ok: false, status: 0, code: "NETWORK", message: "সংযোগ করা যায়নি। আবার চেষ্টা করুন।" };
+  }
+}

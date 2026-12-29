@@ -1,16 +1,190 @@
 "use client";
-import { useEffect, useState } from "react";
+
+import { BarChart3 } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+
+import { useAdminI18n } from "@/lib/admin-i18n/AdminLanguageProvider";
+import type { AdminMessageKey } from "@/lib/admin-i18n/messages";
 import { portalFetch } from "@/lib/portal/api";
-import { PortalStepUpDialog } from "./PortalStepUpDialog";
+
+import {
+  Alert,
+  Card,
+  Empty,
+  Field,
+  Loading,
+  PageHeader,
+  Table,
+  fmtNumber,
+  inputClass,
+  selectClass,
+  useStepUpAction,
+} from "./portal-ui";
 
 type Row = { key: Record<string, string>; count: number | null; suppressed: boolean; extra?: Record<string, number | null> };
 type Result = { dimensions: string[]; rows: Row[]; total: number | null };
-function thisMonth(offset = 0) { const d = new Date(); d.setMonth(d.getMonth() + offset); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; }
-export function UsageView({ endpoint, title, dimensions, withPregnancy }: Readonly<{ endpoint: string; title: string; dimensions: { value: string; label: string }[]; withPregnancy?: boolean }>) {
-  const [from, setFrom] = useState(thisMonth(-5)); const [to, setTo] = useState(thisMonth()); const [first, setFirst] = useState("month"); const [second, setSecond] = useState(""); const [data, setData] = useState<Result | null>(null); const [msg, setMsg] = useState<string | null>(null); const [stepUp, setStepUp] = useState(false); const [busy, setBusy] = useState(false);
-  async function load() { setBusy(true); setMsg(null); const groupBy = [first, second].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(","); const r = await portalFetch<Result>(`${endpoint}?from=${from}&to=${to}&groupBy=${groupBy}`); setBusy(false); if (r.ok) setData(r.data); else { setData(null); setMsg(r.code === "NO_GRANT" ? "This data grant is not available." : r.message); } }
+
+function thisMonth(offset = 0) {
+  const d = new Date();
+  d.setMonth(d.getMonth() + offset);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+export function UsageView({
+  endpoint,
+  titleKey,
+  dimensions,
+  withPregnancy,
+}: Readonly<{
+  endpoint: string;
+  titleKey: AdminMessageKey;
+  dimensions: { value: string; labelKey: AdminMessageKey }[];
+  withPregnancy?: boolean;
+}>) {
+  const { t } = useAdminI18n();
+  const [from, setFrom] = useState(thisMonth(-5));
+  const [to, setTo] = useState(thisMonth());
+  const [first, setFirst] = useState("month");
+  const [second, setSecond] = useState("");
+  const [data, setData] = useState<Result | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const { run, dialog } = useStepUpAction();
+
+  const load = useCallback(async () => {
+    setBusy(true);
+    setMsg(null);
+    const groupBy = [first, second].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(",");
+    const r = await portalFetch<Result>(`${endpoint}?from=${from}&to=${to}&groupBy=${groupBy}`);
+    setBusy(false);
+    if (r.ok) setData(r.data);
+    else {
+      setData(null);
+      // The backend reports the refusal in its own words; these are the two codes whose wording the portal owns.
+      setMsg(
+        r.code === "NO_GRANT"
+          ? t("portal.usage.noGrant")
+          : r.code === "RATE_LIMITED"
+            ? t("portal.usage.rateLimited")
+            : r.message,
+      );
+    }
+  }, [endpoint, first, second, from, to, t]);
+
   /* eslint-disable react-hooks/set-state-in-effect */
-  useEffect(() => { void load(); }, []); useEffect(() => { const open = () => setStepUp(true); window.addEventListener("portal-step-up-required", open); return () => window.removeEventListener("portal-step-up-required", open); }, []);
-  const select = "mt-1 min-h-10 rounded-lg border border-slate-300 px-2 py-1.5 text-sm"; const dimLabel = (v: string) => dimensions.find((d) => d.value === v)?.label ?? v;
-  return <section><PortalStepUpDialog open={stepUp} onClose={() => setStepUp(false)} onVerified={() => { window.location.href = `/api/portal/${endpoint.replace("/usage", "/export")}?from=${from}&to=${to}&groupBy=${[first, second].filter(Boolean).join(",")}`; }} /><header className="portal-page-header"><div><h1 className="portal-page-title">{title}</h1><p className="portal-page-description">Aggregate reporting with privacy safeguards.</p></div></header><div className="portal-card portal-card-body flex flex-wrap items-end gap-3"><label className="text-sm">From<input type="month" value={from} onChange={(e) => setFrom(e.target.value)} className={`block ${select}`} /></label><label className="text-sm">To<input type="month" value={to} onChange={(e) => setTo(e.target.value)} className={`block ${select}`} /></label><label className="text-sm">Group by<select value={first} onChange={(e) => setFirst(e.target.value)} className={`block ${select}`}>{dimensions.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}</select></label><label className="text-sm">Then<select value={second} onChange={(e) => setSecond(e.target.value)} className={`block ${select}`}><option value="">None</option>{dimensions.filter((d) => d.value !== first).map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}</select></label><button type="button" onClick={() => void load()} disabled={busy} className="portal-button">{busy ? "Loading..." : "Load data"}</button><button type="button" onClick={() => setStepUp(true)} className="portal-button portal-button-secondary">Export CSV</button></div><p className="my-3 text-xs text-slate-500">Aggregate data only. Suppressed groups are hidden to protect privacy.</p>{msg ? <p role="alert" className="mb-3 text-sm text-red-600">{msg}</p> : null}{data ? data.rows.length === 0 ? <div className="portal-card portal-card-body text-sm text-slate-600">No aggregate data is available for this period.</div> : <div className="portal-card overflow-x-auto"><table className="min-w-full text-left text-sm"><thead className="bg-slate-50 text-slate-600"><tr>{data.dimensions.map((d) => <th key={d} className="px-3 py-3">{dimLabel(d)}</th>)}<th className="px-3 py-3 text-right">Count</th>{withPregnancy ? <><th className="px-3 py-3 text-right">Confirmed</th><th className="px-3 py-3 text-right">Not pregnant</th><th className="px-3 py-3 text-right">Unknown</th></> : null}</tr></thead><tbody className="divide-y divide-slate-100">{data.rows.map((r, i) => <tr key={i}>{data.dimensions.map((d) => <td key={d} className="px-3 py-3">{r.key[d]}</td>)}<td className="px-3 py-3 text-right">{r.suppressed || r.count === null ? <span className="text-slate-400">Insufficient data</span> : r.count}</td>{withPregnancy ? <><td className="px-3 py-3 text-right">{r.extra?.confirmed ?? "-"}</td><td className="px-3 py-3 text-right">{r.extra?.notPregnant ?? "-"}</td><td className="px-3 py-3 text-right">{r.extra?.unknown ?? "-"}</td></> : null}</tr>)}</tbody><tfoot><tr className="bg-slate-50 font-medium"><td className="px-3 py-3" colSpan={data.dimensions.length}>Total</td><td className="px-3 py-3 text-right">{data.total ?? "-"}</td>{withPregnancy ? <td colSpan={3} /> : null}</tr></tfoot></table></div> : null}</section>;
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const dimLabel = (v: string) => {
+    const match = dimensions.find((d) => d.value === v);
+    return match ? t(match.labelKey) : v;
+  };
+
+  const exportCsv = () =>
+    run(() => {
+      window.location.href = `/api/portal/${endpoint.replace("/usage", "/export")}?from=${from}&to=${to}&groupBy=${[first, second].filter(Boolean).join(",")}`;
+    });
+
+  const head = [
+    ...(data?.dimensions ?? []).map(dimLabel),
+    t("portal.usage.count"),
+    ...(withPregnancy ? [t("portal.usage.confirmed"), t("portal.usage.notPregnant"), t("portal.usage.unknown")] : []),
+  ];
+
+  return (
+    <section>
+      {dialog}
+      <PageHeader
+        title={t(titleKey)}
+        description={t("portal.usage.body")}
+        actions={
+          <button type="button" className="portal-button portal-button-secondary" onClick={exportCsv}>
+            {t("portal.usage.export")}
+          </button>
+        }
+      />
+
+      <Card>
+        <div className="portal-toolbar">
+          <Field label={t("portal.usage.from")}>
+            <input type="month" value={from} onChange={(e) => setFrom(e.target.value)} className={inputClass} />
+          </Field>
+          <Field label={t("portal.usage.to")}>
+            <input type="month" value={to} onChange={(e) => setTo(e.target.value)} className={inputClass} />
+          </Field>
+          <Field label={t("portal.usage.groupBy")}>
+            <select value={first} onChange={(e) => setFirst(e.target.value)} className={selectClass}>
+              {dimensions.map((d) => (
+                <option key={d.value} value={d.value}>
+                  {t(d.labelKey)}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label={t("portal.usage.then")}>
+            <select value={second} onChange={(e) => setSecond(e.target.value)} className={selectClass}>
+              <option value="">{t("portal.usage.none")}</option>
+              {dimensions
+                .filter((d) => d.value !== first)
+                .map((d) => (
+                  <option key={d.value} value={d.value}>
+                    {t(d.labelKey)}
+                  </option>
+                ))}
+            </select>
+          </Field>
+          <button type="button" onClick={() => void load()} disabled={busy} className="portal-button">
+            {busy ? t("portal.common.loading") : t("portal.usage.load")}
+          </button>
+        </div>
+        <p className="portal-note mt-3">{t("portal.usage.note")}</p>
+      </Card>
+
+      <Alert message={msg} />
+
+      {data === null ? (
+        busy ? <Loading /> : null
+      ) : data.rows.length === 0 ? (
+        <Card>
+          <Empty icon={BarChart3} body={t("portal.usage.empty")} />
+        </Card>
+      ) : (
+        <Table
+          head={head}
+          footer={
+            <tr>
+              <td colSpan={data.dimensions.length}>{t("portal.usage.total")}</td>
+              <td className="portal-cell-num">{fmtNumber(data.total)}</td>
+              {withPregnancy ? <td colSpan={3} /> : null}
+            </tr>
+          }
+        >
+          {data.rows.map((row, index) => (
+            <tr key={index}>
+              {data.dimensions.map((d) => (
+                <td key={d} className="portal-cell-strong">
+                  {row.key[d]}
+                </td>
+              ))}
+              <td className="portal-cell-num">
+                {row.suppressed || row.count === null ? (
+                  <span className="portal-pill portal-pill-neutral">{t("portal.usage.insufficient")}</span>
+                ) : (
+                  fmtNumber(row.count)
+                )}
+              </td>
+              {withPregnancy ? (
+                <>
+                  <td className="portal-cell-num">{fmtNumber(row.extra?.confirmed)}</td>
+                  <td className="portal-cell-num">{fmtNumber(row.extra?.notPregnant)}</td>
+                  <td className="portal-cell-num">{fmtNumber(row.extra?.unknown)}</td>
+                </>
+              ) : null}
+            </tr>
+          ))}
+        </Table>
+      )}
+    </section>
+  );
 }

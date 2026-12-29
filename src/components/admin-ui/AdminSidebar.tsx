@@ -15,6 +15,7 @@ import {
 import type { ShellNavGroup, ShellNavItem } from "./shell-nav";
 import {
   filterAdminNavGroups,
+  groupNavLinks,
   resolveAdminActiveHref,
   type AdminNavGroup,
   type AdminNavItem,
@@ -84,27 +85,31 @@ export function AdminSidebar({ groups, pathname, onNavigate, brandHref = "/admin
   sections.forEach((section, idx) => {
     entries.push(
       <li key={`${section.id}-title`} className={cn("menu-title", idx !== 0 && "mt-2")}>
-        {portalMode ? section.titleBn : section.id === "sec-partners" ? pick("পার্টনার", "Partner") : t(section.titleKey)}
+        {portalMode ? section.titleBn : t(section.titleKey)}
       </li>,
     );
     for (const group of section.groups) {
       const Icon = group.icon;
-      if (group.children.length === 1 && group.id !== "health-worker-mgmt") {
+      const links = portalMode ? [] : groupNavLinks(group.children);
+      if (portalMode ? group.children.length === 1 : links.length === 1) {
         const item = group.children[0]!;
-        const ItemIcon = item.icon;
+        const ItemIcon = portalMode ? item.icon : Icon;
+        const active = group.children.some((c) => c.href === activeHref);
         entries.push(
           <li key={group.id} className="nav-item">
             <Link
               href={item.href}
-              className={cn("nav-link", item.href === activeHref && "active")}
-              aria-current={item.href === activeHref ? "page" : undefined}
-              title={pick(item.titleEn, item.labelBn)}
+              className={cn("nav-link", active && "active")}
+              aria-current={active ? "page" : undefined}
+              title={portalMode ? pick(item.titleEn, item.labelBn) : pick(group.titleEn, group.labelBn)}
               onClick={onNavigate}
             >
               <span className="nav-icon">
                 {portalMode && (item as ShellNavItem).iconName ? <SolarIcon name={(item as ShellNavItem).iconName!} size={20} /> : <ItemIcon aria-hidden />}
               </span>
-              <span className="nav-text">{pick(item.labelBn, item.titleEn)}</span>
+              <span className="nav-text">
+                {portalMode ? pick(item.labelBn, item.titleEn) : pick(group.labelBn, group.labelEn)}
+              </span>
             </Link>
           </li>,
         );
@@ -136,9 +141,25 @@ export function AdminSidebar({ groups, pathname, onNavigate, brandHref = "/admin
           </div>
           <div className={cn("collapse", open && "show")}>
             <ul className="nav sub-navbar-nav">
-              {sectionedChildren(group.children).map((part) => (
+              {links.map((entry) => {
+                const active = entry.items.some((c) => c.href === activeHref);
+                return (
+                  <li key={entry.id} className="sub-nav-item">
+                    <Link
+                      href={entry.items[0]!.href}
+                      className={cn("sub-nav-link", active && "active")}
+                      aria-current={active ? "page" : undefined}
+                      title={entry.items.map((c) => pick(c.labelBn, c.titleEn)).join(", ")}
+                      onClick={onNavigate}
+                    >
+                      <span className="nav-text">{pick(entry.labelBn, entry.labelEn)}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+              {(portalMode ? sectionedChildren(group.children) : []).map((part) => (
                 <Fragment key={part.title ?? "_"}>
-                  {portalMode && part.title ? (
+                  {part.title ? (
                     <li className="sub-nav-item" role="presentation" style={{ padding: "8px 14px 2px", fontSize: 11, letterSpacing: 0.3, opacity: 0.55, fontWeight: 600 }}>
                       {part.title}
                     </li>

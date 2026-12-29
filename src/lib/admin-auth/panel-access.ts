@@ -1,4 +1,4 @@
-import { serverInternalJson } from "@/lib/server-internal";
+import { serverInternalJson, BackendUnavailableError } from "@/lib/server-internal";
 
 import type { AdminJwtPayload } from "./jwt";
 import type { AdminPanelActor } from "./panel-classify";
@@ -17,6 +17,11 @@ export async function resolveAdminPanelActor(
 ): Promise<AdminPanelActor | null> {
   void session;
   const res = await serverInternalJson<MeResponse>("/api/admin/auth/me");
-  if (!res.ok) return null;
+  if (!res.ok) {
+    // Backend down is not "no session" — surface it so the shell shows an outage page
+    // and does not redirect (which would clear the admin cookie).
+    if (res.status === 503) throw new BackendUnavailableError();
+    return null;
+  }
   return res.data.user;
 }

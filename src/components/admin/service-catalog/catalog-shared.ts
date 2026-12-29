@@ -59,6 +59,7 @@ export const TYPES: Record<string, string> = {
   SURGERY: "অপারেশন",
   TREATMENT: "চিকিৎসা",
   VACCINATION: "টিকা",
+  DEWORMING: "কৃমিনাশক",
   FIELD: "মাঠ পর্যায়",
   BREEDING: "প্রজনন",
 };
@@ -66,24 +67,25 @@ export const TYPES: Record<string, string> = {
 export const MODES: Record<string, string> = {
   ONLINE_CONSULTATION: "অনলাইন কনসালটেশন",
   HOME_VISIT: "হোম ভিজিট (বাড়ি/খামারে)",
+  CLINIC_VISIT: "ক্লিনিক সার্ভিস (চেম্বারে)",
   EMERGENCY_CALL: "জরুরি কল — এখনই কল করুন",
   EMERGENCY_HOME: "জরুরি হোম কল — এখনই বাসায় ডাকুন",
   FIELD_SERVICE: "মাঠ পর্যায়ের সেবা",
 };
 export const LEGACY_MODES: Record<string, string> = {
-  CLINIC_VISIT: "ক্লিনিক ভিজিট (বন্ধ)",
   EMERGENCY: "জরুরি — পুরোনো (বন্ধ)",
 };
 export const ALL_MODE_LABELS: Record<string, string> = { ...MODES, ...LEGACY_MODES };
 
-/** Same rule as the server: only a consultation can be online or an emergency call; field mode is for field services. */
+/** Same rule as the server: only a consultation can be online or an emergency call; field mode is for field, vaccination and deworming. */
 export function modeAllowedForType(type: string, mode: string): boolean {
   if (mode === "ONLINE_CONSULTATION" || mode === "EMERGENCY_CALL") return type === "CONSULTATION";
-  if (mode === "FIELD_SERVICE") return type === "FIELD";
+  if (type === "SURGERY") return mode === "HOME_VISIT" || mode === "CLINIC_VISIT";
+  if (mode === "FIELD_SERVICE") return ["FIELD", "VACCINATION", "DEWORMING"].includes(type);
   return mode in MODES;
 }
 export const MODE_RULE_HINT_BN =
-  "অপারেশন, চিকিৎসা, টিকা বা মাঠের সেবা অনলাইনে হয় না — এগুলোর জন্য হোম ভিজিট বেছে নিন।";
+  "অপারেশন, চিকিৎসা, টিকা বা মাঠের সেবা অনলাইনে হয় না — এগুলোর জন্য হোম ভিজিট বা ক্লিনিক সার্ভিস বেছে নিন।";
 export const TRACKS: Record<string, string> = { cattle_goat: "গরু-ছাগল", poultry_duck: "হাঁস-মুরগি", pet: "পোষা প্রাণী" , cat: "বিড়াল", dog: "কুকুর", bird: "পাখি", other_pet: "অন্যান্য পোষা প্রাণী" };
 
 export const MAX_VIDEO_SECONDS = 180;

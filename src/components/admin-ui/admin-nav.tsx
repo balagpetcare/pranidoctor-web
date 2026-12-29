@@ -3,6 +3,7 @@ import {
   Activity,
   Archive,
   Baby,
+  Banknote,
   BarChart3,
   Beef,
   Bell,
@@ -25,6 +26,7 @@ import {
   Dna,
   Eye,
   FileCheck,
+  FilePlus2,
   FileText,
   Flag,
   FlaskConical,
@@ -33,6 +35,7 @@ import {
   Gavel,
   Gift,
   GitBranch,
+  Globe,
   Handshake,
   HeartPulse,
   History,
@@ -50,11 +53,12 @@ import {
   MapPinned,
   Megaphone,
   MessageSquare,
-  MessageSquareWarning,
   MessagesSquare,
+  Mail,
   Package,
   PackageOpen,
   PawPrint,
+  PenLine,
   Percent,
   Pill,
   Plug,
@@ -71,6 +75,7 @@ import {
   Store,
   Syringe,
   Tag,
+  Tags,
   Target,
   Terminal,
   Ticket,
@@ -94,7 +99,11 @@ export type AdminNavItem = {
   labelBn: string;
   titleEn: string;
   icon: LucideIcon;
-  /** Optional sub-heading inside the group: related items sit together under it (order of first appearance). */
+  /** The sidebar link this page sits behind; pages sharing a link become tabs. */
+  link?: AdminNavLink;
+  /** Short name in the tab bar: [Bengali, English]. */
+  tab?: readonly [string, string];
+  /** Optional sub-heading inside a portal group (portal shell only). */
   section?: string;
   /** Optional capability gate (enterprise review). */
   capability?: ServiceInstanceAdminCapability;
@@ -159,689 +168,526 @@ export function resolveAdminActiveHref(normalizedPath: string, items: AdminNavIt
   return null;
 }
 
+/** One sidebar link. Pages that share a link id are shown as tabs on top of the page (see AdminPageTabs). */
+export type AdminNavLink = Readonly<{
+  id: string;
+  labelBn: string;
+  labelEn: string;
+  /** The pages already draw their own section tabs, so the shared tab bar stays out of the way. */
+  ownTabs?: boolean;
+}>;
+
+type NavText = readonly [bn: string, en: string];
+type PageOptions = Pick<AdminNavItem, "roles" | "capability"> & { tab?: NavText };
+
+const ADMIN_ONLY: UserRole[] = [USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN];
+const PANEL_ROLES: UserRole[] = [USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN, USER_ROLE.SUPPORT];
+
+/** `name` is the full page name (search, breadcrumb, topbar); `tab` is its short name in the tab bar. */
+function page(href: string, name: NavText, icon: LucideIcon, { tab, ...gate }: PageOptions = {}): AdminNavItem {
+  return { href, labelBn: name[0], titleEn: name[1], icon, tab: tab ?? name, ...gate };
+}
+
+function link(id: string, label: NavText, pages: AdminNavItem[], ownTabs = false): AdminNavItem[] {
+  const target: AdminNavLink = { id, labelBn: label[0], labelEn: label[1], ownTabs };
+  return pages.map((item) => ({ ...item, link: target }));
+}
+
 /**
- * Primary admin navigation — Bangla labels on links, English section titles + tooltips.
- * Group order follows operational workflow; routes unchanged from the legacy flat list.
+ * Primary admin navigation: group (dropdown) -> link (sidebar row) -> pages (tabs).
+ * A group with a single link renders as a plain row under the group's own label. Page addresses never change here;
+ * group ids must be listed in `admin-nav-sections.ts` or the group does not render.
  */
-const BASE_ADMIN_NAV_GROUPS: AdminNavGroup[] = [
+export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
+  // --- Home ---
   {
-    id: "overview",
-    labelEn: "Overview",
-    labelBn: "ওভারভিউ",
-    titleEn: "Overview — dashboard and summary",
-    icon: LayoutDashboard,
+    id: "overview", labelBn: "ড্যাশবোর্ড", labelEn: "Dashboard", titleEn: "Dashboard", icon: LayoutDashboard,
+    children: link("dashboard", ["ড্যাশবোর্ড", "Dashboard"], [page("/admin", ["ড্যাশবোর্ড", "Dashboard"], LayoutDashboard)]),
+  },
+  {
+    id: "analytics", labelBn: "অ্যানালিটিক্স", labelEn: "Analytics", titleEn: "Analytics", icon: BarChart3,
+    children: link("analytics", ["অ্যানালিটিক্স", "Analytics"], [page("/admin/analytics", ["অ্যানালিটিক্স", "Analytics"], BarChart3)], true),
+  },
+
+  // --- Operations ---
+  {
+    id: "service-treatment", labelBn: "বুকিং", labelEn: "Bookings",
+    titleEn: "Service requests, treatment records, telemedicine", icon: CalendarDays,
     children: [
-      {
-        href: "/admin",
-        labelBn: "ড্যাশবোর্ড",
-        titleEn: "Dashboard",
-        icon: LayoutDashboard,
-      },
-      {
-        href: "/admin/analytics",
-        labelBn: "অ্যানালিটিক্স",
-        titleEn: "Analytics",
-        icon: BarChart3,
-      },
+      ...link("requests", ["অনুরোধ", "Requests"], [
+        page("/admin/service-requests", ["সার্ভিস রিকোয়েস্ট", "Service requests"], Ticket),
+      ]),
+      ...link("records", ["রেকর্ড", "Records"], [
+        page("/admin/reports", ["চিকিৎসা রেকর্ড", "Treatment records"], FileText, { tab: ["চিকিৎসা", "Treatment"] }),
+        page("/admin/prescriptions", ["প্রেসক্রিপশন", "Prescriptions"], Pill),
+      ]),
+      ...link("telemed", ["টেলিমেডিসিন", "Telemed"], [
+        page("/admin/telemedicine", ["টেলিমেডিসিন পর্যবেক্ষণ", "Telemedicine monitoring"], Activity, { tab: ["পর্যবেক্ষণ", "Monitoring"], roles: ADMIN_ONLY }),
+        page("/admin/telemed-question-bank", ["প্রশ্নভাণ্ডার", "Telemedicine question bank"], CircleHelp, { tab: ["প্রশ্নভাণ্ডার", "Questions"] }),
+      ]),
     ],
   },
   {
-    id: "support-center",
-    labelEn: "Support",
-    labelBn: "সাপোর্ট",
-    titleEn: "Support centre — tickets, cases and account help",
-    icon: LifeBuoy,
-    roles: [USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN, USER_ROLE.SUPPORT],
+    id: "customer-animal", labelBn: "গ্রাহক", labelEn: "Customers", titleEn: "Customers and animal profiles", icon: Users,
     children: [
-      { href: "/admin/support", labelBn: "সাপোর্ট ড্যাশবোর্ড", titleEn: "Support dashboard", icon: LifeBuoy },
-      { href: "/admin/support/tickets", labelBn: "টিকেট", titleEn: "Tickets", icon: Ticket },
-      { href: "/admin/support/cases", labelBn: "সব কেস", titleEn: "All cases", icon: FolderKanban },
-      { href: "/admin/support/accounts", labelBn: "অ্যাকাউন্ট সহায়তা", titleEn: "Account help", icon: UserRound },
+      ...link("customers", ["গ্রাহক তালিকা", "Users"], [
+        page("/admin/customers", ["ইউজার / কাস্টমার", "Users / Customers"], Users),
+      ]),
+      ...link("animals", ["প্রাণী", "Animals"], [
+        page("/admin/animals", ["প্রাণীর প্রোফাইল", "Animal profiles"], PawPrint, { tab: ["প্রোফাইল", "Profiles"] }),
+        page("/admin/animal-weight", ["প্রাণীর ওজন সেটিং", "Animal weight settings"], Weight, { tab: ["ওজন", "Weight"] }),
+      ]),
     ],
   },
   {
-    id: "location-area",
-    labelEn: "Location & Area Management",
-    labelBn: "লোকেশন ও এরিয়া",
-    titleEn: "Areas and Bangladesh location master",
-    icon: MapPinned,
+    id: "support-center", labelBn: "সাপোর্ট", labelEn: "Support",
+    titleEn: "Support centre: tickets, complaints and account help", icon: LifeBuoy, roles: PANEL_ROLES,
     children: [
-      {
-        href: "/admin/areas", section: "এরিয়া",
-        labelBn: "এরিয়া",
-        titleEn: "Areas",
-        icon: MapPin,
-      },
-      {
-        href: "/admin/locations", section: "এরিয়া",
-        labelBn: "লোকেশন মাস্টার",
-        titleEn: "BD location master (CSV / verify)",
-        icon: MapPinned,
-      },
+      ...link("helpdesk", ["হেল্পডেস্ক", "Helpdesk"], [
+        page("/admin/support", ["সাপোর্ট ড্যাশবোর্ড", "Support dashboard"], LifeBuoy, { tab: ["ড্যাশবোর্ড", "Dashboard"] }),
+        page("/admin/support/tickets", ["টিকেট", "Tickets"], Ticket),
+        page("/admin/support/cases", ["সব কেস", "All cases"], FolderKanban),
+        page("/admin/support/accounts", ["অ্যাকাউন্ট সহায়তা", "Account help"], UserRound, { tab: ["অ্যাকাউন্ট", "Accounts"] }),
+      ]),
+      ...link("complaints", ["অভিযোগ", "Complaints"], [
+        page("/admin/service-disputes", ["সেবা বিরোধ", "Service disputes"], Scale, { tab: ["সেবা বিরোধ", "Disputes"] }),
+        page("/admin/ai-technician-complaints", ["এআই অভিযোগ", "AI technician complaints"], Flag, { tab: ["এআই কর্মী", "AI techs"] }),
+        page("/admin/contact-violations", ["কন্ট্যাক্ট ভায়োলেশন", "Contact guard violations"], ShieldAlert, { tab: ["কন্ট্যাক্ট", "Contact"], roles: ADMIN_ONLY }),
+      ]),
     ],
   },
   {
-    id: "medical-team",
-    labelEn: "Doctors",
-    labelBn: "ডাক্তার",
-    titleEn: "Doctor management",
-    icon: Stethoscope,
+    id: "finance", labelBn: "আর্থিক", labelEn: "Finance", titleEn: "Billing and wallet", icon: Wallet,
+    children: link("finance", ["আর্থিক", "Finance"], [
+      page("/admin/billing", ["বিলিং", "Billing"], Receipt),
+      page("/admin/service-wallet", ["ওয়ালেট ক্রেডিট", "Wallet credit"], Coins, { tab: ["ওয়ালেট", "Wallet"] }),
+    ]),
+  },
+
+  // --- Partners ---
+  {
+    id: "partner-team", labelBn: "পার্টনার", labelEn: "Partners",
+    titleEn: "Doctors, AI technicians and health workers", icon: Stethoscope,
     children: [
-      {
-        href: "/admin/doctors/inbox",
-        labelBn: "যাচাই তালিকা",
-        titleEn: "Review inbox",
-        icon: Inbox,
-      },
-      {
-        href: "/admin/doctors",
-        labelBn: "ডাক্তার তালিকা",
-        titleEn: "Directory",
-        icon: Stethoscope,
-      },
-      { href: "/admin/doctors/activity", labelBn: "কার্যক্রম", titleEn: "Review activity", icon: History },
+      ...link("doctors", ["ডাক্তার", "Doctors"], [
+        page("/admin/doctors/inbox", ["যাচাই তালিকা", "Review inbox"], Inbox, { tab: ["যাচাই", "Review"] }),
+        page("/admin/doctors", ["ডাক্তার তালিকা", "Directory"], Stethoscope, { tab: ["তালিকা", "List"] }),
+        page("/admin/doctors/activity", ["কার্যক্রম", "Review activity"], History, { tab: ["কার্যক্রম", "Activity"] }),
+      ]),
+      ...link("ai-technicians", ["এআই কর্মী", "AI Techs"], [
+        page("/admin/ai-technicians/verification", ["এআই টেকনিশিয়ান যাচাই", "AI technician verification"], UserCheck, { tab: ["যাচাই", "Review"] }),
+        page("/admin/ai-technicians/applications", ["এআই আবেদন", "AI technician applications"], ClipboardList, { tab: ["আবেদন", "Applications"] }),
+        page("/admin/ai-technicians", ["টেকনিশিয়ান তালিকা", "AI technicians"], Bot, { tab: ["তালিকা", "List"] }),
+      ]),
+      ...link("health-workers", ["স্বাস্থ্যকর্মী", "Health Workers"], [
+        page("/admin/health-workers", ["স্বাস্থ্যকর্মী যাচাই", "Health worker applications"], HeartPulse),
+      ]),
     ],
   },
   {
-    id: "free-zone",
-    labelEn: "Free Zone",
-    labelBn: "ফ্রি জোন",
-    titleEn: "Free Zone — free consultations, comments, slots, points and rewards",
-    icon: MessagesSquare,
+    id: "service-management", labelBn: "সেবা", labelEn: "Services",
+    titleEn: "All provider services, catalog, approvals, reviews and policy", icon: Briefcase,
     children: [
-      { href: "/admin/free-zone", section: "প্রশ্ন ও মডারেশন", labelBn: "ওভারভিউ", titleEn: "Overview", icon: MessageSquare },
-      { href: "/admin/free-zone/questions", section: "প্রশ্ন ও মডারেশন", labelBn: "ফ্রি প্রশ্ন", titleEn: "Free questions", icon: CircleHelp },
-      { href: "/admin/free-zone/comments", section: "প্রশ্ন ও মডারেশন", labelBn: "রিপোর্টকৃত মন্তব্য", titleEn: "Reported comments", icon: MessageSquareWarning },
-      { href: "/admin/free-zone/slots", section: "স্লট, পয়েন্ট ও পুরস্কার", labelBn: "স্লট ও বুকিং", titleEn: "Slots and bookings", icon: CalendarClock },
-      { href: "/admin/free-zone/points", section: "স্লট, পয়েন্ট ও পুরস্কার", labelBn: "পয়েন্ট ও লিডারবোর্ড", titleEn: "Points and leaderboard", icon: Trophy },
-      { href: "/admin/free-zone-rewards", section: "স্লট, পয়েন্ট ও পুরস্কার", labelBn: "পুরস্কার ও বিজয়ী", titleEn: "Rewards and winners", icon: Gift },
-      { href: "/admin/free-zone-reviews", section: "প্রশ্ন ও মডারেশন", labelBn: "রিভিউ মডারেশন", titleEn: "Review moderation", icon: ShieldCheck },
-      { href: "/admin/free-zone-policy", section: "নীতি", labelBn: "নীতি", titleEn: "Policy", icon: Gavel },
+      ...link("service-list", ["তালিকা", "Catalog"], [
+        page("/admin/services", ["সব সেবা", "All services"], Briefcase, { tab: ["সব সেবা", "All"] }),
+        page("/admin/service-catalog", ["সেবা ক্যাটালগ", "Service catalog"], Tag, { tab: ["ক্যাটালগ", "Catalog"] }),
+      ]),
+      ...link("service-approvals", ["অনুমোদন", "Approvals"], [
+        page("/admin/service-approvals", ["সেবা অনুমোদন", "Service approvals"], FileCheck, { tab: ["সেবা", "Services"] }),
+        page("/admin/service-media", ["সেবার বিবরণ ও ছবি অনুমোদন", "Service edits and photos"], Image, { tab: ["বিবরণ ও ছবি", "Edits"] }),
+        page("/admin/partner-media", ["সেবাদাতার প্রোফাইল ছবি", "Partner profile photos"], UserRound, { tab: ["প্রোফাইল ছবি", "Photos"] }),
+        page("/enterprise/services/review", ["এন্টারপ্রাইজ সেবা পর্যালোচনা", "Enterprise service instance review"], Building2, { tab: ["এন্টারপ্রাইজ", "Enterprise"], capability: "serviceInstance.view" }),
+      ]),
+      ...link("service-reviews", ["রিভিউ", "Reviews"], [
+        page("/admin/service-reviews", ["সেবার রিভিউ", "Service reviews"], Star),
+      ]),
+      ...link("service-policy", ["নীতি", "Policy"], [
+        page("/admin/service-policy", ["সেবা ও পেমেন্ট নীতি", "Service and payment policy"], FileCheck, { tab: ["পেমেন্ট", "Payment"] }),
+        page("/admin/partner-fees", ["এআই ফি নীতি", "AI fee policy"], Calculator, { tab: ["এআই ফি", "AI fee"] }),
+        page("/admin/partner-packages", ["সেবাদাতার প্যাকেজ ও বিল", "Partner packages and bills"], Banknote, { tab: ["প্যাকেজ ও বিল", "Packages"] }),
+        page("/admin/partner-payouts", ["পার্টনার পেআউট", "Partner payouts"], Banknote, { tab: ["পেআউট", "Payouts"] }),
+      ]),
     ],
   },
   {
-    id: "service-management",
-    labelEn: "Services & Reviews",
-    labelBn: "সেবা ও রিভিউ",
-    titleEn: "All provider services, catalog, approvals and reviews",
-    icon: Briefcase,
+    id: "free-zone", labelBn: "ফ্রি জোন", labelEn: "Free Zone",
+    titleEn: "Free Zone: direct free treatment, doctor permission, credits, reviews and rewards", icon: MessagesSquare,
     children: [
-      { href: "/admin/partner-verifications", section: "যাচাই ও নীতি", labelBn: "সেবাদাতা যাচাই", titleEn: "Partner verification", icon: UserCheck },
-      { href: "/admin/service-policy", section: "যাচাই ও নীতি", labelBn: "সেবা ও পেমেন্ট নীতি", titleEn: "Service and payment policy", icon: FileCheck },
-      { href: "/admin/service-disputes", section: "যাচাই ও নীতি", labelBn: "সেবা বিরোধ", titleEn: "Service disputes", icon: Scale },
-      { href: "/admin/service-wallet", section: "যাচাই ও নীতি", labelBn: "ওয়ালেট ক্রেডিট", titleEn: "Wallet credit", icon: Coins },
-      {
-        href: "/admin/services", section: "সেবার তালিকা",
-        labelBn: "সব সেবা",
-        titleEn: "All services",
-        icon: Briefcase,
-      },
-      {
-        href: "/admin/service-catalog", section: "সেবার তালিকা",
-        labelBn: "সেবা ক্যাটালগ",
-        titleEn: "Service catalog",
-        icon: Tag,
-      },
-      {
-        href: "/admin/service-approvals", section: "সেবার তালিকা",
-        labelBn: "সেবা অনুমোদন",
-        titleEn: "Service approvals",
-        icon: FileCheck,
-      },
-      {
-        href: "/admin/service-media", section: "অনুমোদন ও মান",
-        labelBn: "সেবার বিবরণ ও ছবি অনুমোদন",
-        titleEn: "Service edits and photos",
-        icon: Image,
-      },
-      {
-        href: "/admin/partner-media", section: "অনুমোদন ও মান",
-        labelBn: "সেবাদাতার প্রোফাইল ছবি",
-        titleEn: "Partner profile photos",
-        icon: UserRound,
-      },
-      {
-        href: "/admin/service-reviews", section: "অনুমোদন ও মান",
-        labelBn: "সেবার রিভিউ",
-        titleEn: "Service reviews",
-        icon: Star,
-      },
+      ...link("fz-overview", ["লাইভ ফ্রি জোন", "Live Free Zone"], [
+        page("/admin/free-zone-live", ["লাইভ ওভারভিউ", "Live overview"], MessageSquare, { tab: ["লাইভ", "Live"] }),
+        page("/admin/free-zone-live/doctors", ["ডাক্তারের অনুমতি", "Doctor permission"], ShieldCheck, { tab: ["ডাক্তার", "Doctors"] }),
+        page("/admin/free-zone-live/policy", ["ফ্রি জোন নীতি ও ক্রেডিট", "Free Zone policy and credits"], Gavel, { tab: ["নীতি", "Policy"] }),
+      ]),
+      ...link("fz-moderation", ["মডারেশন", "Moderation"], [
+        page("/admin/free-zone-reviews", ["রিভিউ মডারেশন", "Review moderation"], ShieldCheck, { tab: ["রিভিউ", "Reviews"] }),
+      ]),
+      ...link("fz-rewards", ["পুরস্কার", "Rewards"], [
+        page("/admin/free-zone/points", ["পয়েন্ট ও লিডারবোর্ড", "Points and leaderboard"], Trophy, { tab: ["পয়েন্ট", "Points"] }),
+        page("/admin/free-zone-rewards", ["পুরস্কার ও বিজয়ী", "Rewards and winners"], Gift, { tab: ["বিজয়ী", "Winners"] }),
+      ]),
+    ],
+  },
+
+  // --- Animal care ---
+  {
+    id: "engine-vaccination", labelBn: "টিকা", labelEn: "Vaccines", titleEn: "Vaccination engine", icon: Syringe,
+    children: [
+      ...link("vac-overview", ["ওভারভিউ", "Overview"], [
+        page("/admin/vaccination", ["টিকার ওভারভিউ ও অগ্রগতি", "Vaccination overview and progress"], LayoutDashboard, { tab: ["অগ্রগতি", "Progress"] }),
+        page("/admin/vaccination/weekly", ["এই সপ্তাহের টিকা", "This week's vaccinations"], CalendarDays, { tab: ["এই সপ্তাহ", "This week"] }),
+        page("/admin/vaccination/plans", ["ডাক্তারের নজরে", "Plans needing a vet"], ClipboardList, { tab: ["ডাক্তারের নজরে", "Needs vet"] }),
+      ]),
+      ...link("vac-rules", ["নিয়ম", "Rules"], [
+        page("/admin/vaccination/catalog", ["গ্রুপ ও রোগ", "Groups and diseases"], ListTree, { tab: ["গ্রুপ", "Groups"] }),
+        page("/admin/vaccination/rules", ["টিকার সময়সূচি রুল", "Vaccination schedule rules"], CalendarClock, { tab: ["সময়সূচি", "Schedule"] }),
+        page("/admin/vaccination/co-admin", ["একসাথে দেওয়ার নিয়ম", "Co-administration rules"], Combine, { tab: ["একসাথে", "Together"] }),
+      ]),
+      ...link("vac-products", ["প্রোডাক্ট", "Products"], [
+        page("/admin/vaccination/products", ["প্রোডাক্ট ও স্পন্সর", "Products and sponsorship"], Syringe),
+      ]),
     ],
   },
   {
-    id: "ai-technician-mgmt",
-    labelEn: "AI Technician Operations",
-    labelBn: "এআই অপারেশন",
-    titleEn: "Applications, complaints, and enterprise review",
-    icon: Bot,
+    id: "engine-deworming", labelBn: "কৃমিনাশক", labelEn: "Deworming", titleEn: "Deworming engine", icon: Pill,
     children: [
-      { href: "/admin/ai-technicians", section: "আবেদন ও অভিযোগ", labelBn: "টেকনিশিয়ান তালিকা", titleEn: "AI technicians", icon: Bot },
-      { href: "/admin/partner-fees", section: "নীতি", labelBn: "এআই ফি নীতি", titleEn: "AI fee policy", icon: Calculator },
-      {
-        href: "/admin/ai-technicians/applications", section: "আবেদন ও অভিযোগ",
-        labelBn: "এআই আবেদন",
-        titleEn: "AI technician applications",
-        icon: ClipboardList,
-      },
-      {
-        href: "/admin/ai-technician-complaints", section: "আবেদন ও অভিযোগ",
-        labelBn: "এআই অভিযোগ",
-        titleEn: "AI technician complaints",
-        icon: Flag,
-      },
-      {
-        href: "/enterprise/services/review", section: "এন্টারপ্রাইজ",
-        labelBn: "এন্টারপ্রাইজ সেবা পর্যালোচনা",
-        titleEn: "Enterprise service instance review",
-        icon: Building2,
-        capability: "serviceInstance.view",
-      },
+      ...link("dew-overview", ["ওভারভিউ", "Overview"], [
+        page("/admin/deworming", ["কৃমিনাশক ওভারভিউ ও অগ্রগতি", "Deworming overview and progress"], LayoutDashboard),
+      ]),
+      ...link("dew-targets", ["টার্গেট ও গ্রুপ", "Targets & groups"], [
+        page("/admin/deworming/catalog", ["টার্গেট ও গ্রুপ", "Targets and groups"], Target),
+      ]),
+      ...link("dew-rules", ["সময়সূচি রুল", "Schedule rules"], [
+        page("/admin/deworming/rules", ["কৃমিনাশক সময়সূচি রুল", "Deworming schedule rules"], CalendarClock),
+      ]),
+      ...link("dew-new-animal", ["নতুন প্রাণী", "New animal policy"], [
+        page("/admin/care-plan/new-animal-policy", ["নতুন প্রাণীর কৃমি-টিকা ক্রম", "New animal: deworm first, vaccine after"], Baby),
+      ]),
+      ...link("dew-products", ["প্রোডাক্ট", "Products"], [
+        page("/admin/deworming/products", ["প্রোডাক্ট ও withdrawal", "Products and withdrawal"], Pill),
+      ]),
+      ...link("dew-rotation", ["ওষুধ ঘোরানো", "Drug rotation"], [
+        page("/admin/deworming/rotation", ["ওষুধ ঘোরানোর ক্রম", "Drug rotation sequence"], GitBranch),
+      ]),
+      ...link("dew-sponsorship", ["ব্র্যান্ড অগ্রাধিকার", "Brand priority"], [
+        page("/admin/deworming/sponsorship", ["ব্র্যান্ড অগ্রাধিকার", "Brand priority"], Tag),
+      ]),
+      ...link("dew-verification", ["ভেরিফিকেশন", "Verification"], [
+        page("/admin/deworming/verification", ["ভেরিফিকেশন সেন্টার", "Verification center"], ClipboardCheck),
+      ]),
     ],
   },
   {
-    id: "ai-center",
-    labelEn: "AI Center",
-    labelBn: "এআই সেন্টার",
-    titleEn: "AI Operating System — providers, routing, keys, marketplace, health",
-    icon: Cpu,
-    roles: [USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN, USER_ROLE.SUPPORT],
+    id: "engine-feed", labelBn: "খাদ্য", labelEn: "Feed", titleEn: "Feed formulation engine and feed market", icon: Wheat,
     children: [
-      {
-        href: "/admin/ai-ops", section: "পরিচালনা",
-        labelBn: "এআই সেন্টার",
-        titleEn: "Dashboard",
-        icon: Sparkles,
-        capability: "ai.view",
-      },
-      {
-        href: "/admin/ai-ops/operations", section: "পরিচালনা",
-        labelBn: "অপারেশন",
-        titleEn: "Operations",
-        icon: Activity,
-        capability: "ai.view",
-      },
-      {
-        href: "/admin/ai-ops/providers", section: "মডেল ও প্রোভাইডার",
-        labelBn: "প্রোভাইডার",
-        titleEn: "Providers",
-        icon: Plug,
-        capability: "ai.view",
-      },
-      {
-        href: "/admin/ai-ops/models", section: "মডেল ও প্রোভাইডার",
-        labelBn: "মডেল",
-        titleEn: "Models",
-        icon: BrainCircuit,
-        capability: "ai.view",
-      },
-      {
-        href: "/admin/ai-ops/animal-vision", section: "বিশেষ এআই",
-        labelBn: "প্রাণীর ওজন (ভিশন)",
-        titleEn: "Animal weight vision",
-        icon: Eye,
-        capability: "ai.view",
-      },
-      {
-        href: "/admin/ai-ops/routes", section: "পরিচালনা",
-        labelBn: "রাউটিং",
-        titleEn: "Routing",
-        icon: GitBranch,
-        capability: "ai.view",
-      },
-      {
-        href: "/admin/ai-ops/api-keys", section: "মডেল ও প্রোভাইডার",
-        labelBn: "API কী",
-        titleEn: "API Keys",
-        icon: KeyRound,
-        capability: "ai.secrets.view",
-      },
-      {
-        href: "/admin/ai-ops/prompts", section: "মডেল ও প্রোভাইডার",
-        labelBn: "প্রম্পট",
-        titleEn: "Prompts",
-        icon: Terminal,
-        capability: "ai.view",
-      },
-      {
-        href: "/admin/ai-ops/analytics", section: "পর্যবেক্ষণ",
-        labelBn: "অ্যানালিটিক্স",
-        titleEn: "Analytics",
-        icon: Gauge,
-        capability: "ai.view",
-      },
-      {
-        href: "/admin/ai-ops/marketplace", section: "মডেল ও প্রোভাইডার",
-        labelBn: "মার্কেটপ্লেস",
-        titleEn: "Marketplace",
-        icon: Store,
-        capability: "ai.view",
-      },
-      {
-        href: "/admin/ai-ops/health", section: "পর্যবেক্ষণ",
-        labelBn: "হেলথ",
-        titleEn: "Health",
-        icon: HeartPulse,
-        capability: "ai.view",
-      },
-      {
-        href: "/admin/ai-ops/logs", section: "পর্যবেক্ষণ",
-        labelBn: "লগ",
-        titleEn: "Logs",
-        icon: ScrollText,
-        capability: "ai.view",
-      },
-      {
-        href: "/admin/ai-ops/feed-intelligence", section: "বিশেষ এআই",
-        labelBn: "ফিড ইন্টেলিজেন্স",
-        titleEn: "Feed Intelligence — VKL ingredients & toxic alerts",
-        icon: FlaskConical,
-        capability: "ai.feed.view",
-      },
-      {
-        href: "/admin/ai-ops/readiness", section: "পর্যবেক্ষণ",
-        labelBn: "রেডিনেস",
-        titleEn: "Readiness",
-        icon: ClipboardCheck,
-        capability: "ai.manage",
-        roles: [USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN],
-      },
-      {
-        href: "/admin/ai-ops/settings", section: "পরিচালনা",
-        labelBn: "সেটিংস",
-        titleEn: "Settings",
-        icon: Settings,
-        capability: "ai.manage",
-      },
+      ...link("feed-rations", ["রেশন", "Rations"], [
+        page("/admin/feed-engine/oversight", ["রেশন তদারকি কেন্দ্র", "Ration oversight center"], Eye, { tab: ["তদারকি", "Oversight"] }),
+        page("/admin/feed-engine/oversight/rations", ["সব রেশন (সার্চ ও ইতিহাস)", "All rations: search & history"], Layers, { tab: ["সব রেশন", "All"] }),
+        page("/admin/feed-engine/oversight/log", ["তদারকি অডিট লগ", "Oversight audit log"], FileText, { tab: ["লগ", "Log"] }),
+      ]),
+      ...link("feed-standards", ["পুষ্টিমান", "Standards"], [
+        page("/admin/feed-engine/requirement-sets", ["চাহিদা সহগ-সেট", "Requirement coefficient sets"], Calculator, { tab: ["চাহিদা", "Requirements"] }),
+        page("/admin/feed-engine/nutrient-standards", ["পুষ্টির আদর্শ মান", "Nutrient standards (min / ideal / max)"], Percent, { tab: ["আদর্শ মান", "Nutrients"] }),
+        page("/admin/feed-engine/ration-lock", ["রেশন বন্ধ খোলা (বিশেষজ্ঞ)", "Ration lock release"], Lock, { tab: ["লক", "Lock"] }),
+      ]),
+      ...link("feed-ingredients", ["উপাদান", "Ingredients"], [
+        page("/admin/feed-engine/ingredients", ["খাদ্য উপাদান ও সীমা", "Feed ingredients & limits"], Wheat, { tab: ["তালিকা", "List"] }),
+        page("/admin/feed-engine/prices", ["মূল দাম তালিকা", "Main price table"], Coins, { tab: ["দাম", "Prices"] }),
+        page("/admin/feed-engine/price-requests", ["দাম প্রস্তাব অনুমোদন", "Price proposals"], Inbox, { tab: ["প্রস্তাব", "Proposals"] }),
+        page("/admin/feed-engine/price-audit", ["দাম পরিবর্তনের লগ", "Price audit log"], FileText, { tab: ["লগ", "Log"] }),
+      ]),
+      // These pages share FeedEcosystemShell, which draws the full tab row from FEED_ECOSYSTEM_NAV.
+      ...link("feed-market", ["খাদ্য বাজার", "Market"], [
+        page("/admin/feed-ecosystem", ["ইকোসিস্টেম সারাংশ", "Feed ecosystem hub"], Store),
+        page("/admin/feed-ecosystem/items", ["খাদ্য আইটেম", "Feed items"], Leaf),
+        page("/admin/feed-ecosystem/vendors", ["ভেন্ডর", "Feed vendors"], Handshake),
+        page("/admin/feed-ecosystem/analytics", ["খাদ্য অ্যানালিটিক্স", "Feed analytics"], TrendingUp),
+        page("/admin/feed-ecosystem/moderation", ["খাদ্য অনুমোদন", "Feed approval queue"], ShieldCheck),
+        page("/admin/feed-catalog", ["লেগাসি ক্যাটালগ", "Legacy feed catalog"], Archive),
+      ], true),
     ],
   },
   {
-    id: "feed-ecosystem",
-    labelEn: "Feed & Livestock Ecosystem",
-    labelBn: "খাদ্য ও পশু",
-    titleEn: "Phase 4 feed master, vendors, analytics",
-    icon: Wheat,
+    id: "engine-qurbani", labelBn: "কোরবানি", labelEn: "Qurbani", titleEn: "Qurbani fattening project", icon: Beef,
+    children: link("qurbani", ["কোরবানি", "Qurbani"], [
+      page("/admin/feed-engine/qurbani", ["প্রকল্প ও মাংস", "Project and meat"], Beef, { tab: ["প্রকল্প", "Project"] }),
+      page("/admin/feed-engine/qurbani/growth", ["ওজন বৃদ্ধি (জাত অনুযায়ী)", "Weight gain by breed"], LineChart, { tab: ["ওজন বৃদ্ধি", "Growth"] }),
+      page("/admin/feed-engine/qurbani/packages/high", ["উচ্চ প্যাকেজ", "High package"], Package, { tab: ["উচ্চ", "High"] }),
+      page("/admin/feed-engine/qurbani/packages/medium", ["মধ্যম প্যাকেজ", "Medium package"], PackageOpen, { tab: ["মধ্যম", "Medium"] }),
+      page("/admin/feed-engine/qurbani/packages/low", ["নিম্ন প্যাকেজ", "Low package"], Box, { tab: ["নিম্ন", "Low"] }),
+    ]),
+  },
+
+  {
+    id: "haat", labelBn: "হাট", labelEn: "Haat", titleEn: "Marketplace moderation", icon: Store,
+    children: link("haat", ["হাট", "Haat"], [
+      page("/admin/haat", ["হাট সারাংশ", "Haat overview"], Store),
+      page("/admin/haat/listings", ["বিজ্ঞাপন", "Listings"], ClipboardList),
+      page("/admin/haat/categories", ["ক্যাটাগরি", "Categories"], Tags),
+      page("/admin/haat/prices", ["দাম রেফারেন্স", "Price references"], Coins),
+      page("/admin/haat/reports", ["রিপোর্ট", "Reports"], Flag),
+      page("/admin/haat/settings", ["সেটিংস", "Settings"], Settings),
+    ]),
+  },
+
+  {
+    id: "shop", labelBn: "শপ", labelEn: "Shop", titleEn: "Prani Doctor products and the customer app shop", icon: Store,
     children: [
-      {
-        href: "/admin/feed-ecosystem", section: "ইকোসিস্টেম",
-        labelBn: "ইকোসিস্টেম সারাংশ",
-        titleEn: "Feed ecosystem hub",
-        icon: Wheat,
-      },
-      {
-        href: "/admin/feed-ecosystem/items", section: "ইকোসিস্টেম",
-        labelBn: "খাদ্য আইটেম",
-        titleEn: "Phase 4 feed items",
-        icon: Leaf,
-      },
-      {
-        href: "/admin/feed-ecosystem/vendors", section: "ইকোসিস্টেম",
-        labelBn: "ভেন্ডর",
-        titleEn: "Feed vendors",
-        icon: Handshake,
-      },
-      {
-        href: "/admin/feed-ecosystem/analytics", section: "ইকোসিস্টেম",
-        labelBn: "খাদ্য অ্যানালিটিক্স",
-        titleEn: "Feed analytics",
-        icon: TrendingUp,
-      },
-      {
-        href: "/admin/feed-ecosystem/moderation", section: "অনুমোদন ও পুরোনো",
-        labelBn: "অনুমোদন",
-        titleEn: "Approval queue",
-        icon: ShieldCheck,
-      },
-      {
-        href: "/admin/feed-catalog", section: "অনুমোদন ও পুরোনো",
-        labelBn: "লেগাসি ক্যাটালগ",
-        titleEn: "Legacy feed catalog",
-        icon: Archive,
-      },
+      ...link("pd-products", ["নিজস্ব পণ্য", "PD Products"], [
+        page("/admin/pd-products", ["পণ্য তালিকা ও বিস্তারিত", "Products, recipes and farmer guides"], Layers, { tab: ["তালিকা", "List"] }),
+        page("/admin/pd-products/orders", ["নিজস্ব পণ্যের অর্ডার", "PD product orders"], Package, { tab: ["অর্ডার", "Orders"] }),
+        page("/admin/pd-products/audit", ["পরিবর্তনের লগ", "Change log"], FileText, { tab: ["লগ", "Log"] }),
+      ]),
+      ...link("app-shop", ["অ্যাপ শপ", "App Shop"], [
+        page("/admin/shop-orders", ["অ্যাপ শপ: অর্ডার, ফেরত ও সেটিংস", "App shop orders and settings"], Package),
+      ]),
     ],
   },
   {
-    id: "semen-breeding",
-    labelEn: "Semen / Breeding Management",
-    labelBn: "সিমেন ও ব্রিডিং",
-    titleEn: "Semen providers, breeds, and service templates",
-    icon: Dna,
+    id: "books", labelBn: "বইঘর", labelEn: "Book library",
+    titleEn: "Book library: books, contents, rights, sales and settings", icon: BookOpen,
     children: [
-      {
-        href: "/admin/semen-providers", section: "সিমেন",
-        labelBn: "সিমেন প্রদানকারী",
-        titleEn: "Semen providers (master)",
-        icon: Dna,
-      },
-      {
-        href: "/admin/livestock-breeds", section: "জাত",
-        labelBn: "পশুর জাত",
-        titleEn: "Livestock breeds (master)",
-        icon: Beef,
-      },
-      {
-        href: "/admin/animal-catalog", section: "জাত",
-        labelBn: "প্রাণীর জাতের ছবি",
-        titleEn: "Animal breed photos",
-        icon: Image,
-      },
-      {
-        href: "/admin/semen-service-templates", section: "সিমেন",
-        labelBn: "সিমেন টেমপ্লেট",
-        titleEn: "Semen service templates",
-        icon: FileText,
-      },
+      ...link("books-all", ["সব বই", "All books"], [
+        page("/admin/books", ["সব বই", "All books"], BookOpen, { capability: "books.view" }),
+      ]),
+      ...link("books-new", ["নতুন বই", "New book"], [
+        page("/admin/books/new", ["নতুন বই", "New book"], FilePlus2, { capability: "books.manage" }),
+      ]),
+      ...link("books-subjects", ["বিষয়", "Subjects"], [
+        page("/admin/books/subjects", ["বিষয়", "Subjects"], Tags, { capability: "books.manage" }),
+      ]),
+      ...link("books-authors", ["লেখক ও অনুমতি", "Authors and rights"], [
+        page("/admin/books/authors", ["লেখক ও অনুমতি", "Authors and rights"], PenLine, { capability: "books.manage" }),
+      ]),
+      ...link("books-sales", ["বিক্রি ও হিসাব", "Sales and accounts"], [
+        page("/admin/books/sales", ["বিক্রি ও হিসাব", "Sales and accounts"], Receipt, { capability: "books.finance" }),
+      ]),
+      ...link("books-settings", ["সেটিংস", "Settings"], [
+        page("/admin/books/settings", ["বইঘর সেটিংস", "Book library settings"], Settings, { capability: "books.manage" }),
+      ]),
     ],
   },
   {
-    id: "farm-setup",
-    labelEn: "Farm Setup",
-    labelBn: "খামার সেটআপ",
-    titleEn: "Farm types and sub types",
-    icon: Tractor,
+    id: "portals-medicine", labelBn: "ওষুধ", labelEn: "Medicine",
+    titleEn: "Medicine companies, verification queue, quality reports, unmatched terms", icon: Pill,
     children: [
-      {
-        href: "/admin/farm-setup",
-        labelBn: "খামারের ধরন",
-        titleEn: "Farm types (master)",
-        icon: Tractor,
-      },
+      ...link("medicine-companies", ["কোম্পানি", "Companies"], [
+        page("/admin/organizations/type/medicine-company", ["প্রতিষ্ঠান", "Organisations"], Building2, { roles: ADMIN_ONLY }),
+      ]),
+      ...link("medicine-review", ["যাচাই", "Review"], [
+        page("/admin/medicine/verification", ["মেডিসিন যাচাই", "Medicine verification"], ClipboardCheck, { tab: ["মেডিসিন", "Medicines"], roles: ADMIN_ONLY }),
+        page("/admin/medicine/quality-reports", ["মান-সংক্রান্ত রিপোর্ট", "Quality reports"], ShieldAlert, { tab: ["মান", "Quality"], roles: ADMIN_ONLY }),
+        // Medicine and disease names doctors typed outside the master catalogue.
+        page("/admin/unmatched-terms", ["অমিল শব্দ", "Unmatched terms"], ListTree, { tab: ["অমিল শব্দ", "Unmatched"], roles: ADMIN_ONLY }),
+      ]),
     ],
   },
   {
-    id: "customer-animal",
-    labelEn: "Customer & Animal Records",
-    labelBn: "গ্রাহক ও প্রাণী",
-    titleEn: "Customers and animal profiles",
-    icon: Users,
+    id: "portals-semen", labelBn: "ব্রিডিং", labelEn: "Breeding",
+    titleEn: "Semen companies, bulls, batches, templates and breeds", icon: Dna,
     children: [
-      {
-        href: "/admin/customers", section: "গ্রাহক",
-        labelBn: "ইউজার / কাস্টমার",
-        titleEn: "Users / Customers",
-        icon: Users,
-      },
-      {
-        href: "/admin/animals", section: "প্রাণী",
-        labelBn: "প্রাণীর প্রোফাইল",
-        titleEn: "Animal profiles",
-        icon: PawPrint,
-      },
-      { href: "/admin/animal-weight", section: "প্রাণী", labelBn: "প্রাণীর ওজন সেটিং", titleEn: "Animal weight settings", icon: Weight },
+      ...link("semen-companies", ["কোম্পানি", "Companies"], [
+        page("/admin/organizations/type/semen-company", ["প্রতিষ্ঠান", "Organisations"], Building2, { roles: ADMIN_ONLY }),
+        page("/admin/semen-portal", ["পোর্টাল নিয়ন্ত্রণ", "Portal control"], Layers, { tab: ["নিয়ন্ত্রণ", "Control"], roles: ADMIN_ONLY }),
+        page("/admin/semen-providers", ["সিমেন প্রদানকারী", "Semen providers (master)"], Dna, { tab: ["প্রদানকারী", "Providers"], roles: ADMIN_ONLY }),
+      ]),
+      ...link("semen-bulls", ["বুল", "Bulls"], [
+        page("/admin/semen-bulls", ["ব্রিডিং বুল", "Breeding bulls (every provider)"], Tag, { tab: ["বুল", "Bulls"], roles: ADMIN_ONLY }),
+        page("/admin/semen-batches", ["ব্যাচ যাচাই", "Batch verification"], Dna, { tab: ["ব্যাচ", "Batches"], roles: ADMIN_ONLY }),
+        page("/admin/semen-service-templates", ["সিমেন টেমপ্লেট", "Semen service templates"], FileText, { tab: ["টেমপ্লেট", "Templates"], roles: ADMIN_ONLY }),
+      ]),
+      ...link("breeds", ["জাত", "Breeds"], [
+        page("/admin/livestock-breeds", ["পশুর জাত", "Livestock breeds (master)"], Beef, { tab: ["তালিকা", "List"], roles: ADMIN_ONLY }),
+        page("/admin/animal-catalog", ["প্রাণীর জাতের ছবি", "Animal breed photos"], Image, { tab: ["ছবি", "Photos"], roles: ADMIN_ONLY }),
+      ]),
     ],
   },
   {
-    id: "service-treatment",
-    labelEn: "Service & Treatment",
-    labelBn: "সেবা ও চিকিৎসা",
-    titleEn: "Service requests, treatment records, prescriptions",
-    icon: HeartPulse,
+    id: "portals-authorities", labelBn: "কর্তৃপক্ষ", labelEn: "Authorities",
+    titleEn: "Veterinary Council and government authorities", icon: Gavel,
+    children: link("authorities", ["কর্তৃপক্ষ", "Authorities"], [
+      page("/admin/organizations/type/regulator", ["ভেটেরিনারি কাউন্সিল", "Veterinary Council"], Gavel, { tab: ["কাউন্সিল", "Council"], roles: ADMIN_ONLY }),
+      page("/admin/organizations/type/govt-authority", ["সরকারি কর্তৃপক্ষ", "Govt. authorities"], Building2, { tab: ["সরকারি", "Govt."], roles: ADMIN_ONLY }),
+    ]),
+  },
+  {
+    id: "portals-admin", labelBn: "পোর্টাল অ্যাক্সেস", labelEn: "Portal Access",
+    titleEn: "Portal accounts, passwords, access takeover, invitations, audit", icon: KeyRound,
+    children: link("portal-access", ["পোর্টাল অ্যাক্সেস", "Portal Access"], [
+      page("/admin/portal-admins", ["পোর্টালের সব সদস্য", "All portal members"], Users, { tab: ["সদস্য", "Members"], roles: ADMIN_ONLY }),
+      page("/admin/portal-invitations", ["পোর্টাল আমন্ত্রণ", "Portal invitations"], Mail, { tab: ["আমন্ত্রণ", "Invitations"], roles: ADMIN_ONLY }),
+      page("/admin/portal-audit", ["পোর্টাল অডিট লগ", "Portal audit log"], FileText, { tab: ["অডিট", "Audit"], roles: ADMIN_ONLY }),
+    ]),
+  },
+
+  // --- System ---
+  {
+    id: "ai-center", labelBn: "এআই সেন্টার", labelEn: "AI Center",
+    titleEn: "AI providers, routing, keys, marketplace, health", icon: Cpu, roles: PANEL_ROLES,
     children: [
-      {
-        href: "/admin/service-requests", section: "অনুরোধ ও কেস",
-        labelBn: "সার্ভিস রিকোয়েস্ট",
-        titleEn: "Service requests",
-        icon: Ticket,
-      },
-      {
-        href: "/admin/cases", section: "অনুরোধ ও কেস",
-        labelBn: "কেস",
-        titleEn: "Cases (service requests)",
-        icon: FolderKanban,
-      },
-      {
-        href: "/admin/appointments", section: "অনুরোধ ও কেস",
-        labelBn: "অ্যাপয়েন্টমেন্ট",
-        titleEn: "Appointments (service requests)",
-        icon: CalendarDays,
-      },
-      {
-        href: "/admin/reports", section: "চিকিৎসা রেকর্ড",
-        labelBn: "চিকিৎসা রেকর্ড",
-        titleEn: "Treatment records",
-        icon: FileText,
-      },
-      {
-        href: "/admin/prescriptions", section: "চিকিৎসা রেকর্ড",
-        labelBn: "প্রেসক্রিপশন",
-        titleEn: "Prescriptions",
-        icon: Pill,
-      },
-      {
-        href: "/admin/telemed-question-bank", section: "চিকিৎসা রেকর্ড",
-        labelBn: "প্রশ্নভাণ্ডার",
-        titleEn: "Telemedicine question bank",
-        icon: FileText,
-      },
+      ...link("ai-overview", ["ওভারভিউ", "Overview"], [
+        page("/admin/ai-ops", ["এআই সেন্টার", "AI Center dashboard"], Sparkles, { tab: ["ড্যাশবোর্ড", "Dashboard"], capability: "ai.view" }),
+        page("/admin/ai-ops/operations", ["অপারেশন", "Operations"], Activity, { capability: "ai.view" }),
+        page("/admin/ai-ops/analytics", ["এআই অ্যানালিটিক্স", "AI analytics"], Gauge, { tab: ["অ্যানালিটিক্স", "Analytics"], capability: "ai.view" }),
+      ]),
+      ...link("ai-models", ["মডেল", "Models"], [
+        page("/admin/ai-ops/providers", ["প্রোভাইডার", "Providers"], Plug, { capability: "ai.view" }),
+        page("/admin/ai-ops/models", ["মডেল", "Models"], BrainCircuit, { capability: "ai.view" }),
+        page("/admin/ai-ops/marketplace", ["মার্কেটপ্লেস", "Marketplace"], Store, { capability: "ai.view" }),
+        page("/admin/ai-ops/api-keys", ["API কী", "API Keys"], KeyRound, { capability: "ai.secrets.view" }),
+        page("/admin/ai-ops/prompts", ["প্রম্পট", "Prompts"], Terminal, { capability: "ai.view" }),
+      ]),
+      ...link("ai-monitoring", ["মনিটরিং", "Monitoring"], [
+        page("/admin/ai-ops/health", ["হেলথ", "Health"], HeartPulse, { capability: "ai.view" }),
+        page("/admin/ai-ops/logs", ["লগ", "Logs"], ScrollText, { capability: "ai.view" }),
+        page("/admin/ai-ops/readiness", ["রেডিনেস", "Readiness"], ClipboardCheck, { capability: "ai.manage", roles: ADMIN_ONLY }),
+      ]),
+      ...link("ai-tools", ["বিশেষ এআই", "Tools"], [
+        page("/admin/ai-ops/animal-vision", ["প্রাণীর ওজন (ভিশন)", "Animal weight vision"], Eye, { tab: ["ওজন ভিশন", "Weight vision"], capability: "ai.view" }),
+        page("/admin/ai-ops/feed-intelligence", ["ফিড ইন্টেলিজেন্স", "Feed Intelligence"], FlaskConical, { tab: ["ফিড এআই", "Feed AI"], capability: "ai.feed.view" }),
+      ]),
+      ...link("ai-settings", ["সেটিংস", "Settings"], [
+        page("/admin/ai-ops/settings", ["এআই সেটিংস", "AI settings"], Settings, { tab: ["সাধারণ", "General"], capability: "ai.manage" }),
+        page("/admin/ai-ops/routes", ["রাউটিং", "Routing"], GitBranch, { capability: "ai.view" }),
+      ]),
     ],
   },
   {
-    id: "finance",
-    labelEn: "Finance",
-    labelBn: "আর্থিক",
-    titleEn: "Billing",
-    icon: Wallet,
+    id: "content-comms", labelBn: "কন্টেন্ট", labelEn: "Content",
+    titleEn: "Knowledge Hub, notifications and public website", icon: Megaphone,
     children: [
-      {
-        href: "/admin/billing",
-        labelBn: "বিলিং",
-        titleEn: "Billing",
-        icon: Receipt,
-      },
+      ...link("knowledge", ["নলেজ হাব", "Knowledge"], [page("/admin/knowledge-hub", ["নলেজ হাব", "Knowledge Hub"], BookOpen)]),
+      ...link("notifications", ["নোটিফিকেশন", "Notifications"], [page("/admin/notifications", ["নোটিফিকেশন ও SMS", "Notifications & SMS"], Bell)]),
+      ...link("website", ["ওয়েবসাইট", "Website"], [
+        page("/admin/website-showcase", ["ওয়েবসাইট শোকেস", "Public website showcase"], Globe, { capability: "showcase.view" }),
+      ]),
     ],
   },
   {
-    id: "content-comms",
-    labelEn: "Content & Communication",
-    labelBn: "কন্টেন্ট ও যোগাযোগ",
-    titleEn: "Knowledge Hub and notifications",
-    icon: Megaphone,
+    id: "setup", labelBn: "সেটআপ", labelEn: "Setup", titleEn: "Locations, farm types and service categories", icon: MapPinned,
     children: [
-      {
-        href: "/admin/knowledge-hub",
-        labelBn: "নলেজ হাব",
-        titleEn: "Knowledge Hub",
-        icon: BookOpen,
-      },
-      {
-        href: "/admin/notifications",
-        labelBn: "নোটিফিকেশন ও SMS",
-        titleEn: "Notifications & SMS",
-        icon: Bell,
-      },
+      ...link("locations", ["লোকেশন", "Locations"], [
+        page("/admin/areas", ["এরিয়া", "Areas"], MapPin),
+        page("/admin/locations", ["লোকেশন মাস্টার", "BD location master (CSV / verify)"], MapPinned, { tab: ["মাস্টার", "Master"] }),
+      ]),
+      ...link("farm-types", ["খামারের ধরন", "Farm Types"], [page("/admin/farm-setup", ["খামারের ধরন", "Farm types (master)"], Tractor)]),
+      // The booking master list, not the category tree inside the service catalog.
+      ...link("service-categories", ["সার্ভিস ক্যাটাগরি", "Categories"], [
+        page("/admin/service-categories", ["সার্ভিস ক্যাটাগরি", "Service categories (master)"], ListTree),
+      ]),
     ],
   },
   {
-    id: "developer-tools",
-    labelEn: "Developer Tools",
-    labelBn: "ডেভেলপার টুলস",
-    titleEn: "Development and diagnostics",
-    icon: Terminal,
+    // COMMUNITY BEGIN
+    id: "community", labelBn: "কমিউনিটি", labelEn: "Community", titleEn: "Community: feed, courses, messages, members, controls and audit", icon: MessagesSquare, roles: ADMIN_ONLY,
     children: [
-      {
-        href: "/admin/dev-tools/otp-logs", section: "ডেভেলপার",
-        labelBn: "(ডেভ) OTP লগ",
-        titleEn: "Dev OTP logs",
-        icon: Bug,
-        roles: [USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN],
-      },
-      {
-        href: "/admin/contact-violations", section: "নিরাপত্তা ও অডিট",
-        labelBn: "কন্ট্যাক্ট ভায়োলেশন",
-        titleEn: "Contact guard violations",
-        icon: ShieldAlert,
-        roles: [USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN],
-      },
-      {
-        href: "/admin/audit", section: "নিরাপত্তা ও অডিট",
-        labelBn: "অডিট",
-        titleEn: "Audit hub",
-        icon: History,
-        roles: [USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN],
-      },
-      {
-        href: "/admin/organizations", section: "বাইরের পোর্টাল",
-        labelBn: "বাইরের প্রতিষ্ঠান",
-        titleEn: "External organisations & data grants",
-        icon: Building2,
-        roles: [USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN],
-      },
-      {
-        href: "/admin/unmatched-terms", section: "বাইরের পোর্টাল",
-        labelBn: "অমিল ওষুধ/রোগ",
-        titleEn: "Unmatched medicine & disease terms",
-        icon: ListTree,
-        roles: [USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN],
-      },
-      {
-        href: "/admin/semen-batches", section: "বাইরের পোর্টাল",
-        labelBn: "সিমেন ব্যাচ যাচাই",
-        titleEn: "Semen batch verification",
-        icon: Dna,
-        roles: [USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN],
-      },
-      {
-        href: "/admin/portal-audit", section: "বাইরের পোর্টাল",
-        labelBn: "পোর্টাল অডিট",
-        titleEn: "Portal & admin audit",
-        icon: FileText,
-        roles: [USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN],
-      },
+      ...link("community-overview", ["ওভারভিউ", "Overview"], [
+        page("/admin/community", ["কমিউনিটি ওভারভিউ", "Community overview"], LayoutDashboard, { tab: ["সারাংশ", "Summary"] }),
+      ]),
+      ...link("community-content", ["কনটেন্ট মডারেশন", "Content moderation"], [
+        page("/admin/community/reports", ["অভিযোগ", "Reports"], Flag),
+        page("/admin/community/posts", ["সব পোস্ট", "All posts"], FileText),
+      ]),
+      ...link("community-home", ["হোম নিয়ন্ত্রণ", "Home control"], [
+        page("/admin/community/home-control", ["হোম নিয়ন্ত্রণ", "Home control"], Layers),
+      ]),
+      ...link("community-courses", ["পাঠশালা", "Courses"], [
+        page("/admin/community/courses", ["পর্যালোচনা দরকার", "Courses to review"], ClipboardCheck, { tab: ["পর্যালোচনা", "To review"] }),
+        page("/admin/community/courses/all", ["সব কোর্স", "All courses"], BookOpen),
+        page("/admin/community/orders", ["অর্ডার ও ফেরত", "Orders and refunds"], Banknote),
+      ]),
+      ...link("community-messages", ["বার্তা", "Messages"], [
+        page("/admin/community/messages", ["অভিযোগ করা বার্তা", "Reported messages"], MessageSquare, { tab: ["অভিযোগ", "Reports"] }),
+        page("/admin/community/messages/retention", ["মোছার অনুমোদন", "Deletion approvals"], Archive, { tab: ["মোছার অনুমোদন", "Deletions"] }),
+      ]),
+      ...link("community-members", ["সদস্য", "Members"], [
+        page("/admin/community/members", ["সদস্য ও বিধিনিষেধ", "Members and restrictions"], UsersRound),
+      ]),
+      ...link("community-control", ["নিয়ন্ত্রণ ও সেটিংস", "Controls and settings"], [
+        page("/admin/community/settings", ["জরুরি সুইচ", "Switches"], ShieldCheck),
+        page("/admin/community/settings/revenue", ["কোর্সের আয় ও নিয়ম", "Course revenue and rules"], Coins, { tab: ["আয় ও নিয়ম", "Revenue"] }),
+        page("/admin/community/settings/messaging", ["বার্তার সীমা", "Message limits"], Gauge, { tab: ["বার্তার সীমা", "Limits"] }),
+        page("/admin/community/settings/video", ["ভিডিও সংরক্ষণ", "Video storage"], Archive, { tab: ["ভিডিও", "Video"] }),
+      ]),
+      ...link("community-audit", ["অডিট লগ", "Audit log"], [
+        page("/admin/community/audit", ["কমিউনিটি অডিট লগ", "Community audit log"], History),
+      ]),
     ],
+    // COMMUNITY END
   },
   {
-    id: "system",
-    labelEn: "System",
-    labelBn: "সিস্টেম",
-    titleEn: "Admin settings and configuration",
-    icon: Settings,
+    id: "system", labelBn: "সিস্টেম", labelEn: "System", titleEn: "Settings, roles, launch health, audit and logs", icon: Settings, roles: PANEL_ROLES,
+
     children: [
-      {
-        href: "/admin/service-categories", section: "কনফিগারেশন",
-        labelBn: "সার্ভিস ক্যাটাগরি",
-        titleEn: "Service categories (master)",
-        icon: ListTree,
-      },
-      {
-        href: "/admin/launch-ops", section: "কনফিগারেশন",
-        labelBn: "লঞ্চ অপারেশন",
-        titleEn: "Launch operations & health",
-        icon: Rocket,
-      },
-      {
-        href: "/admin/settings", section: "সেটিংস ও অনুমতি",
-        labelBn: "সেটিংস",
-        titleEn: "Settings",
-        icon: Settings,
-      },
-      {
-        href: "/admin/settings/roles", section: "সেটিংস ও অনুমতি",
-        labelBn: "ভূমিকা",
-        titleEn: "Roles (read-only)",
-        icon: UsersRound,
-      },
-      {
-        href: "/admin/settings/permissions", section: "সেটিংস ও অনুমতি",
-        labelBn: "অনুমতি",
-        titleEn: "Permissions (read-only)",
-        icon: ShieldCheck,
-      },
-    ],
-  },
-  {
-    id: "engine-vaccination",
-    labelEn: "Vaccination",
-    labelBn: "ভ্যাকসিনেশন",
-    titleEn: "Dedicated engine — vaccination",
-    icon: Syringe,
-    children: [
-      { href: "/admin/vaccination", section: "সময়সূচি ও ক্যাটালগ", labelBn: "ওভারভিউ ও অগ্রগতি", titleEn: "Overview and progress", icon: LayoutDashboard },
-      { href: "/admin/vaccination/catalog", section: "সময়সূচি ও ক্যাটালগ", labelBn: "গ্রুপ ও রোগ", titleEn: "Groups and diseases", icon: ListTree },
-      { href: "/admin/vaccination/rules", section: "সময়সূচি ও ক্যাটালগ", labelBn: "সময়সূচি রুল", titleEn: "Schedule rules", icon: CalendarClock },
-      { href: "/admin/vaccination/weekly", section: "তদারকি", labelBn: "এই সপ্তাহের টিকা", titleEn: "This week's vaccinations", icon: CalendarDays },
-      { href: "/admin/vaccination/plans", section: "তদারকি", labelBn: "ডাক্তারের নজরে", titleEn: "Plans needing a vet", icon: ClipboardList },
-      { href: "/admin/vaccination/products", section: "প্রোডাক্ট", labelBn: "প্রোডাক্ট ও স্পন্সর", titleEn: "Products and sponsorship", icon: Syringe },
-      { href: "/admin/vaccination/co-admin", section: "সময়সূচি ও ক্যাটালগ", labelBn: "একসাথে দেওয়ার নিয়ম", titleEn: "Co-administration rules", icon: Combine },
-    ],
-  },
-  {
-    id: "engine-deworming",
-    labelEn: "Deworming",
-    labelBn: "কৃমিনাশক",
-    titleEn: "Dedicated engine — deworming",
-    icon: Pill,
-    children: [
-      { href: "/admin/deworming", section: "সময়সূচি ও ক্যাটালগ", labelBn: "ওভারভিউ ও অগ্রগতি", titleEn: "Overview and progress", icon: LayoutDashboard },
-      { href: "/admin/deworming/catalog", section: "সময়সূচি ও ক্যাটালগ", labelBn: "টার্গেট ও গ্রুপ", titleEn: "Targets and groups", icon: Target },
-      { href: "/admin/deworming/rules", section: "সময়সূচি ও ক্যাটালগ", labelBn: "সময়সূচি রুল", titleEn: "Schedule rules", icon: CalendarClock },
-      { href: "/admin/deworming/products", section: "প্রোডাক্ট", labelBn: "প্রোডাক্ট ও withdrawal", titleEn: "Products and withdrawal", icon: Pill },
-      { href: "/admin/deworming/verification", section: "প্রোডাক্ট", labelBn: "ভেরিফিকেশন সেন্টার", titleEn: "Verification center", icon: ClipboardCheck },
-      { href: "/admin/deworming/sponsorship", section: "প্রোডাক্ট", labelBn: "ব্র্যান্ড অগ্রাধিকার", titleEn: "Brand priority", icon: Tag },
-      { href: "/admin/care-plan/new-animal-policy", section: "নতুন প্রাণীর নিয়ম", labelBn: "নতুন প্রাণীর কৃমি-টিকা ক্রম", titleEn: "New animal: deworm first, vaccine after", icon: Baby },
-    ],
-  },
-  {
-    id: "engine-feed",
-    labelEn: "Feed formulation",
-    labelBn: "ফিড ফর্মুলেশন",
-    titleEn: "Dedicated engine — feed formulation",
-    icon: FlaskConical,
-    children: [
-      { href: "/admin/feed-engine/requirement-sets", section: "চাহিদা ও মান", labelBn: "চাহিদা সহগ-সেট", titleEn: "Requirement coefficient sets", icon: Calculator },
-      { href: "/admin/feed-engine/nutrient-standards", section: "চাহিদা ও মান", labelBn: "পুষ্টির আদর্শ মান", titleEn: "Nutrient standards (min / ideal / max)", icon: Percent },
-      { href: "/admin/feed-engine/ration-lock", section: "চাহিদা ও মান", labelBn: "রেশন বন্ধ খোলা (বিশেষজ্ঞ)", titleEn: "Ration lock release", icon: Lock },
-      { href: "/admin/feed-engine/oversight", section: "রেশন তদারকি", labelBn: "রেশন তদারকি কেন্দ্র", titleEn: "Ration oversight center", icon: Lock },
-      { href: "/admin/feed-engine/oversight/rations", section: "রেশন তদারকি", labelBn: "সব রেশন (সার্চ ও ইতিহাস)", titleEn: "All rations — search & history", icon: Lock },
-      { href: "/admin/feed-engine/oversight/log", section: "রেশন তদারকি", labelBn: "তদারকি অডিট লগ", titleEn: "Oversight audit log", icon: FileText },
-      { href: "/admin/feed-engine/ingredients", section: "খাদ্য উপাদান", labelBn: "খাদ্য উপাদান ও সীমা", titleEn: "Feed ingredients & limits", icon: Wheat },
-      { href: "/admin/feed-engine/prices", section: "দাম", labelBn: "মূল দাম তালিকা", titleEn: "Main price table", icon: Coins },
-      { href: "/admin/feed-engine/price-requests", section: "দাম", labelBn: "দাম প্রস্তাব অনুমোদন", titleEn: "Price proposals", icon: Inbox },
-      { href: "/admin/feed-engine/price-audit", section: "দাম", labelBn: "দাম পরিবর্তনের লগ", titleEn: "Price audit log", icon: FileText },
-    ],
-  },
-  {
-    id: "pd-products",
-    labelEn: "Prani Doctor products",
-    labelBn: "প্রাণী ডাক্তার পণ্য",
-    titleEn: "Prani Doctor own products (feed additives)",
-    icon: Package,
-    children: [
-      { href: "/admin/pd-products", section: "পণ্য", labelBn: "পণ্য তালিকা ও বিস্তারিত", titleEn: "Products, recipes and farmer guides", icon: Layers },
-      { href: "/admin/pd-products/audit", section: "লগ", labelBn: "পরিবর্তনের লগ", titleEn: "Change log", icon: FileText },
-    ],
-  },
-  {
-    id: "engine-qurbani",
-    labelEn: "Qurbani project",
-    labelBn: "কোরবানি প্রকল্প",
-    titleEn: "Qurbani fattening project",
-    icon: Beef,
-    children: [
-      { href: "/admin/feed-engine/qurbani", section: "প্রকল্প", labelBn: "প্রকল্প ও মাংস", titleEn: "Project and meat", icon: Beef },
-      { href: "/admin/feed-engine/qurbani/growth", section: "প্রকল্প", labelBn: "ওজন বৃদ্ধি (জাত অনুযায়ী)", titleEn: "Weight gain by breed", icon: LineChart },
-      { href: "/admin/feed-engine/qurbani/packages/high", section: "প্যাকেজ", labelBn: "উচ্চ প্যাকেজ", titleEn: "High package", icon: Package },
-      { href: "/admin/feed-engine/qurbani/packages/medium", section: "প্যাকেজ", labelBn: "মধ্যম প্যাকেজ", titleEn: "Medium package", icon: PackageOpen },
-      { href: "/admin/feed-engine/qurbani/packages/low", section: "প্যাকেজ", labelBn: "নিম্ন প্যাকেজ", titleEn: "Low package", icon: Box },
+      ...link("settings", ["সেটিংস", "Settings"], [
+        page("/admin/settings", ["সেটিংস", "Settings"], Settings, { tab: ["সাধারণ", "General"] }),
+        page("/admin/settings/roles", ["ভূমিকা", "Roles (read-only)"], UsersRound, { tab: ["ভূমিকা", "Roles"] }),
+        page("/admin/settings/permissions", ["অনুমতি", "Permissions (read-only)"], ShieldCheck, { tab: ["অনুমতি", "Permissions"] }),
+      ]),
+      ...link("system-monitoring", ["মনিটরিং", "Monitoring"], [
+        page("/admin/launch-ops", ["লঞ্চ অপারেশন", "Launch operations & health"], Rocket, { tab: ["লঞ্চ", "Launch"] }),
+        page("/admin/audit", ["অডিট", "Audit hub"], History, { tab: ["অডিট", "Audit"], roles: ADMIN_ONLY }),
+        page("/admin/dev-tools/otp-logs", ["(ডেভ) OTP লগ", "Dev OTP logs"], Bug, { tab: ["OTP লগ", "OTP"], roles: ADMIN_ONLY }),
+      ]),
     ],
   },
 ];
 
-export const ADMIN_NAV_GROUPS: AdminNavGroup[] = BASE_ADMIN_NAV_GROUPS.flatMap(g => {
-  if (g.id === "medical-team") return [g, {
-    id: "health-worker-mgmt", labelEn: "Health workers", labelBn: "স্বাস্থ্যকর্মী",
-    titleEn: "Health worker management", icon: HeartPulse,
-    children: [{ href: "/admin/health-workers", labelBn: "যাচাই তালিকা", titleEn: "Health worker applications", icon: Inbox }],
-  }];
-  if (g.id === "ai-technician-mgmt") return [{ ...g, labelEn: "AI technicians", labelBn: "এআই টেকনিশিয়ান",
-    children: [{ href: "/admin/ai-technicians/verification", labelBn: "যাচাই তালিকা", titleEn: "Verification inbox", icon: UserCheck },
-      ...g.children.filter(c => c.href !== "/enterprise/services/review")] }];
-  if (g.id === "service-management") return [{ ...g,
-    children: [...g.children.filter(c => c.href !== "/admin/partner-verifications"),
-      ...BASE_ADMIN_NAV_GROUPS.find(group => group.id === "ai-technician-mgmt")!.children.filter(c => c.href === "/enterprise/services/review")] }];
-  return [g];
-});
+export type AdminNavLinkEntry<T> = { id: string; labelBn: string; labelEn: string; items: T[] };
+
+/** Collapses pages into their sidebar links, in order. A page without a `link` is a link of its own. */
+export function groupNavLinks<T extends { href: string; labelBn: string; titleEn: string; link?: AdminNavLink }>(
+  items: readonly T[],
+): AdminNavLinkEntry<T>[] {
+  const out = new Map<string, AdminNavLinkEntry<T>>();
+  for (const item of items) {
+    const id = item.link?.id ?? item.href;
+    const entry = out.get(id);
+    if (entry) entry.items.push(item);
+    else out.set(id, { id, labelBn: item.link?.labelBn ?? item.labelBn, labelEn: item.link?.labelEn ?? item.titleEn, items: [item] });
+  }
+  return [...out.values()];
+}
+
+/**
+ * The tabs for a page: every visible page behind the same sidebar link. Empty on detail and edit pages (they have a
+ * breadcrumb back), when only one page is visible, and when the pages draw their own tabs.
+ */
+export function resolveAdminPageTabs(pathname: string, groups: readonly AdminNavGroup[]): AdminNavItem[] {
+  const path = pathname.endsWith("/") && pathname !== "/" ? pathname.slice(0, -1) : pathname;
+  const items = groups.flatMap((g) => g.children);
+  const current = items.find((i) => i.href === path || (i.href.startsWith("/enterprise/") && path.startsWith(`${i.href}/`)));
+  if (!current?.link || current.link.ownTabs) return [];
+  const tabs = items.filter((i) => i.link?.id === current.link!.id);
+  return tabs.length > 1 ? tabs : [];
+}
 
 /** Flattened nav items (legacy export); same routes as the grouped config. */
 export const ADMIN_NAV_ITEMS: AdminNavItem[] = flattenAdminNavGroups(ADMIN_NAV_GROUPS);
+
+/**
+ * Portal type groups whose children carry a short label ("প্রতিষ্ঠান"). The dropdown supplies the type visually, but
+ * the topbar title and the breadcrumb show the child alone, so those two places prepend the parent group label.
+ */
+export const PORTAL_TYPE_GROUP_IDS: readonly string[] = [
+  "portals-medicine",
+  "portals-semen",
+];
+
+/** The group a nav item belongs to — sidebar data is the single source of these labels. */
+export function findAdminNavGroupForHref(href: string | null | undefined): AdminNavGroup | undefined {
+  if (!href) return undefined;
+  return ADMIN_NAV_GROUPS.find((g) => g.children.some((c) => c.href === href));
+}
+
+/** The parent label for a context-dependent item, or `null` when the item's own label stands alone. */
+export function portalTypeGroupLabelFor(
+  href: string | null | undefined,
+  lang: "bn" | "en",
+): string | null {
+  const group = findAdminNavGroupForHref(href);
+  if (!group || !PORTAL_TYPE_GROUP_IDS.includes(group.id)) return null;
+  return lang === "en" ? group.labelEn : group.labelBn;
+}
 
 export function getSectionTitleFromPath(pathname: string, lang: "bn" | "en" = "bn"): string {
   const label = (i: AdminNavItem) => (lang === "en" ? i.titleEn : i.labelBn);
@@ -871,7 +717,11 @@ export function getSectionTitleFromPath(pathname: string, lang: "bn" | "en" = "b
   const activeHref = resolveAdminActiveHref(normalized, ADMIN_NAV_ITEMS);
   if (activeHref) {
     const hit = ADMIN_NAV_ITEMS.find((i) => i.href === activeHref);
-    if (hit) return label(hit);
+    if (hit) {
+      // "প্রতিষ্ঠান" on its own says nothing; inside a type dropdown the parent row supplies the type, up here it does not.
+      const parent = portalTypeGroupLabelFor(activeHref, lang);
+      return parent ? `${parent} — ${label(hit)}` : label(hit);
+    }
   }
   return label(ADMIN_NAV_ITEMS[0]);
 }

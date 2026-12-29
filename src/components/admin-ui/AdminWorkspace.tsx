@@ -5,6 +5,7 @@ import { useCallback, useState } from "react";
 
 import { AdminBreadcrumb } from "./AdminBreadcrumb";
 import { AdminPageFrameContext } from "./AdminPageFrameContext";
+import { AdminPageTabs } from "./AdminPageTabs";
 
 export type AdminWorkspaceProps = Readonly<{
   children: React.ReactNode;
@@ -35,6 +36,7 @@ export function AdminWorkspace({
         {(portalMode || headers === 0) && <div className="page-title-box">
           <AdminBreadcrumb pathname={pathname} portalMode={portalMode} />
         </div>}
+        {portalMode ? null : <AdminPageTabs pathname={pathname} />}
         {children}
       </div>
       </AdminPageFrameContext.Provider>

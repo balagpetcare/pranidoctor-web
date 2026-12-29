@@ -3,6 +3,8 @@
 import { AlertTriangle, HelpCircle } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
+import { useAdminI18nOptional } from "@/lib/admin-i18n/AdminLanguageProvider";
+
 import { AdminModal } from "./AdminModal";
 
 /**
@@ -77,17 +79,20 @@ export function AdminDialogHost() {
 }
 
 function ConfirmView({ opts, onDone }: Readonly<{ opts: ConfirmOptions; onDone: (v: boolean) => void }>) {
+  const i18n = useAdminI18nOptional();
+  const pick = (bn: string, en: string) => (i18n ? i18n.pick(bn, en) : bn);
   const danger = opts.danger ?? DANGER.test(opts.message);
   const confirmRef = useRef<HTMLButtonElement>(null);
   useEffect(() => confirmRef.current?.focus(), []);
   return (
     <AdminModal
-      title={opts.title ?? (danger ? "সতর্কতা" : "নিশ্চিত করুন")}
+      title={opts.title ?? (danger ? pick("সতর্কতা", "Warning") : pick("নিশ্চিত করুন", "Please confirm"))}
+      closeLabel={pick("বন্ধ করুন", "Close")}
       onClose={() => onDone(false)}
       footer={
         <>
           <button type="button" className="pd-area-page-btn" onClick={() => onDone(false)}>
-            {opts.cancelLabel ?? "বাতিল"}
+            {opts.cancelLabel ?? pick("বাতিল", "Cancel")}
           </button>
           <button
             ref={confirmRef}
@@ -95,7 +100,7 @@ function ConfirmView({ opts, onDone }: Readonly<{ opts: ConfirmOptions; onDone: 
             onClick={() => onDone(true)}
             className={`rounded-md px-4 py-2 text-sm font-semibold text-white ${danger ? "bg-[#ef5f5f] hover:bg-[#dc4a4a]" : "bg-[#ff6c2f] hover:bg-[#e85f27]"}`}
           >
-            {opts.confirmLabel ?? (danger ? "হ্যাঁ, এগিয়ে যান" : "নিশ্চিত করুন")}
+            {opts.confirmLabel ?? (danger ? pick("হ্যাঁ, এগিয়ে যান", "Yes, continue") : pick("নিশ্চিত করুন", "Confirm"))}
           </button>
         </>
       }
@@ -111,6 +116,8 @@ function ConfirmView({ opts, onDone }: Readonly<{ opts: ConfirmOptions; onDone: 
 }
 
 function PromptView({ opts, onDone }: Readonly<{ opts: PromptOptions; onDone: (v: string | null) => void }>) {
+  const i18n = useAdminI18nOptional();
+  const pick = (bn: string, en: string) => (i18n ? i18n.pick(bn, en) : bn);
   const [value, setValue] = useState(opts.defaultValue ?? "");
   const ref = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
   useEffect(() => ref.current?.focus(), []);
@@ -121,7 +128,11 @@ function PromptView({ opts, onDone }: Readonly<{ opts: PromptOptions; onDone: (v
   };
   const field = "w-full rounded-lg border border-[var(--pd-admin-border)] bg-transparent px-3 py-2 text-sm";
   return (
-    <AdminModal title={opts.title ?? "তথ্য দিন"} onClose={() => onDone(null)}>
+    <AdminModal
+      title={opts.title ?? pick("তথ্য দিন", "Enter a value")}
+      closeLabel={pick("বন্ধ করুন", "Close")}
+      onClose={() => onDone(null)}
+    >
       <form onSubmit={submit} className="space-y-3">
         <p className="whitespace-pre-line text-sm text-[var(--pd-admin-app-fg)]">{opts.message}</p>
         <label className="block text-xs font-medium text-[var(--pd-admin-muted)]">
@@ -133,9 +144,15 @@ function PromptView({ opts, onDone }: Readonly<{ opts: PromptOptions; onDone: (v
           )}
         </label>
         <div className="flex justify-end gap-2">
-          <button type="button" className="pd-area-page-btn" onClick={() => onDone(null)}>বাতিল</button>
-          <button type="submit" className="rounded-md bg-[#ff6c2f] px-4 py-2 text-sm font-semibold text-white hover:bg-[#e85f27] disabled:opacity-60" disabled={!!opts.required && value.trim() === ""}>
-            {opts.confirmLabel ?? "ঠিক আছে"}
+          <button type="button" className="pd-area-page-btn" onClick={() => onDone(null)}>
+            {pick("বাতিল", "Cancel")}
+          </button>
+          <button
+            type="submit"
+            className="rounded-md bg-[#ff6c2f] px-4 py-2 text-sm font-semibold text-white hover:bg-[#e85f27] disabled:opacity-60"
+            disabled={!!opts.required && value.trim() === ""}
+          >
+            {opts.confirmLabel ?? pick("ঠিক আছে", "OK")}
           </button>
         </div>
       </form>

@@ -22,6 +22,22 @@ const CAPABILITY_DETAILS: Record<
     description: "অনুমোদিত সেবা প্রকাশ (publish) করা।",
     navGated: "প্রকাশ বাটন",
   },
+  "books.view": {
+    description: "বইঘরের বই, সূচি, লেখা ও মতামত দেখা।",
+    navGated: "/admin/books",
+  },
+  "books.manage": {
+    description: "বই, লেখক, বিষয় ও সূচি যোগ ও সম্পাদনা।",
+    navGated: "বই ও লেখক পাতা",
+  },
+  "books.publish": {
+    description: "বই প্রকাশ, লুকানো ও লেখা অনুমোদন।",
+    navGated: "প্রকাশ বাটন",
+  },
+  "books.finance": {
+    description: "বইয়ের বিক্রি, হিসাব ও সেটিংস।",
+    navGated: "/admin/books/sales",
+  },
   "analytics.view": {
     description: "অ্যানালিটিক্স ড্যাশবোর্ড ও KPI দেখা।",
     navGated: "/admin/analytics",
@@ -65,6 +81,14 @@ const CAPABILITY_DETAILS: Record<
   "ai.feed.audit": {
     description: "ফিড ইন্টেলিজেন্সের অডিট লগ দেখা।",
     navGated: "অডিট লগ",
+  },
+  "showcase.view": {
+    description: "ওয়েবসাইট শোকেস দেখা — কোন রেকর্ড লাইভ, কোনটি প্রকাশযোগ্য, কী আটকে আছে।",
+    navGated: "/admin/website-showcase",
+  },
+  "showcase.publish": {
+    description: "গাইড, স্টেশন, বুল ও পণ্য ওয়েবসাইটে প্রকাশ বা প্রকাশ বাতিল করা।",
+    navGated: "প্রকাশ / প্রকাশ বাতিল বাটন",
   },
 };
 
