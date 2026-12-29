@@ -60,3 +60,13 @@ export function useAdminI18n(): AdminLanguageValue {
   if (!ctx) throw new Error("useAdminI18n must be used inside AdminLanguageProvider");
   return ctx;
 }
+
+/**
+ * The same value, or `null` outside the provider.
+ *
+ * For shared components that also render on surfaces without an admin language (the external portal mounts its own
+ * provider), where throwing would be a crash rather than a missing translation.
+ */
+export function useAdminI18nOptional(): AdminLanguageValue | null {
+  return useContext(AdminLanguageContext);
+}

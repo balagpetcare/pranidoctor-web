@@ -75,6 +75,7 @@ export type AdminTechnicianDetail = {
       slug: string;
       type: string;
       isActive: boolean;
+      parentId: string | null;
     };
   }[];
   villageServiceAreas: {

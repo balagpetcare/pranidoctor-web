@@ -28,6 +28,7 @@ type Item = {
   unit: string | null;
   answerKey: string | null;
   species: string[];
+  flags?: { options?: string[]; above?: number; below?: number } | null;
   sortOrder: number;
   isActive: boolean;
 };
@@ -50,6 +51,9 @@ type ItemDraft = {
   unit: string;
   answerKey: string;
   species: string[];
+  flags: string[];
+  above: string;
+  below: string;
   sortOrder: string;
   isActive: boolean;
 };
@@ -99,6 +103,7 @@ export function QuestionBankManager() {
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("items");
   const [catFilter, setCatFilter] = useState("");
+  const [speciesFilter, setSpeciesFilter] = useState("");
   const [query, setQuery] = useState("");
   const [itemDraft, setItemDraft] = useState<ItemDraft | null>(null);
   const [catDraft, setCatDraft] = useState<CatDraft | null>(null);
@@ -126,13 +131,14 @@ export function QuestionBankManager() {
     void load();
   }, [load]);
 
-  const catTitle = useMemo(() => new Map((bank?.categories ?? []).map((c) => [c.id, c.title])), [bank]);
   const speciesLabel = useMemo(() => new Map((bank?.speciesGroups ?? []).map((s) => [s.code, s.label])), [bank]);
 
   const visibleItems = useMemo(() => {
     const q = query.trim();
-    return (bank?.items ?? []).filter((i) => (!catFilter || i.categoryId === catFilter) && (!q || i.text.includes(q) || i.code.includes(q.toLowerCase())));
-  }, [bank, catFilter, query]);
+    return (bank?.items ?? []).filter((i) => (!catFilter || i.categoryId === catFilter) &&
+      (!speciesFilter || i.species.length === 0 || i.species.includes(speciesFilter)) &&
+      (!q || i.text.includes(q) || i.code.includes(q.toLowerCase())));
+  }, [bank, catFilter, speciesFilter, query]);
 
   function closeForms() {
     setItemDraft(null);
@@ -174,6 +180,11 @@ export function QuestionBankManager() {
       unit: d.type === "number" ? d.unit.trim() || null : null,
       answerKey: d.answerKey.trim() ? slugCode(d.answerKey) : null,
       species: d.species,
+      flags: choice ? { options: d.flags.filter((v) => d.options.split("\n").map((x) => x.trim()).includes(v)) }
+        : d.type === "number" ? {
+          ...(d.above.trim() ? { above: Number(d.above) } : {}),
+          ...(d.below.trim() ? { below: Number(d.below) } : {}),
+        } : null,
       sortOrder: Number(d.sortOrder) || 0,
       isActive: d.isActive,
     };
@@ -229,6 +240,9 @@ export function QuestionBankManager() {
     unit: "",
     answerKey: "",
     species: [],
+    flags: [],
+    above: "",
+    below: "",
     sortOrder: "100",
     isActive: true,
   });
@@ -240,8 +254,8 @@ export function QuestionBankManager() {
         closeForms();
       }}
       className={cn(
-        "rounded-lg px-3 py-1.5 text-sm font-medium",
-        tab === t ? "bg-emerald-700 text-white" : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300",
+        "whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium",
+        tab === t ? "border-emerald-700 text-emerald-800 dark:text-emerald-400" : "border-transparent text-zinc-700 hover:border-zinc-300 dark:text-zinc-300",
       )}
     >
       {label}
@@ -256,11 +270,11 @@ export function QuestionBankManager() {
       <AdminToastNotice message={error} kind="error" />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
-          {tabBtn("items", `প্রশ্ন (${bank.items.length})`)}
-          {tabBtn("categories", `বিভাগ (${bank.categories.length})`)}
-          {tabBtn("sets", `দ্রুত সেট (${bank.sets.length})`)}
-          {tabBtn("groups", `প্রজাতি গ্রুপ (${bank.speciesGroups.length})`)}
-          {tabBtn("terms", `রোগ ও লক্ষণ (${bank.terms.length})`)}
+          {tabBtn("items", "প্রশ্ন")}
+          {tabBtn("categories", "বিভাগ")}
+          {tabBtn("sets", "দ্রুত সেট")}
+          {tabBtn("groups", "প্রজাতি গ্রুপ")}
+          {tabBtn("terms", "রোগ ও লক্ষণ")}
         </div>
         <AdminActionButton
           type="button"
@@ -325,6 +339,31 @@ export function QuestionBankManager() {
                   একক (যেমন কেজি, লিটার)
                   <input maxLength={20} value={itemDraft.unit} onChange={(e) => setItemDraft({ ...itemDraft, unit: e.target.value })} className={khInputClass()} disabled={saving} />
                 </label>
+              ) : null}
+              {itemDraft.type === "single" || itemDraft.type === "multi" ? (
+                <fieldset className="sm:col-span-2">
+                  <legend className={khLabelClass()}>লক্ষণীয় বিকল্প</legend>
+                  {[...new Set(itemDraft.options.split("\n").map((x) => x.trim()).filter(Boolean))].map((option) => (
+                    <label key={option} className={checkbox}>
+                      <input type="checkbox" disabled={saving} checked={itemDraft.flags.includes(option)}
+                        onChange={(e) => setItemDraft({ ...itemDraft, flags: e.target.checked
+                          ? [...itemDraft.flags, option] : itemDraft.flags.filter((x) => x !== option) })} />
+                      {option}
+                    </label>
+                  ))}
+                </fieldset>
+              ) : null}
+              {itemDraft.type === "number" ? (
+                <>
+                  <label className={khLabelClass()}>এর বেশি হলে লক্ষণীয়
+                    <input type="number" step="any" value={itemDraft.above} onChange={(e) =>
+                      setItemDraft({ ...itemDraft, above: e.target.value })} className={khInputClass()} disabled={saving} />
+                  </label>
+                  <label className={khLabelClass()}>এর কম হলে লক্ষণীয়
+                    <input type="number" step="any" value={itemDraft.below} onChange={(e) =>
+                      setItemDraft({ ...itemDraft, below: e.target.value })} className={khInputClass()} disabled={saving} />
+                  </label>
+                </>
               ) : null}
               <label className={khLabelClass()}>
                 প্রেসক্রিপশনের ঘর (ঐচ্ছিক)
@@ -552,6 +591,54 @@ export function QuestionBankManager() {
       {tab === "items" ? (
         <div className="space-y-3">
           <div className="flex flex-wrap gap-3">
+            <button type="button" onClick={() => setSpeciesFilter("")} aria-pressed={!speciesFilter}
+              className={cn("rounded-full px-3 py-1 text-sm", !speciesFilter && "bg-emerald-100 dark:bg-emerald-900")}>সব</button>
+            {bank.speciesGroups.map((g) => (
+              <button type="button" key={g.code} onClick={() => setSpeciesFilter(g.code)} aria-pressed={speciesFilter === g.code}
+                className={cn("rounded-full px-3 py-1 text-sm", speciesFilter === g.code && "bg-emerald-100 dark:bg-emerald-900")}>{g.label}</button>
+            ))}
+          </div>
+
+          <div className="overflow-x-auto border border-zinc-200 dark:border-zinc-800">
+            {visibleItems.length === 0 ? <p className="text-sm text-zinc-500">কোনো প্রশ্ন পাওয়া যায়নি।</p> : null}
+            <table className="w-full min-w-[960px] text-left text-sm">
+              <thead className="bg-emerald-50 text-emerald-950 dark:bg-emerald-950 dark:text-emerald-100">
+                <tr>{["কোড", "প্রশ্ন", "ধরন", "প্রজাতি", "উত্তর-কী", "লক্ষণীয় যখন", "অবস্থা", "কাজ"].map((h) =>
+                  <th key={h} className="px-3 py-2 font-medium">{h}</th>)}</tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+              {visibleItems.map((i) => (
+                <tr key={i.id}>
+                  <td className="px-3 py-2 font-mono">{i.code}</td>
+                  <td className="px-3 py-2">{i.text}</td>
+                  <td className="px-3 py-2">{TYPE_LABEL[i.type] ?? i.type}</td>
+                  <td className="px-3 py-2">{i.species.length ? i.species.map((s) => speciesLabel.get(s) ?? s).join(", ") : "সব"}</td>
+                  <td className="px-3 py-2 font-mono">{i.answerKey ?? "—"}</td>
+                  <td className="px-3 py-2">{[
+                    ...(i.flags?.options ?? []),
+                    ...(i.flags?.above != null ? [`বেশি: ${i.flags.above}`] : []),
+                    ...(i.flags?.below != null ? [`কম: ${i.flags.below}`] : []),
+                  ].join(", ") || "—"}</td>
+                  <td className="px-3 py-2">{i.isActive ? "সক্রিয়" : "বন্ধ"}</td>
+                  <td className="px-3 py-2">
+                  <Actions
+                    active={i.isActive}
+                    onEdit={() => {
+                      closeForms();
+                      setItemDraft({ id: i.id, code: i.code, categoryId: i.categoryId, text: i.text, type: i.type, options: i.options.join("\n"), unit: i.unit ?? "", answerKey: i.answerKey ?? "", species: i.species, flags: i.flags?.options ?? [], above: i.flags?.above?.toString() ?? "", below: i.flags?.below?.toString() ?? "", sortOrder: String(i.sortOrder), isActive: i.isActive });
+                    }}
+                    onToggle={() => toggle("items", i.id, i.isActive)}
+                    onDelete={() => void remove("items", i.id, i.text)}
+                  />
+                  </td>
+                </tr>
+              ))}
+              </tbody>
+            </table>
+          </div>
+          <details className="text-sm">
+            <summary className="cursor-pointer text-zinc-600">বিভাগ বা প্রশ্ন খুঁজুন</summary>
+          <div className="flex flex-wrap gap-3">
             <select value={catFilter} onChange={(e) => setCatFilter(e.target.value)} className={cn(khInputClass(), "sm:max-w-xs")}>
               <option value="">সব বিভাগ</option>
               {bank.categories.map((c) => (
@@ -562,36 +649,7 @@ export function QuestionBankManager() {
             </select>
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="প্রশ্ন বা কোড খুঁজুন" className={cn(khInputClass(), "sm:max-w-sm")} />
           </div>
-          <div className={card}>
-            {visibleItems.length === 0 ? <p className="text-sm text-zinc-500">কোনো প্রশ্ন পাওয়া যায়নি।</p> : null}
-            <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
-              {visibleItems.map((i) => (
-                <li key={i.id} className="flex flex-wrap items-start justify-between gap-2 py-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium leading-relaxed">{i.text}</p>
-                    <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400">
-                      <span className="font-mono">{i.code}</span>
-                      <span>· {catTitle.get(i.categoryId) ?? "—"}</span>
-                      <AdminBadge variant="neutral">{TYPE_LABEL[i.type] ?? i.type}</AdminBadge>
-                      {i.species.length === 0 ? <AdminBadge variant="neutral">সাধারণ</AdminBadge> : i.species.map((s) => <AdminBadge key={s} variant="neutral">{speciesLabel.get(s) ?? s}</AdminBadge>)}
-                      {i.answerKey ? <span className="font-mono">→ {i.answerKey}</span> : null}
-                      {!i.isActive ? <AdminBadge variant="neutral">বন্ধ</AdminBadge> : null}
-                    </p>
-                    {i.options.length > 0 ? <p className="mt-1 text-xs text-zinc-500">{i.options.join(" · ")}</p> : null}
-                  </div>
-                  <Actions
-                    active={i.isActive}
-                    onEdit={() => {
-                      closeForms();
-                      setItemDraft({ id: i.id, code: i.code, categoryId: i.categoryId, text: i.text, type: i.type, options: i.options.join("\n"), unit: i.unit ?? "", answerKey: i.answerKey ?? "", species: i.species, sortOrder: String(i.sortOrder), isActive: i.isActive });
-                    }}
-                    onToggle={() => toggle("items", i.id, i.isActive)}
-                    onDelete={() => void remove("items", i.id, i.text)}
-                  />
-                </li>
-              ))}
-            </ul>
-          </div>
+          </details>
         </div>
       ) : null}
 

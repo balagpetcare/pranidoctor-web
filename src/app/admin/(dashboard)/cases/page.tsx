@@ -1,10 +1,6 @@
-import { ServiceRequestsPageShell } from "@/components/admin/service-requests/ServiceRequestsPageShell";
+import { redirect } from "next/navigation";
 
-export default function CasesPage() {
-  return (
-    <ServiceRequestsPageShell
-      title="কেস"
-      description="সার্ভিস রিকোয়েস্ট = অপারেশনাল কেস। একই API ও তালিকা।"
-    />
-  );
+/** Cases were the same list as service requests under another title; the old address still works. */
+export default function Page() {
+  redirect("/admin/service-requests");
 }

@@ -255,7 +255,7 @@ export function PrescriptionDetailPanel({ prescriptionId }: { prescriptionId: st
           </ul>
           <p className="mt-4">
             <Link
-              href="/admin/cases"
+              href="/admin/service-requests"
               className="text-sm font-medium text-emerald-700 hover:underline dark:text-emerald-400"
             >
               কেস তালিকা →

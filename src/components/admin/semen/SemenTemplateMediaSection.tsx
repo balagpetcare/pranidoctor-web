@@ -20,8 +20,8 @@ import type { AdminBadgeVariant } from "@/components/admin-ui/AdminBadge";
 import { AdminBadge } from "@/components/admin-ui/AdminBadge";
 import type { SemenTemplateMediaFormRow } from "@/components/admin/semen/semen-template-media-types";
 import {
-  DEFAULT_SEMEN_TEMPLATE_MEDIA_KIND,
   SEMEN_TEMPLATE_MEDIA_KIND_OPTIONS,
+  optionLabel,
   type SemenTemplateMediaKindValue,
 } from "@/components/admin/semen/semen-ui-options";
 import { khInputClass, khLabelClass } from "@/components/admin/knowledge-hub/styles";
@@ -31,30 +31,34 @@ import {
   uploadPurposeForSemenTemplateMedia,
 } from "@/lib/admin-semen/semen-media-upload";
 import { parseVideoEmbedUrl, videoEmbedIframeSrc } from "@/lib/admin-semen/semen-video-embed";
+import type { AdminLang } from "@/lib/admin-i18n/messages";
+import { useAdminI18n } from "@/lib/admin-i18n/AdminLanguageProvider";
 import { cn } from "@/lib/cn";
+
+function CropLoadingOverlay() {
+  const { pick } = useAdminI18n();
+  return (
+    <div
+      className="fixed inset-0 z-[120] flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px]"
+      role="status"
+      aria-live="polite"
+    >
+      <div className="rounded-2xl border border-zinc-200/90 bg-white/95 px-5 py-4 text-sm font-medium text-zinc-800 shadow-2xl backdrop-blur-md dark:border-zinc-700 dark:bg-zinc-900/95 dark:text-zinc-100">
+        <span className="inline-flex items-center gap-2">
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-emerald-500/30 border-t-emerald-600 dark:border-emerald-400/25 dark:border-t-emerald-400" />
+          {pick("ক্রপ লোড হচ্ছে…", "Loading the cropper…")}
+        </span>
+      </div>
+    </div>
+  );
+}
 
 const ImageCropperModal = dynamic(
   () =>
     import("@/components/admin/semen-template/ImageCropperModal").then((m) => ({
       default: m.ImageCropperModal,
     })),
-  {
-    ssr: false,
-    loading: () => (
-      <div
-        className="fixed inset-0 z-[120] flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px]"
-        role="status"
-        aria-live="polite"
-      >
-        <div className="rounded-2xl border border-zinc-200/90 bg-white/95 px-5 py-4 text-sm font-medium text-zinc-800 shadow-2xl backdrop-blur-md dark:border-zinc-700 dark:bg-zinc-900/95 dark:text-zinc-100">
-          <span className="inline-flex items-center gap-2">
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-emerald-500/30 border-t-emerald-600 dark:border-emerald-400/25 dark:border-t-emerald-400" />
-            ক্রপ লোড হচ্ছে…
-          </span>
-        </div>
-      </div>
-    ),
-  },
+  { ssr: false, loading: () => <CropLoadingOverlay /> },
 );
 
 const ASPECT_COVER = 16 / 9;
@@ -70,9 +74,9 @@ function kindBadgeVariant(kind: SemenTemplateMediaKindValue): AdminBadgeVariant 
   return "neutral";
 }
 
-function kindLabel(kind: SemenTemplateMediaKindValue): string {
+function kindLabel(kind: SemenTemplateMediaKindValue, lang: AdminLang): string {
   const o = SEMEN_TEMPLATE_MEDIA_KIND_OPTIONS.find((k) => k.value === kind);
-  return o?.label ?? kind;
+  return o ? optionLabel(o, lang) : kind;
 }
 
 export type SemenTemplateMediaSectionProps = Readonly<{
@@ -105,6 +109,7 @@ export function SemenTemplateMediaSection(props: SemenTemplateMediaSectionProps)
     swapMediaAdjacent,
     density = "default",
   } = props;
+  const { lang, pick } = useAdminI18n();
   const locked = Boolean(disabled) || saving;
   const compact = density === "compact";
 
@@ -221,7 +226,7 @@ export function SemenTemplateMediaSection(props: SemenTemplateMediaSectionProps)
       } catch (e) {
         if (e instanceof DOMException && e.name === "AbortError") return;
         if (mountedRef.current) {
-          onError(e instanceof Error ? e.message : "আপলোড ব্যর্থ");
+          onError(e instanceof Error ? e.message : pick("আপলোড ব্যর্থ", "Upload failed."));
         }
       } finally {
         if (uploadAbortRef.current === ac) uploadAbortRef.current = null;
@@ -232,14 +237,19 @@ export function SemenTemplateMediaSection(props: SemenTemplateMediaSectionProps)
         }
       }
     },
-    [clearLocalPreview, mediaRows, onError, setMediaRow],
+    [clearLocalPreview, mediaRows, onError, setMediaRow, pick],
   );
 
   const handlePickedFile = useCallback(
     (rowIndex: number, file: File | null) => {
       if (!file || locked) return;
       if (uploadingIndexRef.current !== null) {
-        onError("একটি আপলোড ইতিমধ্যে চলছে। শেষ হওয়ার জন্য অপেক্ষা করুন।");
+        onError(
+          pick(
+            "একটি আপলোড ইতিমধ্যে চলছে। শেষ হওয়ার জন্য অপেক্ষা করুন।",
+            "An upload is already running. Wait for it to finish.",
+          ),
+        );
         return;
       }
       const row = mediaRows[rowIndex];
@@ -247,22 +257,32 @@ export function SemenTemplateMediaSection(props: SemenTemplateMediaSectionProps)
 
       const purpose = uploadPurposeForSemenTemplateMedia(row.kind);
       if (!purpose) {
-        onError("এই ধরনের জন্য ফাইল আপলোড হয় না।");
+        onError(pick("এই ধরনের জন্য ফাইল আপলোড হয় না।", "This media kind does not take a file upload."));
         return;
       }
 
       if (row.kind === "COVER" || row.kind === "GALLERY") {
         if (cropRef.current !== null) {
-          onError("ক্রপ মোডাল খোলা থাকলে নতুন ছবি নির্বাচন করা যাবে না।");
+          onError(
+            pick(
+              "ক্রপ মোডাল খোলা থাকলে নতুন ছবি নির্বাচন করা যাবে না।",
+              "Close the cropping modal before choosing another image.",
+            ),
+          );
           return;
         }
         const accept = mediaKindFileAccept(row.kind).split(",");
         if (!accept.some((a) => file.type === a.trim())) {
-          onError("শুধু JPG, PNG বা WebP ছবি নির্বাচন করুন।");
+          onError(pick("শুধু JPG, PNG বা WebP ছবি নির্বাচন করুন।", "Choose a JPG, PNG or WebP image."));
           return;
         }
         if (file.size > MAX_IMAGE_BYTES) {
-          onError(`ছবির আকার সর্বোচ্চ ${Math.round(MAX_IMAGE_BYTES / (1024 * 1024))} MB হতে হবে।`);
+          onError(
+            pick(
+              `ছবির আকার সর্বোচ্চ ${Math.round(MAX_IMAGE_BYTES / (1024 * 1024))} MB হতে হবে।`,
+              `The image can be at most ${Math.round(MAX_IMAGE_BYTES / (1024 * 1024))} MB.`,
+            ),
+          );
           return;
         }
         const objectUrl = URL.createObjectURL(file);
@@ -271,14 +291,22 @@ export function SemenTemplateMediaSection(props: SemenTemplateMediaSectionProps)
           objectUrl,
           aspect: row.kind === "COVER" ? ASPECT_COVER : ASPECT_GALLERY,
           purpose,
-          title: `${kindLabel(row.kind)} — ক্রপ`,
+          title: pick(
+            `${kindLabel(row.kind, lang)} — ক্রপ`,
+            `Crop ${kindLabel(row.kind, lang)}`,
+          ),
         });
         return;
       }
 
       if (row.kind === "VIDEO_UPLOAD") {
         if (file.size > MAX_VIDEO_BYTES) {
-          onError(`ভিডিও সর্বোচ্চ ${Math.round(MAX_VIDEO_BYTES / (1024 * 1024))} MB হতে হবে।`);
+          onError(
+            pick(
+              `ভিডিও সর্বোচ্চ ${Math.round(MAX_VIDEO_BYTES / (1024 * 1024))} MB হতে হবে।`,
+              `The video can be at most ${Math.round(MAX_VIDEO_BYTES / (1024 * 1024))} MB.`,
+            ),
+          );
           return;
         }
         const previewUrl = URL.createObjectURL(file);
@@ -286,7 +314,7 @@ export function SemenTemplateMediaSection(props: SemenTemplateMediaSectionProps)
         void runUpload(rowIndex, file, file.name || "video.mp4");
       }
     },
-    [locked, mediaRows, onError, runUpload, setLocalPreview],
+    [locked, mediaRows, onError, runUpload, setLocalPreview, pick, lang],
   );
 
   const collectDroppedFiles = useCallback(
@@ -294,11 +322,16 @@ export function SemenTemplateMediaSection(props: SemenTemplateMediaSectionProps)
       const files = dt?.files;
       if (!files || files.length === 0) return;
       if (files.length > 1) {
-        onError("একাধিক ফাইল পড়েছিল — শুধু প্রথম ফাইলটি নেওয়া হয়েছে।");
+        onError(
+          pick(
+            "একাধিক ফাইল পড়েছিল — শুধু প্রথম ফাইলটি নেওয়া হয়েছে।",
+            "More than one file was dropped — only the first was taken.",
+          ),
+        );
       }
       handlePickedFile(rowIndex, files[0] ?? null);
     },
-    [handlePickedFile, onError],
+    [handlePickedFile, onError, pick],
   );
 
   const resetDragDepth = useCallback(() => {
@@ -338,7 +371,7 @@ export function SemenTemplateMediaSection(props: SemenTemplateMediaSectionProps)
       <ImageCropperModal
         key={crop?.objectUrl ?? "semen-crop-closed"}
         open={crop !== null}
-        title={crop?.title ?? "ক্রপ"}
+        title={crop?.title ?? pick("ক্রপ", "Crop")}
         imageSrc={crop?.objectUrl ?? ""}
         aspect={crop?.aspect ?? ASPECT_COVER}
         showPreview
@@ -349,7 +382,12 @@ export function SemenTemplateMediaSection(props: SemenTemplateMediaSectionProps)
           const session = cropRef.current;
           if (!session) return;
           if (uploadingIndexRef.current !== null) {
-            onError("একটি আপলোড ইতিমধ্যে চলছে। শেষ হলে আবার চেষ্টা করুন।");
+            onError(
+              pick(
+                "একটি আপলোড ইতিমধ্যে চলছে। শেষ হলে আবার চেষ্টা করুন।",
+                "An upload is already running. Try again once it finishes.",
+              ),
+            );
             return;
           }
           const idx = session.rowIndex;
@@ -365,43 +403,12 @@ export function SemenTemplateMediaSection(props: SemenTemplateMediaSectionProps)
 
       <div
         className={cn(
-          "pd-semen-media-section overflow-hidden rounded-[var(--pd-admin-radius)] border border-zinc-200/90 bg-[var(--pd-admin-surface)] shadow-[var(--pd-admin-card-shadow)] transition-shadow duration-300 dark:border-zinc-800 dark:bg-zinc-900/85",
+          "overflow-hidden rounded-lg border border-[var(--pd-admin-border)]",
         )}
       >
         <div
           className={cn(
-            "relative border-b border-zinc-200/90 bg-gradient-to-r from-zinc-50/90 via-white to-emerald-50/30 dark:border-zinc-800 dark:from-zinc-900/90 dark:via-zinc-950 dark:to-emerald-950/20",
-            compact ? "px-3 py-2.5" : "px-4 py-3.5",
-          )}
-        >
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-600/10 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
-                  <ImageIcon className="h-4 w-4" aria-hidden />
-                </span>
-                <div>
-                  <h3 className="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-                    মিডিয়া ও গ্যালারি
-                  </h3>
-                  <p
-                    className={cn(
-                      "text-zinc-600 dark:text-zinc-400",
-                      compact ? "mt-0.5 text-[11px] leading-snug" : "mt-1 text-xs leading-relaxed",
-                    )}
-                  >
-                    কভার ১৬∶৯ ও গ্যালারি ১∶১ ক্রপে আপলোড। সারির ক্রম সংরক্ষণে ব্যবহৃত হবে — কভার সাধারণত
-                    প্রথমে রাখুন। ভিডিও URL-এ ইউটিউব/ভিমিও লিংক দিন।
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div
-          className={cn(
-            "flex flex-wrap border-b border-zinc-200/80 bg-gradient-to-r from-zinc-50/90 via-white/95 to-zinc-50/80 dark:border-zinc-800 dark:from-zinc-900/55 dark:via-zinc-950/90 dark:to-zinc-900/55",
+            "flex flex-wrap border-b border-[var(--pd-admin-border)]",
             compact ? "gap-1.5 px-3 py-2" : "gap-2 px-4 py-2.5",
           )}
         >
@@ -413,7 +420,7 @@ export function SemenTemplateMediaSection(props: SemenTemplateMediaSectionProps)
           >
             <span className="inline-flex items-center gap-1.5">
               <ImageIcon className="h-4 w-4" aria-hidden />
-              কভার
+              {pick("কভার", "Cover")}
             </span>
           </AdminActionButton>
           <AdminActionButton
@@ -424,7 +431,7 @@ export function SemenTemplateMediaSection(props: SemenTemplateMediaSectionProps)
           >
             <span className="inline-flex items-center gap-1.5">
               <ImageIcon className="h-4 w-4" aria-hidden />
-              গ্যালারি
+              {pick("গ্যালারি", "Gallery")}
             </span>
           </AdminActionButton>
           <AdminActionButton
@@ -435,7 +442,7 @@ export function SemenTemplateMediaSection(props: SemenTemplateMediaSectionProps)
           >
             <span className="inline-flex items-center gap-1.5">
               <Film className="h-4 w-4" aria-hidden />
-              ভিডিও আপলোড
+              {pick("ভিডিও আপলোড", "Video upload")}
             </span>
           </AdminActionButton>
           <AdminActionButton
@@ -446,7 +453,7 @@ export function SemenTemplateMediaSection(props: SemenTemplateMediaSectionProps)
           >
             <span className="inline-flex items-center gap-1.5">
               <Link2 className="h-4 w-4" aria-hidden />
-              ভিডিও URL
+              {pick("ভিডিও URL", "Video URL")}
             </span>
           </AdminActionButton>
         </div>
@@ -455,31 +462,27 @@ export function SemenTemplateMediaSection(props: SemenTemplateMediaSectionProps)
           {mediaRows.length === 0 ? (
             <div
               className={cn(
-                "pd-semen-media-empty group relative overflow-hidden rounded-xl border-2 border-dashed border-zinc-300/85 bg-gradient-to-br from-zinc-50 via-white to-emerald-50/35 text-center text-zinc-600 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.65)] transition-[border-color,box-shadow,transform] duration-300 ease-out hover:border-emerald-400/55 hover:shadow-[0_12px_40px_-20px_rgba(16,185,129,0.35)] dark:border-zinc-600 dark:from-zinc-900/55 dark:via-zinc-950 dark:to-emerald-950/25 dark:text-zinc-400 dark:hover:border-emerald-500/45",
+                "rounded-lg border border-dashed border-[var(--pd-admin-border)] text-center text-[var(--pd-admin-muted)]",
                 compact ? "px-4 py-10 text-xs" : "px-6 py-14 text-sm",
               )}
               role="status"
-              aria-label="কোনো মিডিয়া সারি নেই"
+              aria-label={pick("কোনো মিডিয়া সারি নেই", "No media rows yet")}
             >
-              <div
-                className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-emerald-400/15 blur-3xl transition-all duration-500 group-hover:opacity-100 dark:bg-emerald-500/12"
-                aria-hidden
-              />
-              <div
-                className="pointer-events-none absolute bottom-0 left-1/2 h-px w-[min(80%,16rem)] -translate-x-1/2 bg-gradient-to-r from-transparent via-emerald-400/25 to-transparent dark:via-emerald-500/20"
-                aria-hidden
-              />
               <UploadCloud
                 className={cn(
-                  "pd-semen-media-empty-icon mx-auto text-emerald-600/75 transition-transform duration-300 ease-out group-hover:scale-105 group-hover:text-emerald-700 dark:text-emerald-400/85 dark:group-hover:text-emerald-300",
+                  "mx-auto text-[var(--pd-admin-muted)]",
                   compact ? "mb-2 h-9 w-9" : "mb-3 h-11 w-11",
                 )}
                 aria-hidden
               />
-              <p className="font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">মিডিয়া যোগ করুন</p>
+              <p className="font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+                {pick("মিডিয়া যোগ করুন", "Add media")}
+              </p>
               <p className="mx-auto mt-2 max-w-md text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
-                প্রথমে উপরের বাটন থেকে কভার, গ্যালারি বা ভিডিও সারি যোগ করুন। তারপর প্রতিটি কার্ডে ফাইল টেনে
-                আনুন বা বেছে নিন — কভার ও গ্যালারিতে ক্রপ নিশ্চিত করলে শুধু ক্রপ করা ছবি সংরক্ষিত হবে।
+                {pick(
+                  "প্রথমে উপরের বাটন থেকে কভার, গ্যালারি বা ভিডিও সারি যোগ করুন। তারপর প্রতিটি কার্ডে ফাইল টেনে আনুন বা বেছে নিন — কভার ও গ্যালারিতে ক্রপ নিশ্চিত করলে শুধু ক্রপ করা ছবি সংরক্ষিত হবে।",
+                  "Add a cover, gallery or video row with the buttons above. Then drop a file on the card or pick one — for cover and gallery, only the cropped image is saved.",
+                )}
               </p>
             </div>
           ) : (
@@ -512,11 +515,11 @@ export function SemenTemplateMediaSection(props: SemenTemplateMediaSectionProps)
                     key={row.clientKey}
                     data-pd-media-card="true"
                     className={cn(
-                      "pd-semen-media-card group/card relative flex flex-col overflow-hidden rounded-[var(--pd-admin-radius)] border border-zinc-200/90 bg-white shadow-[var(--pd-admin-card-shadow)] ring-1 ring-black/[0.03] transition-[box-shadow,transform,border-color] duration-300 ease-out dark:border-zinc-700 dark:bg-zinc-950 dark:ring-white/[0.04]",
+                      "group/card relative flex flex-col overflow-hidden rounded-[var(--pd-admin-radius)] border border-zinc-200/90 bg-white shadow-[var(--pd-admin-card-shadow)] ring-1 ring-black/[0.03] transition-[box-shadow,transform,border-color] duration-300 ease-out dark:border-zinc-700 dark:bg-zinc-950 dark:ring-white/[0.04]",
                       "h-full",
                       compact ? "min-h-72" : "min-h-88",
                       !(locked || busyHere) &&
-                        "hover:-translate-y-0.5 hover:border-emerald-200/90 hover:shadow-[var(--pd-admin-card-shadow-lg)] dark:hover:border-emerald-900/40",
+                        "hover:border-emerald-200/90 hover:shadow-[var(--pd-admin-card-shadow-lg)] dark:hover:border-emerald-900/40",
                       dragOverIndex === i &&
                         "scale-[1.01] border-emerald-500 shadow-[0_0_0_3px_rgba(16,185,129,0.2)] ring-2 ring-emerald-500/30 dark:border-emerald-500/70",
                       croppingHere && "ring-2 ring-amber-400/50 ring-offset-2 ring-offset-white dark:ring-offset-zinc-950",
@@ -563,24 +566,26 @@ export function SemenTemplateMediaSection(props: SemenTemplateMediaSectionProps)
                       )}
                     >
                       <div className="flex min-w-0 flex-1 items-center gap-2">
-                        <AdminBadge variant={kindBadgeVariant(row.kind)}>{kindLabel(row.kind)}</AdminBadge>
+                        <AdminBadge variant={kindBadgeVariant(row.kind)}>
+                          {kindLabel(row.kind, lang)}
+                        </AdminBadge>
                         <span
                           className="rounded bg-zinc-200/80 px-1.5 py-0.5 font-mono text-[10px] font-medium text-zinc-600 tabular-nums dark:bg-zinc-800 dark:text-zinc-400"
-                          title="সংরক্ষিত ক্রম"
+                          title={pick("সংরক্ষিত ক্রম", "Saved order")}
                         >
                           #{i + 1}
                         </span>
                         {croppingHere ? (
                           <span className="text-[10px] font-medium uppercase tracking-wide text-amber-700 dark:text-amber-300">
-                            ক্রপ খোলা
+                            {pick("ক্রপ খোলা", "Cropping")}
                           </span>
                         ) : busyHere ? (
                           <span className="text-[10px] font-medium uppercase tracking-wide text-emerald-700 dark:text-emerald-300">
-                            আপলোড
+                            {pick("আপলোড", "Uploading")}
                           </span>
                         ) : hasUploaded ? (
                           <span className="text-[10px] font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-                            সংরক্ষিত
+                            {pick("সংরক্ষিত", "Saved")}
                           </span>
                         ) : null}
                       </div>
@@ -589,11 +594,14 @@ export function SemenTemplateMediaSection(props: SemenTemplateMediaSectionProps)
                           <div
                             className="flex items-center rounded-md border border-zinc-200/80 bg-white p-0.5 dark:border-zinc-700 dark:bg-zinc-950"
                             role="group"
-                            aria-label="সারির ক্রম — টেনে নয়, বাটন ব্যবহার করুন"
+                            aria-label={pick(
+                              "সারির ক্রম — টেনে নয়, বাটন ব্যবহার করুন",
+                              "Row order — use the buttons, not dragging",
+                            )}
                           >
                             <span
                               className="hidden px-1 text-zinc-400 sm:inline-flex"
-                              title="ক্রম পরিবর্তন"
+                              title={pick("ক্রম পরিবর্তন", "Change order")}
                               aria-hidden
                             >
                               <GripVertical className="h-3.5 w-3.5" />
@@ -603,7 +611,7 @@ export function SemenTemplateMediaSection(props: SemenTemplateMediaSectionProps)
                               className="rounded p-1 text-zinc-600 transition-all duration-200 hover:bg-zinc-100 hover:text-zinc-900 active:scale-95 disabled:pointer-events-none disabled:opacity-35 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
                               disabled={locked || busyHere || i === 0}
                               onClick={() => swapMediaAdjacent(i, -1)}
-                              aria-label={`সারি ${i + 1} উপরে সরান`}
+                              aria-label={pick(`সারি ${i + 1} উপরে সরান`, `Move row ${i + 1} up`)}
                             >
                               <ChevronUp className="h-4 w-4" aria-hidden />
                             </button>
@@ -612,7 +620,7 @@ export function SemenTemplateMediaSection(props: SemenTemplateMediaSectionProps)
                               className="rounded p-1 text-zinc-600 transition-all duration-200 hover:bg-zinc-100 hover:text-zinc-900 active:scale-95 disabled:pointer-events-none disabled:opacity-35 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
                               disabled={locked || busyHere || i >= mediaRows.length - 1}
                               onClick={() => swapMediaAdjacent(i, 1)}
-                              aria-label={`সারি ${i + 1} নিচে সরান`}
+                              aria-label={pick(`সারি ${i + 1} নিচে সরান`, `Move row ${i + 1} down`)}
                             >
                               <ChevronDown className="h-4 w-4" aria-hidden />
                             </button>
@@ -625,11 +633,14 @@ export function SemenTemplateMediaSection(props: SemenTemplateMediaSectionProps)
                           }
                           className={cn(khInputClass(), "max-w-full min-w-0 py-1 text-xs sm:max-w-[10rem]")}
                           disabled={locked || busyHere}
-                          aria-label={`মিডিয়া ধরন — ${kindLabel(row.kind)}`}
+                          aria-label={pick(
+                            `মিডিয়া ধরন — ${kindLabel(row.kind, lang)}`,
+                            `Media kind — ${kindLabel(row.kind, lang)}`,
+                          )}
                         >
                           {SEMEN_TEMPLATE_MEDIA_KIND_OPTIONS.map((k) => (
                             <option key={k.value} value={k.value}>
-                              {k.label}
+                              {optionLabel(k, lang)}
                             </option>
                           ))}
                         </select>
@@ -660,12 +671,15 @@ export function SemenTemplateMediaSection(props: SemenTemplateMediaSectionProps)
                             aria-hidden
                           />
                           <span className="font-medium text-zinc-800 dark:text-zinc-100">
-                            টেনে আনুন বা বেছে নিন
+                            {pick("টেনে আনুন বা বেছে নিন", "Drop a file or choose one")}
                           </span>
                           <span id={helperTextId} className="text-[11px] text-zinc-500">
                             {row.kind === "VIDEO_UPLOAD"
-                              ? "MP4 বা WebM · সর্বোচ্চ ৮০ MB"
-                              : "JPG, PNG, WebP · ক্রপ নিশ্চিত করলে শুধু ক্রপ করা অংশ আপলোড · সর্বোচ্চ ৫ MB"}
+                              ? pick("MP4 বা WebM · সর্বোচ্চ ৮০ MB", "MP4 or WebM · 80 MB maximum")
+                              : pick(
+                                  "JPG, PNG, WebP · ক্রপ নিশ্চিত করলে শুধু ক্রপ করা অংশ আপলোড · সর্বোচ্চ ৫ MB",
+                                  "JPG, PNG, WebP · only the cropped area uploads · 5 MB maximum",
+                                )}
                           </span>
                           <input
                             id={inputId}
@@ -673,7 +687,10 @@ export function SemenTemplateMediaSection(props: SemenTemplateMediaSectionProps)
                             accept={mediaKindFileAccept(row.kind)}
                             className="sr-only"
                             disabled={locked || busyHere}
-                            aria-label={`${kindLabel(row.kind)} ফাইল নির্বাচন`}
+                            aria-label={pick(
+                              `${kindLabel(row.kind, lang)} ফাইল নির্বাচন`,
+                              `Choose a ${kindLabel(row.kind, lang)} file`,
+                            )}
                             onChange={(ev) => {
                               const f = ev.target.files?.[0] ?? null;
                               ev.target.value = "";
@@ -693,18 +710,21 @@ export function SemenTemplateMediaSection(props: SemenTemplateMediaSectionProps)
                           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(16,185,129,0.12),transparent_55%)] dark:bg-[radial-gradient(circle_at_20%_20%,rgba(16,185,129,0.08),transparent_55%)]" />
                           <div className="relative flex items-center gap-2 font-medium text-emerald-900 dark:text-emerald-100">
                             <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden />
-                            আপলোড চলছে…
+                            {pick("আপলোড চলছে…", "Uploading…")}
                           </div>
                           {uploadPct !== null ? (
                             <div className="relative h-2 w-full overflow-hidden rounded-full bg-zinc-200/90 dark:bg-zinc-800">
                               <div
-                                className="h-full rounded-full bg-gradient-to-r from-emerald-600 to-emerald-400 transition-all duration-300"
+                                className="h-full rounded-full bg-[#ff6c2f] transition-all duration-300"
                                 style={{ width: `${uploadPct}%` }}
                               />
                             </div>
                           ) : null}
                           <p className="relative text-[11px] text-zinc-600 dark:text-zinc-400">
-                            নেটওয়ার্কের গতি অনুযায়ী সময় লাগতে পারে।
+                            {pick(
+                              "নেটওয়ার্কের গতি অনুযায়ী সময় লাগতে পারে।",
+                              "How long this takes depends on your connection.",
+                            )}
                           </p>
                         </div>
                       ) : null}
@@ -712,7 +732,7 @@ export function SemenTemplateMediaSection(props: SemenTemplateMediaSectionProps)
                       {row.kind === "VIDEO_URL" ? (
                         <div className="space-y-2">
                           <label className={khLabelClass()}>
-                            ভিডিও URL
+                            {pick("ভিডিও URL", "Video URL")}
                             <input
                               value={row.externalUrl}
                               onChange={(ev) => setMediaRow(i, { externalUrl: ev.target.value })}
@@ -722,34 +742,39 @@ export function SemenTemplateMediaSection(props: SemenTemplateMediaSectionProps)
                             />
                           </label>
                           {!urlTrim ? (
-                            <p className="text-[11px] text-zinc-500">লিংক লিখুন।</p>
+                            <p className="text-[11px] text-zinc-500">
+                              {pick("লিংক লিখুন।", "Paste the link.")}
+                            </p>
                           ) : !urlOk ? (
                             <div
                               className="rounded-md border border-amber-200 bg-amber-50 px-2 py-1.5 text-[11px] text-amber-950 dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-100"
                               role="status"
                             >
-                              অবৈধ URL ফরম্যাট।
+                              {pick("অবৈধ URL ফরম্যাট।", "That is not a valid URL.")}
                             </div>
                           ) : !embed ? (
                             <div
                               className="rounded-md border border-zinc-200 bg-zinc-50 px-2 py-1.5 text-[11px] text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
                               role="status"
                             >
-                              এম্বেড প্রিভিউ নেই — ইউটিউব বা ভিমিও লিংক ব্যবহার করুন।{" "}
+                              {pick(
+                                "এম্বেড প্রিভিউ নেই — ইউটিউব বা ভিমিও লিংক ব্যবহার করুন।",
+                                "No embeddable preview — use a YouTube or Vimeo link.",
+                              )}{" "}
                               <a
                                 href={urlTrim}
                                 target="_blank"
                                 rel="noreferrer"
                                 className="font-medium text-emerald-800 underline dark:text-emerald-400"
                               >
-                                খুলুন
+                                {pick("খুলুন", "Open")}
                               </a>
                             </div>
                           ) : iframeSrc ? (
                             <div className="overflow-hidden rounded-md border border-zinc-200 bg-black/5 dark:border-zinc-700">
                               <div className="relative aspect-video w-full">
                                 <iframe
-                                  title="ভিডিও প্রিভিউ"
+                                  title={pick("ভিডিও প্রিভিউ", "Video preview")}
                                   src={iframeSrc}
                                   className="absolute inset-0 h-full w-full"
                                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -764,7 +789,7 @@ export function SemenTemplateMediaSection(props: SemenTemplateMediaSectionProps)
                       {previewSrc && row.kind !== "VIDEO_URL" ? (
                         <div
                           className={cn(
-                            "pd-semen-media-thumb overflow-hidden rounded-[var(--pd-admin-radius-sm)] border border-zinc-200/90 bg-gradient-to-b from-zinc-50 to-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.55)] ring-1 ring-zinc-950/[0.04] transition-[box-shadow,transform] duration-300 ease-out group-hover/card:shadow-md dark:border-zinc-700 dark:from-zinc-900 dark:to-zinc-950 dark:ring-white/[0.05]",
+                            "overflow-hidden rounded-[var(--pd-admin-radius-sm)] border border-zinc-200/90 bg-gradient-to-b from-zinc-50 to-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.55)] ring-1 ring-zinc-950/[0.04] transition-[box-shadow,transform] duration-300 ease-out group-hover/card:shadow-md dark:border-zinc-700 dark:from-zinc-900 dark:to-zinc-950 dark:ring-white/[0.05]",
                             "min-h-36",
                             row.kind === "COVER" && "aspect-video w-full",
                             row.kind === "GALLERY" && "aspect-square w-full max-w-56 self-center",
@@ -781,7 +806,10 @@ export function SemenTemplateMediaSection(props: SemenTemplateMediaSectionProps)
                             /* eslint-disable-next-line @next/next/no-img-element -- admin signed URL preview */
                             <img
                               key={previewSrc}
-                              alt={`${kindLabel(row.kind)} প্রিভিউ`}
+                              alt={pick(
+                                `${kindLabel(row.kind, lang)} প্রিভিউ`,
+                                `${kindLabel(row.kind, lang)} preview`,
+                              )}
                               src={previewSrc ?? undefined}
                               className="h-full w-full object-cover"
                             />
@@ -789,13 +817,16 @@ export function SemenTemplateMediaSection(props: SemenTemplateMediaSectionProps)
                         </div>
                       ) : row.kind !== "VIDEO_URL" ? (
                         <div className="rounded-lg border border-dashed border-zinc-200 bg-zinc-50 px-3 py-3 text-center text-[11px] text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-400">
-                          এখনো কোনো প্রিভিউ নেই — ফাইল বেছে নিলে এখানে দেখা যাবে।
+                          {pick(
+                            "এখনো কোনো প্রিভিউ নেই — ফাইল বেছে নিলে এখানে দেখা যাবে।",
+                            "No preview yet — it appears here once you pick a file.",
+                          )}
                         </div>
                       ) : null}
 
                       <details className="rounded-md border border-zinc-100 text-xs dark:border-zinc-800">
                         <summary className="cursor-pointer px-2 py-1.5 text-zinc-600 dark:text-zinc-400">
-                          টেকনিকাল আইডি
+                          {pick("টেকনিকাল আইডি", "Technical id")}
                         </summary>
                         <div className="border-t border-zinc-100 px-2 py-2 dark:border-zinc-800">
                           <label className={khLabelClass()}>
@@ -823,10 +854,10 @@ export function SemenTemplateMediaSection(props: SemenTemplateMediaSectionProps)
                                 <Crop className="h-4 w-4 shrink-0" aria-hidden />
                               ) : null}
                               {imageKind && hasUploaded
-                                ? "পুনরায় ক্রপ"
+                                ? pick("পুনরায় ক্রপ", "Crop again")
                                 : row.kind === "VIDEO_UPLOAD" && hasUploaded
-                                  ? "ভিডিও প্রতিস্থাপন"
-                                  : "ফাইল বেছে নিন"}
+                                  ? pick("ভিডিও প্রতিস্থাপন", "Replace video")
+                                  : pick("ফাইল বেছে নিন", "Choose a file")}
                             </span>
                           </AdminActionButton>
                         ) : null}
@@ -838,7 +869,7 @@ export function SemenTemplateMediaSection(props: SemenTemplateMediaSectionProps)
                         >
                           <span className="inline-flex items-center gap-1">
                             <Trash2 className="h-4 w-4" aria-hidden />
-                            মুছুন
+                            {pick("মুছুন", "Remove")}
                           </span>
                         </AdminActionButton>
                       </div>
@@ -849,17 +880,6 @@ export function SemenTemplateMediaSection(props: SemenTemplateMediaSectionProps)
             </div>
           )}
 
-          <div className={cn("flex justify-end", compact ? "mt-2" : "mt-4")}>
-            <AdminActionButton
-              type="button"
-              variant="secondary"
-              className={compact ? "!px-2.5 !py-1.5 text-xs" : undefined}
-              disabled={locked}
-              onClick={() => addMediaRow(DEFAULT_SEMEN_TEMPLATE_MEDIA_KIND)}
-            >
-              + সাধারণ সারি
-            </AdminActionButton>
-          </div>
         </div>
       </div>
     </>

@@ -4,9 +4,11 @@ import { useEffect, useState } from "react";
 import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
 import { AdminLoadingState } from "@/components/admin-ui/AdminLoadingState";
 import { useAdminI18n } from "@/lib/admin-i18n/AdminLanguageProvider";
+import { adminInputClass } from "@/components/admin-ui/form-styles";
 import { adminFetch } from "@/lib/admin/admin-fetch";
 import { readAdminJson } from "@/lib/admin/read-admin-json";
 import type { AdminAreaRow } from "@/types/admin-areas";
+import { EditorDisclosure } from "./EditorDisclosure";
 
 type Address = { districtId: string | null; districtName: string | null; upazilaId: string | null; upazilaName: string | null; text: string | null };
 type Experience = { title: string; organization: string; from: string | null; to: string | null; description: string | null };
@@ -16,8 +18,11 @@ type Profile = {
   languages: string[]; specialities: string[]; experiences: Experience[]; education: Education[];
   links: Record<string, string | null>; visibility: Record<string, boolean>;
 };
-const field = "block w-full rounded-lg border border-[var(--pd-admin-border)] bg-[var(--pd-admin-surface)] px-3 py-2 text-sm text-[var(--pd-admin-app-fg)] focus-visible:outline-2 focus-visible:outline-[var(--pd-admin-primary)]";
+const field = adminInputClass();
 const links = ["facebook", "youtube", "instagram", "whatsapp", "tiktok", "linkedin", "telegram", "website"];
+function fetchUpazilas(id: string) {
+  return adminFetch(`/api/admin/areas?type=UPAZILA&parentId=${encodeURIComponent(id)}&limit=500`);
+}
 const visibility = [
   ["workplace", "কর্মস্থল", "Workplace"], ["experience", "অভিজ্ঞতা", "Experience"], ["education", "শিক্ষা", "Education"],
   ["address", "ঠিকানা", "Address"], ["languages", "ভাষা ও বিশেষত্ব", "Languages and specialties"],
@@ -33,15 +38,12 @@ function AddressFields({ value, onChange, districts }: {
     let active = true;
     setChildren([]); setError(false);
     if (value.districtId) {
-      void awaitable(value.districtId).then(r => readAdminJson<{ areas: AdminAreaRow[] }>(r)).then(d => {
+      void fetchUpazilas(value.districtId).then(r => readAdminJson<{ areas: AdminAreaRow[] }>(r)).then(d => {
         if (active) setChildren(d.areas);
       }).catch(() => { if (active) setError(true); });
     }
     return () => { active = false; };
   }, [value.districtId]);
-  function awaitable(id: string) {
-    return adminFetch(`/api/admin/areas?type=UPAZILA&parentId=${encodeURIComponent(id)}&limit=500`);
-  }
   const label = (a: AdminAreaRow) => lang === "bn" ? a.nameBn ?? a.name : a.name;
   return <div className="grid gap-3 sm:grid-cols-2">
     <label className="space-y-1 text-sm">{pick("জেলা", "District")}
@@ -101,7 +103,7 @@ function ProfileFields({ userId, onSaved }: { userId: string; onSaved: () => Pro
     } catch (e) { setError(e instanceof Error ? e.message : pick("সংরক্ষণ করা যায়নি।", "Could not save.")); }
     finally { setBusy(false); }
   }
-  return <form onSubmit={e => void save(e)} className="space-y-5 rounded-lg border border-[var(--pd-admin-border)] p-4">
+  return <form onSubmit={e => void save(e)} className="space-y-5">
     <p className="text-sm text-[var(--pd-admin-muted)]">{pick("ডাক্তারের প্রোফাইল বদলালে আবার যাচাই লাগতে পারে।", "Doctor profile changes may require another review.")}</p>
     <div className="grid gap-3 sm:grid-cols-2">
       <label className="space-y-1 text-sm">{pick("কর্মস্থল", "Workplace")}<input className={field} maxLength={120} value={profile.workplaceName ?? ""} onChange={e => update("workplaceName", e.target.value)} /></label>
@@ -156,9 +158,7 @@ function ProfileFields({ userId, onSaved }: { userId: string; onSaved: () => Pro
 
 export function PartnerProfileDetailsEditor({ userId, onSaved }: { userId: string; onSaved: () => Promise<boolean> }) {
   const { pick } = useAdminI18n();
-  const [open, setOpen] = useState(false);
-  return <details onToggle={e => setOpen(e.currentTarget.open)}>
-    <summary className="cursor-pointer text-sm font-medium text-[var(--pd-admin-primary)]">{pick("কর্মস্থল, শিক্ষা ও অন্যান্য তথ্য সম্পাদনা", "Edit workplace, education and other details")}</summary>
-    {open && <div className="mt-3"><ProfileFields userId={userId} onSaved={onSaved} /></div>}
-  </details>;
+  return <EditorDisclosure title={pick("কর্মস্থল, শিক্ষা ও অন্যান্য তথ্য সম্পাদনা", "Edit workplace, education and other details")}>
+    <ProfileFields userId={userId} onSaved={onSaved} />
+  </EditorDisclosure>;
 }

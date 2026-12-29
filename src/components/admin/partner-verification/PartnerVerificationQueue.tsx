@@ -206,7 +206,7 @@ function Queue({ doctorOnly = false, healthWorkerOnly = false, aiTechnicianOnly 
           : doctorOnly ? pick("ডাক্তারের যাচাই তালিকা", "Doctor review inbox") : pick("পার্টনার যাচাই", "Partner verification")}
         description={roleRestricted
           ? pick("আবেদন ও নথি দেখুন। অনুমোদন, প্রত্যাখ্যান বা সংশোধনের নির্দেশনা দিন।", "Review applications and documents. Approve, reject or request changes.")
-          : doctorOnly ? tr("ডাক্তারের আবেদন, নথি, কাজের ক্ষেত্র ও সার্ভিস বেস যাচাই করুন।") : tr("মোবাইল অ্যাপ থেকে আসা ডাক্তার, এআই টেকনিশিয়ান ও প্রাণী স্বাস্থ্যকর্মীর আবেদন যাচাই। অনুমোদন, প্রত্যাখ্যান বা সংশোধনের নির্দেশনা এখান থেকেই দিন।")}
+          : doctorOnly ? pick("অপেক্ষমান তালিকা থেকে ডাক্তারের প্রোফাইল খুলে পেশাগত অনুমোদন দিন।", "Open a doctor’s profile from Pending to review professional approval.") : tr("মোবাইল অ্যাপ থেকে আসা ডাক্তার, এআই টেকনিশিয়ান ও প্রাণী স্বাস্থ্যকর্মীর আবেদন যাচাই। অনুমোদন, প্রত্যাখ্যান বা সংশোধনের নির্দেশনা এখান থেকেই দিন।")}
       />
 
       {error ? <AdminErrorState message={error} onRetry={() => void load()} /> : null}
@@ -301,7 +301,7 @@ function Queue({ doctorOnly = false, healthWorkerOnly = false, aiTechnicianOnly 
                   </div>
                   <div className="mt-2 break-words text-sm">{tr(ROLE_LABEL[r.role])} · {r.email}</div>
                   <div className="text-sm">{r.phone ?? "—"}</div>
-                  <Link href={`/admin/partner-verifications/${r.role}/${r.id}`} className="btn btn-light btn-sm mt-2">{tr("বিস্তারিত ও ডকুমেন্ট")}</Link>
+                  <Link href={r.role === "DOCTOR" ? `/admin/doctors/${r.id}?section=verification` : `/admin/partner-verifications/${r.role}/${r.id}`} className="btn btn-light btn-sm mt-2">{r.role === "DOCTOR" ? pick("পেশাগত অনুমোদন", "Professional approval") : tr("বিস্তারিত ও ডকুমেন্ট")}</Link>
                 </div>)}
               </div>
             </div>
@@ -348,6 +348,10 @@ function Queue({ doctorOnly = false, healthWorkerOnly = false, aiTechnicianOnly 
                     </td>
                     <td className="px-4 py-2">
                       <div className="flex flex-wrap justify-end gap-1.5">
+                        {r.role === "DOCTOR" && <Link href={`/admin/doctors/${r.id}?section=verification`}
+                          className="rounded-md border border-zinc-300 px-2 py-1 text-xs dark:border-zinc-700">
+                          {pick("পেশাগত অনুমোদন", "Professional approval")}
+                        </Link>}
                         <Link
                           href={`/admin/partner-verifications/${r.role}/${r.id}`}
                           className="rounded-md border border-zinc-300 px-2 py-1 text-xs dark:border-zinc-700"

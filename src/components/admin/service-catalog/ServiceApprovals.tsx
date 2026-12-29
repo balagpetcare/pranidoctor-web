@@ -32,14 +32,17 @@ type Row = {
   description: string | null;
   mode: string;
   priceBdt: number;
+  instantPriceBdt?: number | null;
   durationMinutes: number | null;
   species: string[];
   approval: "PENDING" | "APPROVED" | "REJECTED";
   approvalNote: string | null;
+  scopeApproved: boolean;
   createdAt: string;
 };
 
 const SPECIES: Record<string, string> = { cattle_goat: "গরু-ছাগল", poultry_duck: "হাঁস-মুরগি", pet: "পোষা প্রাণী" };
+const MODES: Record<string, string> = { ONLINE_CONSULTATION: "অনলাইন পরামর্শ", HOME_VISIT: "হোম ভিজিট", CLINIC_VISIT: "ক্লিনিক সার্ভিস", EMERGENCY_CALL: "জরুরি কল", EMERGENCY_HOME: "জরুরি হোম ভিজিট" };
 const KINDS: Record<string, string> = { DOCTOR: "ডাক্তার", AI_TECHNICIAN: "এআই টেকনিশিয়ান", HEALTH_WORKER: "স্বাস্থ্যকর্মী" };
 const KIND_EN: Record<ServiceKind, string> = { DOCTOR: "Doctors", AI_TECHNICIAN: "AI technicians", HEALTH_WORKER: "Health workers" };
 const TABS: [Row["approval"], string][] = [
@@ -164,10 +167,10 @@ export function ServiceApprovals({ initialKind = "" }: { initialKind?: ServiceKi
                     <div>
                       <span className="font-medium">{r.title}</span>
                       <span className="ml-2 text-xs text-zinc-500">
-                        {r.providerName} · {tr(KINDS[r.kind] ?? r.kind) }
+                        {r.providerName} · {tr(KINDS[r.kind] ?? r.kind)} · {tr(MODES[r.mode] ?? r.mode)}
                       </span>
                     </div>
-                    <AdminBadge variant="neutral">{r.priceBdt} {tr("টাকা")}</AdminBadge>
+                    <AdminBadge variant={r.scopeApproved ? "neutral" : "danger"}>{r.priceBdt} {tr("টাকা")}{r.instantPriceBdt != null && r.instantPriceBdt !== r.priceBdt ? ` · ${pick("এখনই কল", "Call now")} ${r.instantPriceBdt} ${tr("টাকা")}` : ""}</AdminBadge>
                   </div>
                   <Link href={`/admin/services/${encodeURIComponent(r.id)}`} className="text-sm text-[var(--pd-admin-primary)] hover:underline">
                     {pick("সেবার বিস্তারিত", "Service details")}
@@ -177,6 +180,7 @@ export function ServiceApprovals({ initialKind = "" }: { initialKind?: ServiceKi
                     {tr("প্রাণী:")} {r.species.map((s) => tr(SPECIES[s] ?? s)).join(", ")}
                     {r.durationMinutes ? ` · ${r.durationMinutes} ${tr("মিনিট")}` : ""}
                   </p>
+                  {!r.scopeApproved ? <p role="alert" className="text-xs font-medium text-red-700 dark:text-red-300">{pick("প্রাণীর অনুমোদিত scope-এর বাইরে", "Animal is outside approved scope")}</p> : null}
                   {r.approvalNote ? <p className="text-xs text-red-700 dark:text-red-300">{tr("কারণ:")} {r.approvalNote}</p> : null}
                   {tab !== "APPROVED" ? (
                     <div className="flex flex-wrap items-center gap-2">

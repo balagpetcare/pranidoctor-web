@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { cn } from "@/lib/cn";
 
-import { bnNumber } from "@/components/admin/areas/area-api";
+import { useAdminI18nOptional } from "@/lib/admin-i18n/AdminLanguageProvider";
 
 export const PAGE_SIZES = [30, 50, 100] as const;
 
@@ -30,6 +30,7 @@ export function AdminPagination({
   loading,
   onPage,
   onPageSize,
+  pageSizes = PAGE_SIZES,
 }: Readonly<{
   page: number;
   pageSize: number;
@@ -37,7 +38,11 @@ export function AdminPagination({
   loading?: boolean;
   onPage: (p: number) => void;
   onPageSize: (s: number) => void;
+  pageSizes?: readonly number[];
 }>) {
+  const i18n = useAdminI18nOptional();
+  const pick = (bn: string, en: string) => (i18n ? i18n.pick(bn, en) : bn);
+  const num = (v: number) => (i18n ? i18n.n(v) : v.toLocaleString("bn-BD"));
   const last = Math.max(1, Math.ceil(total / pageSize));
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(page * pageSize, total);
@@ -48,18 +53,18 @@ export function AdminPagination({
 
   return (
     <nav
-      aria-label="পেজিনেশন"
+      aria-label={pick("পেজিনেশন", "Pagination")}
       className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--pd-admin-border)] px-4 py-3"
     >
       <p className="text-sm text-[var(--pd-admin-muted)]">
-        {bnNumber(from)}–{bnNumber(to)} / মোট {bnNumber(total)}
+        {num(from)}–{num(to)} / {pick("মোট ", "")}{num(total)}
       </p>
 
       <div className="flex flex-wrap items-center gap-1.5">
-        <button type="button" className={btn(page <= 1 || !!loading)} onClick={() => onPage(1)} aria-label="প্রথম পাতা" disabled={page <= 1 || loading}>
+        <button type="button" className={btn(page <= 1 || !!loading)} onClick={() => onPage(1)} aria-label={pick("প্রথম পাতা", "First page")} disabled={page <= 1 || loading}>
           <ChevronsLeft className="h-4 w-4" aria-hidden />
         </button>
-        <button type="button" className={btn(page <= 1 || !!loading)} onClick={() => onPage(page - 1)} aria-label="আগের পাতা" disabled={page <= 1 || loading}>
+        <button type="button" className={btn(page <= 1 || !!loading)} onClick={() => onPage(page - 1)} aria-label={pick("আগের পাতা", "Previous page")} disabled={page <= 1 || loading}>
           <ChevronLeft className="h-4 w-4" aria-hidden />
         </button>
         {pageWindow(page, last).map((p, i) =>
@@ -74,14 +79,14 @@ export function AdminPagination({
               disabled={loading}
               onClick={() => onPage(p)}
             >
-              {bnNumber(p)}
+              {num(p)}
             </button>
           ),
         )}
-        <button type="button" className={btn(page >= last || !!loading)} onClick={() => onPage(page + 1)} aria-label="পরের পাতা" disabled={page >= last || loading}>
+        <button type="button" className={btn(page >= last || !!loading)} onClick={() => onPage(page + 1)} aria-label={pick("পরের পাতা", "Next page")} disabled={page >= last || loading}>
           <ChevronRight className="h-4 w-4" aria-hidden />
         </button>
-        <button type="button" className={btn(page >= last || !!loading)} onClick={() => onPage(last)} aria-label="শেষ পাতা" disabled={page >= last || loading}>
+        <button type="button" className={btn(page >= last || !!loading)} onClick={() => onPage(last)} aria-label={pick("শেষ পাতা", "Last page")} disabled={page >= last || loading}>
           <ChevronsRight className="h-4 w-4" aria-hidden />
         </button>
       </div>
@@ -96,25 +101,25 @@ export function AdminPagination({
             setJump("");
           }}
         >
-          <label className="text-[var(--pd-admin-muted)]" htmlFor="pd-area-jump">পাতা</label>
+          <label className="text-[var(--pd-admin-muted)]" htmlFor="pd-area-jump">{pick("পাতা", "Page")}</label>
           <input
             id="pd-area-jump"
             inputMode="numeric"
             value={jump}
             onChange={(e) => setJump(e.target.value.replace(/\D/g, ""))}
-            placeholder={`১–${bnNumber(last)}`}
+            placeholder={`${num(1)}–${num(last)}`}
             className="w-16 rounded-lg border border-[var(--pd-admin-border)] bg-transparent px-2 py-1 text-center text-sm"
           />
         </form>
         <label className="flex items-center gap-1.5 text-[var(--pd-admin-muted)]">
-          প্রতি পাতায়
+          {pick("প্রতি পাতায়", "Per page")}
           <select
             value={pageSize}
             onChange={(e) => onPageSize(Number(e.target.value))}
             className="rounded-lg border border-[var(--pd-admin-border)] bg-transparent px-2 py-1 text-sm text-[var(--pd-admin-app-fg)]"
           >
-            {PAGE_SIZES.map((s) => (
-              <option key={s} value={s}>{bnNumber(s)}</option>
+            {pageSizes.map((s) => (
+              <option key={s} value={s}>{num(s)}</option>
             ))}
           </select>
         </label>

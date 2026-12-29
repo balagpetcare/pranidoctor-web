@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
 import { useAdminI18n } from "@/lib/admin-i18n/AdminLanguageProvider";
@@ -77,7 +78,7 @@ export function AiServiceReviewEditor({ id, revision, initial, onSaved, endpoint
           onChange={e => setDraft(d => ({ ...d, [key]: e.target.checked }))} />{pick(bn, en)}</label>)}
       <p className="text-sm text-[var(--pd-admin-muted)]">{pick("সংরক্ষণ করলে পরিবর্তন অনুমোদনের জন্য যাবে।", "Saving sends the changes for approval.")}</p>
       {templateLocked && <p className="text-sm">{pick("নাম ও বিবরণ সিমেন সার্ভিস টেমপ্লেট থেকে আসে।", "Title and description are managed by the semen service template.")} {" "}
-        <a className="text-[var(--pd-admin-primary)] underline" href="/admin/semen-service-templates">{pick("টেমপ্লেট দেখুন", "View templates")}</a></p>}
+        <Link className="text-[var(--pd-admin-primary)] underline" href="/admin/semen-service-templates">{pick("টেমপ্লেট দেখুন", "View templates")}</Link></p>}
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
       <AdminActionButton type="submit" disabled={busy}>{pick("পরিবর্তন সংরক্ষণ", "Save changes")}</AdminActionButton>
     </form>

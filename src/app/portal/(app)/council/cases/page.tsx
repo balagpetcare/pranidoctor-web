@@ -1,2 +1,5 @@
-import { PortalDataView } from "@/components/portal/PortalDataView";
-export default function Page() { return <PortalDataView endpoint="council/cases" title="Council cases" />; }
+import { CouncilCasesPanel } from "@/components/portal/council/CouncilCasesPanel";
+
+export default function Page() {
+  return <CouncilCasesPanel />;
+}

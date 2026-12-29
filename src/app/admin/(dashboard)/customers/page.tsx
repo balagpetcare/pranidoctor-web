@@ -1,11 +1,17 @@
-import { AdminPageHeader } from "@/components/admin-ui/AdminPageHeader";
-import { CustomersList } from "@/components/admin/directory/CustomersList";
+import type { Metadata } from "next";
+import { Suspense } from "react";
+
+import { CustomerDirectory } from "@/components/admin/customers/CustomerDirectory";
+import { adminPageMetadata } from "@/lib/admin-i18n/admin-page-metadata";
+
+export function generateMetadata(): Promise<Metadata> {
+  return adminPageMetadata("ইউজার ও কাস্টমার", "Users and customers");
+}
 
 export default function Page() {
   return (
-    <>
-      <AdminPageHeader title="কাস্টমার" description="গ্রাহক প্রোফাইল, প্রাণী ও খামারের সংখ্যাসহ।" />
-      <CustomersList />
-    </>
+    <Suspense>
+      <CustomerDirectory />
+    </Suspense>
   );
 }

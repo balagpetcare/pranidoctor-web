@@ -16,9 +16,11 @@ export type AdminBreadcrumbProps = Readonly<{
 }>;
 
 const PORTAL_LABELS: Record<string, string> = {
-  portal: "Portal", medicine: "Medicine", usage: "Usage", products: "Catalogue", reports: "Quality reports",
+  portal: "Portal", medicine: "Medicine", usage: "Usage", products: "Catalogue", reports: "Reports",
   semen: "Semen", catalog: "Catalogue", tickets: "Support tickets", council: "Council", registry: "Doctor registry",
   cases: "Council cases", authority: "Authority", "disease-surveillance": "Disease surveillance",
+  bulls: "Bulls", batches: "Batches & production", stock: "Central stock", technicians: "Technicians",
+  alerts: "Alerts", changes: "My requests", members: "Members",
 };
 
 function buildPortalBreadcrumbs(pathname: string): { href?: string; label: string }[] {

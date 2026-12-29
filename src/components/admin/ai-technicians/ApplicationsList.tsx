@@ -1,52 +1,35 @@
 "use client";
 
-import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { BadgeCheck, ClipboardList, Eye, FilePen, Globe, RefreshCw, Users } from "lucide-react";
+import { useState } from "react";
 
 import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
 import { AdminBadge } from "@/components/admin-ui/AdminBadge";
+import { AdminCard } from "@/components/admin-ui/AdminCard";
 import { AdminEmptyState } from "@/components/admin-ui/AdminEmptyState";
 import { AdminErrorState } from "@/components/admin-ui/AdminErrorState";
-import { AdminFormSection } from "@/components/admin-ui/AdminFormSection";
 import { AdminLoadingState } from "@/components/admin-ui/AdminLoadingState";
 import { AdminPageHeader } from "@/components/admin-ui/AdminPageHeader";
+import { AdminPagination } from "@/components/admin-ui/AdminPagination";
+import { AdminIconButton, AdminRowActions } from "@/components/admin-ui/AdminRowActions";
+import { AdminStatCard } from "@/components/admin-ui/AdminStatCard";
 import { AdminTable } from "@/components/admin-ui/AdminTable";
-import { adminFetch } from "@/lib/admin/admin-fetch";
-import { readAdminJson } from "@/lib/admin/read-admin-json";
-import { cn } from "@/lib/cn";
-import {
-  applicationStatusBadgeVariant,
-  applicationStatusBn,
-} from "./application-labels";
-import {
-  AI_TECHNICIAN_STATUS,
-  type AiTechnicianApplicationStatus,
-} from "./ai-technician-status-constants";
+import { adminErrorText } from "@/lib/admin/admin-error-text";
+import { useAdminI18n } from "@/lib/admin-i18n/AdminLanguageProvider";
 
-const PAGE_SIZE = 20;
-
-const FILTER_TABS: {
-  key: string;
-  label: string;
-  status?: AiTechnicianApplicationStatus;
-}[] = [
-  { key: "all", label: "সব (খসড়া বাদে)" },
-  { key: "submitted", label: "জমাকৃত", status: AI_TECHNICIAN_STATUS.SUBMITTED },
-  {
-    key: "under_review",
-    label: "পর্যালোচনাধীন",
-    status: AI_TECHNICIAN_STATUS.UNDER_REVIEW,
-  },
-  {
-    key: "needs_correction",
-    label: "সংশোধন",
-    status: AI_TECHNICIAN_STATUS.NEEDS_CORRECTION,
-  },
-  { key: "approved", label: "অনুমোদিত", status: AI_TECHNICIAN_STATUS.APPROVED },
-  { key: "published", label: "প্রকাশিত", status: AI_TECHNICIAN_STATUS.PUBLISHED },
-  { key: "rejected", label: "প্রত্যাখ্যাত", status: AI_TECHNICIAN_STATUS.REJECTED },
-  { key: "suspended", label: "স্থগিত", status: AI_TECHNICIAN_STATUS.SUSPENDED },
-];
+import { AI_TECHNICIAN_STATUS, type AiTechnicianApplicationStatus } from "./ai-technician-status-constants";
+import { applicationStatusBadgeVariant, applicationStatusLabel } from "./application-labels";
+import { technicianStatusLabel, userStatusBadgeVariant } from "./technician-labels";
+import {
+  sumCounts,
+  TECHNICIAN_PAGE_SIZES,
+  technicianDate,
+  TechnicianIdentity,
+  TechnicianSearch,
+  TechnicianTabs,
+  useAdminList,
+  useStatusCounts,
+} from "./technician-ui";
 
 type ApplicationRow = {
   id: string;
@@ -55,221 +38,208 @@ type ApplicationRow = {
   providerStatus: string;
   district: string | null;
   upazila: string | null;
-  user: {
-    email: string;
-    phone: string | null;
-    status: string;
-    role: string;
-  };
+  user: { email: string; phone: string | null; status: string; role: string };
   updatedAt: string;
 };
+type ListData = { applications: ApplicationRow[]; meta: { total: number } };
 
-function inputClassName(): string {
-  return cn(
-    "mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm",
-    "outline-none ring-emerald-600 focus:border-emerald-600 focus:ring-2",
-    "dark:border-zinc-600 dark:bg-zinc-950 dark:text-zinc-100",
-  );
-}
+const STATUSES = [
+  AI_TECHNICIAN_STATUS.SUBMITTED,
+  AI_TECHNICIAN_STATUS.UNDER_REVIEW,
+  AI_TECHNICIAN_STATUS.NEEDS_CORRECTION,
+  AI_TECHNICIAN_STATUS.APPROVED,
+  AI_TECHNICIAN_STATUS.PUBLISHED,
+  AI_TECHNICIAN_STATUS.REJECTED,
+  AI_TECHNICIAN_STATUS.SUSPENDED,
+] as const;
+type Status = (typeof STATUSES)[number];
+
+const countUrl = (status: Status) => `/api/admin/ai-technician-applications?limit=1&applicationStatus=${status}`;
+const countOf = (data: unknown) => (data as ListData).meta.total;
 
 export function ApplicationsList() {
-  const [tab, setTab] = useState("all");
+  const { lang, pick, n } = useAdminI18n();
+  const [status, setStatus] = useState<Status | "ALL">("ALL");
   const [q, setQ] = useState("");
-  const [appliedQ, setAppliedQ] = useState("");
-  const [rows, setRows] = useState<ApplicationRow[]>([]);
-  const [total, setTotal] = useState(0);
-  const [offset, setOffset] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<number>(TECHNICIAN_PAGE_SIZES[0]);
 
-  const statusParam = useMemo(() => {
-    const t = FILTER_TABS.find((x) => x.key === tab);
-    return t?.status;
-  }, [tab]);
+  const params = new URLSearchParams({ limit: String(pageSize), offset: String((page - 1) * pageSize) });
+  if (status !== "ALL") params.set("applicationStatus", status);
+  if (q) params.set("q", q);
+  const { data, error, loading, reload } = useAdminList<ListData>(`/api/admin/ai-technician-applications?${params}`);
+  const { counts, reload: reloadCounts } = useStatusCounts(STATUSES, countUrl, countOf);
 
-  const loadList = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const params = new URLSearchParams();
-      params.set("limit", String(PAGE_SIZE));
-      params.set("offset", String(offset));
-      if (statusParam) params.set("applicationStatus", statusParam);
-      if (appliedQ.trim()) params.set("q", appliedQ.trim());
-
-      const data = await readAdminJson<{
-        applications: ApplicationRow[];
-        meta: { total: number };
-      }>(await adminFetch(`/api/admin/ai-technician-applications?${params}`));
-
-      setRows(data.applications);
-      setTotal(data.meta.total);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "তালিকা লোড করা যায়নি");
-      setRows([]);
-      setTotal(0);
-    } finally {
-      setLoading(false);
-    }
-  }, [appliedQ, offset, statusParam]);
-
-  useEffect(() => {
-     
-    void loadList();
-  }, [loadList]);
-
-  function applySearch(e: React.FormEvent) {
-    e.preventDefault();
-    setAppliedQ(q);
-    setOffset(0);
-  }
-
-  const end = Math.min(offset + rows.length, total);
-  const hasPrev = offset > 0;
-  const hasNext = offset + PAGE_SIZE < total;
-  const showInitialLoading = loading && rows.length === 0;
-  const showEmpty = !loading && !error && rows.length === 0;
-
-  const toolbar = (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap gap-2">
-        {FILTER_TABS.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            className={cn(
-              "rounded-full px-3 py-1 text-xs font-medium ring-1 transition",
-              tab === t.key
-                ? "bg-emerald-600 text-white ring-emerald-700"
-                : "bg-zinc-100 text-zinc-800 ring-zinc-200 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-100 dark:ring-zinc-700",
-            )}
-            onClick={() => {
-              setTab(t.key);
-              setOffset(0);
-            }}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-      <form onSubmit={applySearch} className="flex flex-wrap items-end gap-2">
-        <label className="min-w-[200px] flex-1 text-sm text-zinc-700 dark:text-zinc-200">
-          <span className="block text-xs font-medium text-zinc-500">খোঁজ</span>
-          <input
-            className={inputClassName()}
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="নাম, ফোন, ইমেইল, জেলা, উপজেলা"
-          />
-        </label>
-        <button
-          type="submit"
-          className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700"
-        >
-          খোঁজ করুন
-        </button>
-      </form>
-    </div>
-  );
+  const rows = data?.applications ?? [];
+  const figure = (value: number | undefined) => (value === undefined ? "—" : n(value));
 
   return (
-    <div className="space-y-6" lang="bn">
+    <div className="space-y-5" lang={lang}>
       <AdminPageHeader
-        title="এআই টেকনিশিয়ান আবেদন"
-        description="জমাকৃত ও পর্যালোচনাধীন আবেদন। স্ট্যাটাস ফিল্টার ও খোঁজ।"
+        title={pick("এআই টেকনিশিয়ান আবেদন", "AI technician applications")}
+        description={pick(
+          "আবেদন জমা থেকে প্রকাশ পর্যন্ত প্রতিটি ধাপ। খসড়া এখানে দেখানো হয় না।",
+          "Every step from submission to publishing. Drafts are not shown here.",
+        )}
         actions={
-          <AdminActionButton href="/admin/ai-technicians" variant="secondary">
-            টেকনিশিয়ান তালিকা
-          </AdminActionButton>
+          <>
+            <AdminActionButton
+              variant="secondary"
+              disabled={loading}
+              onClick={() => void Promise.all([reload(), reloadCounts()])}
+            >
+              <RefreshCw className="size-4" aria-hidden />
+              {pick("রিফ্রেশ", "Refresh")}
+            </AdminActionButton>
+            <AdminActionButton href="/admin/ai-technicians" variant="secondary">
+              <Users className="size-4" aria-hidden />
+              {pick("টেকনিশিয়ান তালিকা", "Technician list")}
+            </AdminActionButton>
+          </>
         }
       />
 
-      {error ? (
-        <AdminErrorState message={error} onRetry={() => void loadList()} />
-      ) : null}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <AdminStatCard
+          title={pick("পর্যালোচনা বাকি", "To review")}
+          value={figure(sumCounts(counts.SUBMITTED, counts.UNDER_REVIEW))}
+          description={pick(
+            `নতুন ${figure(counts.SUBMITTED)} · চলমান ${figure(counts.UNDER_REVIEW)}`,
+            `New ${figure(counts.SUBMITTED)} · in progress ${figure(counts.UNDER_REVIEW)}`,
+          )}
+          icon={ClipboardList}
+          tone="yellow"
+        />
+        <AdminStatCard
+          title={pick("সংশোধনের অপেক্ষায়", "Waiting for correction")}
+          value={figure(counts.NEEDS_CORRECTION)}
+          description={pick("আবেদনকারী ঠিক করে পাঠাবেন", "The applicant has to resubmit")}
+          icon={FilePen}
+          tone="purple"
+        />
+        <AdminStatCard
+          title={pick("প্রকাশের অপেক্ষায়", "Approved, not published")}
+          value={figure(counts.APPROVED)}
+          description={pick("অনুমোদিত, এখনো প্রকাশিত নয়", "Publishing is the last step")}
+          icon={BadgeCheck}
+          tone="blue"
+        />
+        <AdminStatCard
+          title={pick("প্রকাশিত", "Published")}
+          value={figure(counts.PUBLISHED)}
+          description={pick("প্রকাশ সম্পন্ন হয়েছে", "Publishing completed")}
+          icon={Globe}
+          tone="green"
+        />
+      </div>
 
-      {showInitialLoading ? (
-        <AdminLoadingState message="আবেদন লোড হচ্ছে…" />
-      ) : (
-        <AdminFormSection title="আবেদন তালিকা" description={`মোট ${total}`}>
-          <AdminTable toolbar={toolbar}>
-            <thead className="bg-zinc-50 text-xs uppercase text-zinc-600 dark:bg-zinc-900/60 dark:text-zinc-400">
-              <tr>
-                <th className="px-4 py-2">নাম</th>
-                <th className="px-4 py-2">স্ট্যাটাস</th>
-                <th className="px-4 py-2">জেলা / উপজেলা</th>
-                <th className="px-4 py-2">যোগাযোগ</th>
-                <th className="px-4 py-2">ভূমিকা</th>
-                <th className="px-4 py-2">আপডেট</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
-              {rows.map((r) => (
-                <tr key={r.id} className="hover:bg-zinc-50/80 dark:hover:bg-zinc-900/40">
-                  <td className="px-4 py-2 font-medium text-zinc-900 dark:text-zinc-50">
-                    <Link
-                      href={`/admin/ai-technicians/applications/${r.id}`}
-                      className="text-emerald-700 underline-offset-2 hover:underline dark:text-emerald-400"
-                    >
-                      {r.displayName ?? "—"}
-                    </Link>
-                  </td>
-                  <td className="px-4 py-2">
-                    <AdminBadge variant={applicationStatusBadgeVariant(r.applicationStatus)}>
-                      {applicationStatusBn(r.applicationStatus)}
+      <AdminCard flush>
+        <div className="space-y-4 border-b border-[var(--pd-admin-border)] px-6 py-4">
+          <TechnicianTabs
+            label={pick("অবস্থা অনুযায়ী দেখুন", "Filter by status")}
+            value={status}
+            onChange={(next) => {
+              setStatus(next);
+              setPage(1);
+            }}
+            tabs={[
+              { key: "ALL", label: pick("সব", "All") },
+              ...STATUSES.map((key) => ({ key, label: applicationStatusLabel(key, lang) })),
+            ]}
+          />
+          <TechnicianSearch
+            applied={q}
+            placeholder={pick("নাম, ফোন, ইমেইল, জেলা বা উপজেলা", "Name, phone, email, district or upazila")}
+            onApply={(next) => {
+              setQ(next);
+              setPage(1);
+            }}
+          />
+        </div>
+
+        {error ? (
+          <div className="p-6">
+            <AdminErrorState
+              message={adminErrorText(error, lang, pick("আবেদন লোড করা যায়নি।", "Could not load the applications."))}
+              onRetry={() => void reload()}
+            />
+          </div>
+        ) : !data ? (
+          <AdminLoadingState message={pick("আবেদন লোড হচ্ছে…", "Loading applications…")} />
+        ) : rows.length === 0 ? (
+          <AdminEmptyState
+            className="shadow-none"
+            icon={ClipboardList}
+            title={pick("কোনো আবেদন পাওয়া যায়নি", "No applications found")}
+            description={pick("খোঁজার শব্দ বা ট্যাব বদলে দেখুন।", "Try another search or tab.")}
+          />
+        ) : (
+          <div aria-busy={loading} className={loading ? "opacity-60 transition-opacity" : undefined}>
+            <AdminTable
+              className="rounded-none shadow-none"
+              caption={pick("আবেদনের তালিকা", "Application list")}
+              headers={[
+                pick("আবেদনকারী", "Applicant"),
+                pick("আবেদনের অবস্থা", "Application status"),
+                pick("জেলা ও উপজেলা", "District and upazila"),
+                pick("আপডেট", "Updated"),
+                pick("কাজ", "Actions"),
+              ]}
+              rows={rows.map((row) => [
+                <TechnicianIdentity
+                  key="identity"
+                  name={row.displayName}
+                  href={`/admin/ai-technicians/applications/${row.id}`}
+                  email={row.user.email}
+                  phone={row.user.phone}
+                />,
+                <span key="status" className="flex flex-col items-start gap-1">
+                  <AdminBadge variant={applicationStatusBadgeVariant(row.applicationStatus)}>
+                    {applicationStatusLabel(row.applicationStatus, lang)}
+                  </AdminBadge>
+                  {row.user.status === "ACTIVE" ? null : (
+                    <AdminBadge variant={userStatusBadgeVariant(row.user.status)}>
+                      {pick("অ্যাকাউন্ট: ", "Account: ")}
+                      {technicianStatusLabel(row.user.status, lang)}
                     </AdminBadge>
-                  </td>
-                  <td className="px-4 py-2 text-zinc-800 dark:text-zinc-200">
-                    {[r.district, r.upazila].filter(Boolean).join(" · ") || "—"}
-                  </td>
-                  <td className="px-4 py-2 text-xs text-zinc-700 dark:text-zinc-300">
-                    <div>{r.user.email}</div>
-                    <div>{r.user.phone ?? "—"}</div>
-                  </td>
-                  <td className="px-4 py-2">
-                    <AdminBadge variant="neutral">{r.user.role}</AdminBadge>
-                  </td>
-                  <td className="px-4 py-2 text-xs text-zinc-600 dark:text-zinc-400">
-                    {new Date(r.updatedAt).toLocaleString("bn-BD")}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </AdminTable>
-
-          {showEmpty ? (
-            <div className="pt-4">
-              <AdminEmptyState title="কোনো আবেদন নেই।" />
-            </div>
-          ) : null}
-
-          {total > PAGE_SIZE ? (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm text-zinc-600 dark:text-zinc-400">
-              <span>
-                {offset + 1}–{end} / {total}
-              </span>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  disabled={!hasPrev || loading}
-                  className="rounded-lg border border-zinc-300 px-3 py-1 disabled:opacity-40 dark:border-zinc-700"
-                  onClick={() => setOffset((o) => Math.max(0, o - PAGE_SIZE))}
-                >
-                  পূর্ববর্তী
-                </button>
-                <button
-                  type="button"
-                  disabled={!hasNext || loading}
-                  className="rounded-lg border border-zinc-300 px-3 py-1 disabled:opacity-40 dark:border-zinc-700"
-                  onClick={() => setOffset((o) => o + PAGE_SIZE)}
-                >
-                  পরবর্তী
-                </button>
-              </div>
-            </div>
-          ) : null}
-        </AdminFormSection>
-      )}
+                  )}
+                </span>,
+                row.district || row.upazila ? (
+                  <span key="area" className="block">
+                    {row.district ?? "—"}
+                    <span className="block text-xs text-[var(--pd-admin-muted)]">{row.upazila ?? "—"}</span>
+                  </span>
+                ) : (
+                  <span key="area" className="text-[var(--pd-admin-muted)]">{pick("দেওয়া হয়নি", "Not set")}</span>
+                ),
+                <span key="updated" className="whitespace-nowrap text-[var(--pd-admin-muted)]">
+                  {technicianDate(row.updatedAt, lang)}
+                </span>,
+                <AdminRowActions key="actions">
+                  <AdminIconButton
+                    icon={Eye}
+                    tone="info"
+                    label={pick("আবেদন খুলুন", "Open application")}
+                    href={`/admin/ai-technicians/applications/${row.id}`}
+                  />
+                </AdminRowActions>,
+              ])}
+            />
+            <AdminPagination
+              page={page}
+              pageSize={pageSize}
+              total={data.meta.total}
+              loading={loading}
+              pageSizes={TECHNICIAN_PAGE_SIZES}
+              onPage={setPage}
+              onPageSize={(size) => {
+                setPageSize(size);
+                setPage(1);
+              }}
+            />
+          </div>
+        )}
+      </AdminCard>
     </div>
   );
 }

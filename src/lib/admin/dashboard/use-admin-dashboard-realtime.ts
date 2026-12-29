@@ -13,6 +13,7 @@ import {
 export type UseAdminDashboardRealtimeOptions = {
   /** Initial SSR payload — written to client cache on mount. */
   initialData: AdminDashboardPageData;
+  initialTimestamp: number;
   pollIntervalMs?: number;
   enabled?: boolean;
 };
@@ -25,14 +26,14 @@ export type UseAdminDashboardRealtimeResult = {
   refresh: () => Promise<void>;
 };
 
-function coerceDashboardTimestamp(value: Date | string | undefined): Date {
-  if (value instanceof Date) return value;
-  if (typeof value === "string") return new Date(value);
-  return new Date();
+function coerceDashboardTimestamp(value: Date | string | undefined, fallback: number): Date {
+  const date = value instanceof Date ? value : typeof value === "string" ? new Date(value) : null;
+  return date && Number.isFinite(date.getTime()) ? date : new Date(fallback);
 }
 
 export function useAdminDashboardRealtime({
   initialData,
+  initialTimestamp,
   pollIntervalMs = DASHBOARD_POLL_INTERVAL_MS,
   enabled = true,
 }: UseAdminDashboardRealtimeOptions): UseAdminDashboardRealtimeResult {
@@ -40,7 +41,7 @@ export function useAdminDashboardRealtime({
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState(
-    () => coerceDashboardTimestamp(initialData.generatedAt),
+    () => coerceDashboardTimestamp(initialData.generatedAt, initialTimestamp),
   );
   const mountedRef = useRef(true);
 
@@ -62,7 +63,7 @@ export function useAdminDashboardRealtime({
       const next = await refreshDashboardPageDataClient();
       if (!mountedRef.current) return;
       setData(next);
-      setLastUpdated(coerceDashboardTimestamp(next.generatedAt));
+      setLastUpdated(coerceDashboardTimestamp(next.generatedAt, Date.now()));
     } catch (e) {
       if (!mountedRef.current) return;
       setError(e instanceof Error ? e.message : "ড্যাশবোর্ড রিফ্রেশ ব্যর্থ");
@@ -81,7 +82,7 @@ export function useAdminDashboardRealtime({
         const next = await fetchDashboardPageDataClient();
         if (cancelled) return;
         setData(next);
-        setLastUpdated(coerceDashboardTimestamp(next.generatedAt));
+        setLastUpdated(coerceDashboardTimestamp(next.generatedAt, Date.now()));
         setError(null);
       } catch {
         if (!cancelled) {

@@ -11,6 +11,7 @@ import { AdminLoadingState } from "@/components/admin-ui/AdminLoadingState";
 import { adminFetch } from "@/lib/admin/admin-fetch";
 import { readAdminJson } from "@/lib/admin/read-admin-json";
 import { cn } from "@/lib/cn";
+import { loadDoctorFormReferences } from "./doctor-form-references";
 import type { AdminAreaRow } from "@/types/admin-areas";
 import type {
   AdminDoctorDetail,
@@ -34,7 +35,7 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
   const { pick, lang } = useAdminI18n();
   const router = useRouter();
   const [loadingRefs, setLoadingRefs] = useState(true);
-  const [refsError, setRefsError] = useState(false);
+  const [refsError, setRefsError] = useState<string | null>(null);
   const [refsRetry, setRefsRetry] = useState(0);
   const [loadingDoctor, setLoadingDoctor] = useState(mode === "edit");
   const [loadDoctorError, setLoadDoctorError] = useState<string | null>(null);
@@ -66,6 +67,7 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
     useState(false);
 
   const [selectedAreaIds, setSelectedAreaIds] = useState<string[]>([]);
+  const [originalAreaIds, setOriginalAreaIds] = useState<string[]>([]);
   const [legacyAreas, setLegacyAreas] = useState<AdminDoctorDetail["workingAreas"][number]["area"][]>([]);
   const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([]);
 
@@ -73,26 +75,21 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
     let cancelled = false;
     async function loadRefs() {
       setLoadingRefs(true);
-      setRefsError(false);
+      setRefsError(null);
       try {
-        const [areasRes, catRes] = await Promise.all([
-          adminFetch("/api/admin/areas?type=DISTRICT&limit=500"),
-          adminFetch("/api/admin/service-categories"),
-        ]);
-        const areasData = await readAdminJson<{ areas: AdminAreaRow[] }>(
-          areasRes,
-        );
-        const catData = await readAdminJson<{
-          categories: AdminServiceCategoryOption[];
-        }>(catRes);
+        const references = await loadDoctorFormReferences({
+          areas: pick("এলাকা", "Areas"),
+          categories: pick("সেবা বিভাগ", "Service categories"),
+          invalid: pick("এলাকা বা বিভাগের তথ্য সঠিক নয়।", "Invalid areas or categories response."),
+        });
         if (!cancelled) {
-          setRefsError(true);
-          setAreas(areasData.areas);
-          setCategories(catData.categories);
+          setRefsError(null);
+          setAreas(references.areas);
+          setCategories(references.categories);
         }
-      } catch {
+      } catch (error) {
         if (!cancelled) {
-          setFormError(pick("এলাকা বা বিভাগ লোড করা যায়নি।", "Could not load areas or categories."));
+          setRefsError(error instanceof Error ? error.message : pick("এলাকা বা বিভাগ লোড করা যায়নি।", "Could not load areas or categories."));
         }
       } finally {
         if (!cancelled) setLoadingRefs(false);
@@ -133,6 +130,7 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
         setAcceptsEmergency(d.acceptsEmergency);
         setAcceptsOnlineConsultation(d.acceptsOnlineConsultation);
         setSelectedAreaIds(d.workingAreas.map((w) => w.area.id));
+        setOriginalAreaIds(d.workingAreas.map((w) => w.area.id));
         setLegacyAreas(d.workingAreas.map((w) => w.area).filter((a) => a.type !== "DISTRICT" || !a.isActive));
         setSelectedCategoryIds(
           d.serviceCategories.map((c) => c.serviceCategory.id),
@@ -271,7 +269,8 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
               visitFeeBdt.trim() === "" ? null : (feeNum ?? null),
             onlineFeeBdt: onlineFee ?? null,
             emergencyFeeBdt: emergencyFee ?? null,
-            initialAreaIds: selectedAreaIds,
+            initialAreaIds: selectedAreaIds.length === originalAreaIds.length &&
+              selectedAreaIds.every(id => originalAreaIds.includes(id)) ? undefined : selectedAreaIds,
             initialServiceCategoryIds: selectedCategoryIds,
             acceptsEmergency,
             acceptsOnlineConsultation,
@@ -292,7 +291,7 @@ export function DoctorProfileForm({ mode, doctorId }: DoctorProfileFormProps) {
     return <AdminLoadingState message={pick("ফর্ম লোড হচ্ছে…", "Loading form…")} />;
   }
 
-  if (refsError) return <AdminErrorState message={pick("এলাকা বা বিভাগ লোড করা যায়নি।", "Could not load areas or categories.")}
+  if (refsError) return <AdminErrorState message={refsError}
     onRetry={() => setRefsRetry(k => k + 1)} />;
 
   if (mode === "edit" && loadDoctorError) {

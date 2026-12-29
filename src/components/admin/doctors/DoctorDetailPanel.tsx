@@ -73,6 +73,7 @@ export function DoctorDetailPanel({ doctorId, initialSection }: { doctorId: stri
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [mutating, setMutating] = useState<Action | null>(null);
+  const [pendingDocuments, setPendingDocuments] = useState(0);
   const [section, setSection] = useState<ProfileSection>(() => validSection(initialSection));
   const menu = useRef<HTMLDetailsElement>(null);
 
@@ -88,6 +89,21 @@ export function DoctorDetailPanel({ doctorId, initialSection }: { doctorId: stri
   }, [doctorId]);
 
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    if (!doctor) return;
+    let active = true;
+    void (async () => {
+      try {
+        const result = await readAdminJson<{ documents: { reviewStatus: string; awaitingReupload?: boolean }[] }>(
+          await adminFetch(`/api/admin/partner-verifications/DOCTOR/${doctorId}`),
+        );
+        if (active) setPendingDocuments(result.documents.filter(d => d.reviewStatus === "PENDING_REVIEW" && !d.awaitingReupload).length);
+      } catch {
+        if (active) setPendingDocuments(0);
+      }
+    })();
+    return () => { active = false; };
+  }, [doctor, doctorId]);
   useEffect(() => { setSection(validSection(initialSection)); }, [initialSection, doctorId]);
   useEffect(() => {
     if (doctor && section === "practice" && window.location.hash === "#emergency-review") {
@@ -102,6 +118,14 @@ export function DoctorDetailPanel({ doctorId, initialSection }: { doctorId: stri
   function selectSection(key: ProfileSection) {
     if (section !== key) window.history.pushState(null, "", "?section=" + key);
     setSection(key);
+  }
+  function reviewProfessionalApproval() {
+    selectSection("verification");
+    requestAnimationFrame(() => document.getElementById("doctor-profile-content")?.scrollIntoView({ block: "start" }));
+  }
+  function reviewDocuments() {
+    selectSection("documents");
+    requestAnimationFrame(() => document.getElementById("doctor-profile-content")?.scrollIntoView({ block: "start" }));
   }
   function followSection(event: MouseEvent<HTMLAnchorElement>, key: ProfileSection) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -159,7 +183,10 @@ export function DoctorDetailPanel({ doctorId, initialSection }: { doctorId: stri
     <AdminPageHeader className="mb-0" title={pick("ডাক্তার প্রোফাইল", "Doctor profile")}
       description={pick("পরিচয়, যোগ্যতা ও সেবার তথ্য পরিচালনা করুন।", "Manage identity, credentials and service information.")}
       actions={<>
-        <AdminActionButton onClick={() => selectSection("documents")} variant="secondary">
+        <AdminActionButton onClick={reviewProfessionalApproval} variant={doctor.providerStatus === "PENDING_VERIFICATION" ? "primary" : "secondary"}>
+          <ShieldCheck size={16} aria-hidden />{pick("পেশাগত অনুমোদন", "Professional approval")}
+        </AdminActionButton>
+        <AdminActionButton onClick={reviewDocuments} variant="secondary">
           <FileCheck size={16} aria-hidden />{pick("নথি যাচাই", "Review documents")}
         </AdminActionButton>
         <AdminActionButton href={`/admin/doctors/${doctorId}/edit`} variant="primary">
@@ -200,6 +227,12 @@ export function DoctorDetailPanel({ doctorId, initialSection }: { doctorId: stri
           {doctor.user.phone && <a href={`tel:${doctor.user.phone}`} className="flex items-center gap-2 hover:underline"><Phone size={16} aria-hidden />{doctor.user.phone}</a>}
         </div>
       </div>
+      {pendingDocuments > 0 && <div className="mt-4 border-t border-[var(--pd-admin-border)] pt-4">
+        <AdminActionButton variant="warning" onClick={reviewDocuments}>
+          <FileCheck size={16} aria-hidden />
+          {pick("নতুন নথি যাচাই", "Review new documents")} ({n(pendingDocuments)})
+        </AdminActionButton>
+      </div>}
     </section>
 
     <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">
@@ -229,7 +262,7 @@ export function DoctorDetailPanel({ doctorId, initialSection }: { doctorId: stri
           </Link>)}
         </div>
       </nav>
-      <div className="min-w-0 space-y-5" aria-label={pick("নির্বাচিত প্রোফাইল বিভাগ", "Selected profile section")}>
+      <div id="doctor-profile-content" className="min-w-0 scroll-mt-24 space-y-5" aria-label={pick("নির্বাচিত প্রোফাইল বিভাগ", "Selected profile section")}>
         <ProviderPresenceControl kind="DOCTOR" id={doctorId} />
         {section === "overview" && <>
           <AdminFormSection title={<SectionTitle icon={LayoutDashboard}>{pick("প্রোফাইল সারসংক্ষেপ", "Profile overview")}</SectionTitle>}
@@ -279,6 +312,7 @@ export function DoctorDetailPanel({ doctorId, initialSection }: { doctorId: stri
             {doctor.serviceCategories.length ? <ul className="divide-y divide-[var(--pd-admin-border)]">
               {doctor.serviceCategories.map((c) => <li key={c.id} className="py-3 text-sm font-medium">{c.serviceCategory.name}</li>)}
             </ul> : <p className="text-sm text-[var(--pd-admin-muted)]">{pick("কোনো বিভাগ নেই।", "No categories assigned.")}</p>}
+            <AdminActionButton href="/admin/services" variant="secondary">{pick("সব সেবা পরিচালনা", "Manage all services")}</AdminActionButton>
             <AdminActionButton href="/admin/doctors/service-review" variant="secondary">{pick("সেবা যাচাই তালিকা", "Service review queue")}</AdminActionButton>
           </AdminFormSection>
         </>}

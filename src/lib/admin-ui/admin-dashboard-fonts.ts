@@ -1,4 +1,3 @@
-import { Play } from "next/font/google";
 import localFont from "next/font/local";
 
 /**
@@ -7,12 +6,7 @@ import localFont from "next/font/local";
  * matras intact, and its taller line box avoids clipping. Variables are consumed by
  * `src/app/admin/admin-typography.css` and `larkon-overrides.css` under `#pd-admin-root`.
  */
-export const adminFontLatin = Play({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-pd-admin-latin",
-  display: "swap",
-});
+export const adminFontLatin = { variable: "pd-admin-play-font" };
 
 export const adminFontBengali = localFont({
   src: "../../fonts/noto-sans-bengali/noto-sans-bengali-bengali-wght-normal.woff2",

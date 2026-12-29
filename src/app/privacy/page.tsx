@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LegalPending } from "@/components/public-site/legal-pending";
 
 import {
   PRIVACY_POLICY_SECTIONS,
@@ -12,8 +13,9 @@ export const metadata: Metadata = {
 };
 
 export default function PrivacyPolicyPage() {
+  if (process.env.PUBLIC_PRIVACY_APPROVED !== "true") return <LegalPending kind="privacy" />;
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10 prose prose-neutral dark:prose-invert">
+    <div className="pw-legal pw-section">
       <h1>Privacy Policy</h1>
       <p className="text-sm text-muted-foreground not-prose">
         Version {PRIVACY_POLICY_VERSION} · Effective 30 May 2026
@@ -37,6 +39,6 @@ export default function PrivacyPolicyPage() {
           support@pranidoctor.com
         </a>
       </p>
-    </main>
+    </div>
   );
 }

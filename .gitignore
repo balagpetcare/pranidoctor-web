@@ -31,7 +31,7 @@ pnpm-debug.log*
 # OS
 .DS_Store
 Thumbs.db
-coverage/
+/coverage/
 
 # curl cookie jars (never commit)
 cookies.txt
@@ -48,3 +48,8 @@ tsconfig.tsbuildinfo
 
 .phase2-build.log
 .*.log
+
+# local snapshots and generated evidence
+.backup-*/
+/docs/marsai/portal-design-review/
+/docs/marsai/portal-ui-screenshots/

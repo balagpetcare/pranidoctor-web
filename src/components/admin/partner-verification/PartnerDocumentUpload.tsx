@@ -7,8 +7,10 @@ import { adminFetch } from "@/lib/admin/admin-fetch";
 import { readAdminJson } from "@/lib/admin/read-admin-json";
 import { translateDoctorCopy } from "@/components/admin/doctors/doctor-copy";
 
-export function PartnerDocumentUpload({ role, id, types, onUploaded }: {
-  role: string; id: string; types: { type: string; labelBn: string }[]; onUploaded: () => Promise<boolean>;
+export function PartnerDocumentUpload({ role, id, types, fixedType, onUploaded }: {
+  role: string; id: string; types: { type: string; labelBn: string }[];
+  /** Uploads this type only, without asking for it. */
+  fixedType?: string; onUploaded: () => Promise<boolean>;
 }) {
   const { pick, lang } = useAdminI18n();
   const form = useRef<HTMLFormElement>(null);
@@ -34,13 +36,13 @@ export function PartnerDocumentUpload({ role, id, types, onUploaded }: {
     finally { setBusy(false); }
   }
   const field = "block w-full rounded-lg border border-[var(--pd-admin-border)] bg-[var(--pd-admin-surface)] px-3 py-2 text-sm";
-  return <form ref={form} onSubmit={e => void upload(e)} className="space-y-3 rounded-lg border border-[var(--pd-admin-border)] p-4">
-    <h3 className="font-semibold">{pick("নথি যোগ করুন", "Add document")}</h3>
-    <label className="block space-y-1 text-sm">{pick("নথির ধরন", "Document type")}
+  return <form ref={form} onSubmit={e => void upload(e)} className="space-y-3 rounded-[var(--pd-admin-radius)] bg-[var(--pd-admin-surface)] p-6 shadow-[var(--pd-admin-card-shadow)]">
+    <h3 className="font-semibold">{fixedType ? pick("এই নথির ফাইল আপলোড", "Upload a file for this document") : pick("নথি যোগ করুন", "Add document")}</h3>
+    {fixedType ? <input type="hidden" name="type" value={fixedType} /> : <label className="block space-y-1 text-sm">{pick("নথির ধরন", "Document type")}
       <select className={field} name="type" required defaultValue="">
         <option value="">{pick("বেছে নিন", "Select")}</option>
         {types.map(t => <option key={t.type} value={t.type}>{translateDoctorCopy(t.labelBn, lang)}</option>)}
-      </select></label>
+      </select></label>}
     <label className="block space-y-1 text-sm">{pick("ফাইল (JPG, PNG, WebP বা PDF; সর্বোচ্চ ৮ এমবি)", "File (JPG, PNG, WebP or PDF; up to 8 MB)")}
       <input className={field} name="file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required /></label>
     <AdminActionButton type="submit" disabled={busy || !types.length}>{busy ? pick("আপলোড হচ্ছে…", "Uploading…") : pick("আপলোড", "Upload")}</AdminActionButton>

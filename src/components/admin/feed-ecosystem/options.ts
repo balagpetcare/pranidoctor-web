@@ -40,6 +40,7 @@ export const FEED_ECOSYSTEM_NAV = [
   { href: '/admin/feed-ecosystem/recommendations', labelBn: 'সুপারিশ নিয়ম', titleEn: 'Recommendation rules' },
   { href: '/admin/feed-ecosystem/seed', labelBn: 'সিড ডেটা', titleEn: 'Seed management' },
   { href: '/admin/feed-ecosystem/moderation', labelBn: 'অনুমোদন', titleEn: 'Moderation' },
+  { href: '/admin/feed-catalog', labelBn: 'পুরোনো ক্যাটালগ', titleEn: 'Legacy catalog' },
 ] as const;
 
 export function categoryLabelBn(value: string): string {

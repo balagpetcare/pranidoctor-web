@@ -1,31 +1,18 @@
-import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
-import { AdminPageHeader } from "@/components/admin-ui/AdminPageHeader";
+import type { Metadata } from "next";
+
+import { USER_ROLE } from "@/lib/admin-auth/user-role";
+import { ensureAdminRole } from "@/lib/admin-auth/dashboard-guard";
+import { adminPageMetadata } from "@/lib/admin-i18n/admin-page-metadata";
+
 import { TemplateForm } from "@/components/admin/semen-template/TemplateForm";
 
-type PageProps = { params: Promise<{ id: string }> };
+export function generateMetadata(): Promise<Metadata> {
+  return adminPageMetadata("টেমপ্লেট সম্পাদনা", "Edit semen service template");
+}
 
-export default async function EditSemenServiceTemplatePage(props: PageProps) {
+export default async function Page(props: { params: Promise<{ id: string }> }) {
   const { id } = await props.params;
-  return (
-    <div
-      className="w-full max-w-[min(100%,88rem)] space-y-4 sm:space-y-6"
-      lang="bn"
-    >
-      <AdminPageHeader
-        title="Enterprise Template Editor"
-        description="Update content, pricing, breed composition, media assets, and publication workflow."
-        actions={
-          <>
-            <AdminActionButton href={`/admin/semen-service-templates/${id}`} variant="secondary">
-              বিস্তারিত
-            </AdminActionButton>
-            <AdminActionButton href="/admin/semen-service-templates" variant="ghost">
-              ← তালিকা
-            </AdminActionButton>
-          </>
-        }
-      />
-      <TemplateForm mode="edit" templateId={id} />
-    </div>
-  );
+  await ensureAdminRole(USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN);
+
+  return <TemplateForm mode="edit" templateId={id} />;
 }

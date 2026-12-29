@@ -1,19 +1,17 @@
-import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
-import { AdminPageHeader } from "@/components/admin-ui/AdminPageHeader";
+import type { Metadata } from "next";
+
+import { USER_ROLE } from "@/lib/admin-auth/user-role";
+import { ensureAdminRole } from "@/lib/admin-auth/dashboard-guard";
+import { adminPageMetadata } from "@/lib/admin-i18n/admin-page-metadata";
+
 import { LivestockBreedForm } from "@/components/admin/semen/LivestockBreedForm";
 
-export default function NewLivestockBreedPage() {
-  return (
-    <div className="mx-auto max-w-7xl space-y-6" lang="bn">
-      <AdminPageHeader
-        title="নতুন জাত"
-        actions={
-          <AdminActionButton href="/admin/livestock-breeds" variant="ghost">
-            ← তালিকা
-          </AdminActionButton>
-        }
-      />
-      <LivestockBreedForm mode="create" />
-    </div>
-  );
+export function generateMetadata(): Promise<Metadata> {
+  return adminPageMetadata("নতুন জাত", "New livestock breed");
+}
+
+export default async function Page() {
+  await ensureAdminRole(USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN);
+
+  return <LivestockBreedForm mode="create" />;
 }

@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Radio } from "lucide-react";
+import { AdminBadge } from "@/components/admin-ui/AdminBadge";
+import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
 import { AdminFormSection } from "@/components/admin-ui/AdminFormSection";
 import { adminFetch } from "@/lib/admin/admin-fetch";
 import { readAdminJson } from "@/lib/admin/read-admin-json";
 import { useAdminI18n } from "@/lib/admin-i18n/AdminLanguageProvider";
 
-type Presence = { adminOnlineAllowed: boolean; adminOnlineOverride: boolean; online: boolean; active: boolean; ready: boolean; missing: string[] };
+type Presence = { adminOnlineAllowed: boolean; adminOnlineOverride: boolean; instantPermission: boolean; online: boolean; active: boolean; ready: boolean; missing: string[] };
 type Kind = "DOCTOR" | "AI_TECHNICIAN" | "HEALTH_WORKER";
 
 export function ProviderPresenceControl({ kind, id }: { kind: Kind; id: string }) {
@@ -27,7 +29,7 @@ export function ProviderPresenceControl({ kind, id }: { kind: Kind; id: string }
   }, [path]);
   useEffect(() => { void load(); }, [load]);
 
-  async function update(body: Partial<Pick<Presence, "adminOnlineAllowed" | "online">>) {
+  async function update(body: Partial<Pick<Presence, "adminOnlineAllowed" | "online" | "instantPermission">>) {
     setBusy(true);
     setError(null);
     try {
@@ -70,6 +72,15 @@ export function ProviderPresenceControl({ kind, id }: { kind: Kind; id: string }
           <input type="checkbox" role="switch" checked={state.adminOnlineAllowed} disabled={busy}
             onChange={(e) => void update({ adminOnlineAllowed: e.target.checked })} className="h-5 w-5 accent-[var(--pd-admin-primary)]" />
         </label>
+        <label className="flex items-center justify-between gap-4">
+          <span className="text-sm font-medium">{pick("জরুরি (এখনই) অনুমতি", "INSTANT (now) permission")}</span>
+          <input type="checkbox" role="switch" checked={state.instantPermission} disabled={busy}
+            onChange={(e) => void update({ instantPermission: e.target.checked })} className="h-5 w-5 accent-[var(--pd-admin-primary)]" />
+        </label>
+        <p className="text-sm text-[var(--pd-admin-muted)]">{pick(
+          "জরুরি অনুমতি ছাড়া ডাক্তার 'এখনই' কলের জন্য দেখা যাবে না; শুধু নির্ধারিত পরামর্শ পাবেন।",
+          "Without the INSTANT permission a doctor never appears for \"now\" calls; only scheduled consultations are available.",
+        )}</p>
         <p className="text-sm text-[var(--pd-admin-muted)]">{pick(
           "অনুমতি বন্ধ করলে সেবাদাতা আবার অনলাইন হতে পারবেন না। শুধু অফলাইন করলে অনুমতি চালু থাকবে।",
           "Turning permission off prevents the partner from going online again. Setting offline keeps permission enabled.",
@@ -80,14 +91,13 @@ export function ProviderPresenceControl({ kind, id }: { kind: Kind; id: string }
         {state.adminOnlineOverride && <p className="text-sm font-medium">{pick("অ্যাডমিনের মাধ্যমে অনলাইন চালু", "Online set by administrator")}</p>}
         {state.missing.length > 0 && <p className="text-sm text-[var(--pd-admin-muted)]">{state.missing.map(missingLabel).join(" · ")}</p>}
         <div className="flex flex-wrap items-center gap-3">
-          <span className="text-sm font-medium">{state.online
+          <AdminBadge variant={state.online ? "success" : "warning"}>{state.online
             ? state.active ? pick("অনলাইন", "Online") : pick("অনলাইন চালু, অ্যাপের সংযোগ অপেক্ষমান", "Online enabled, awaiting app connection")
-            : pick("অফলাইন", "Offline")}</span>
-          <button type="button" disabled={busy}
-            onClick={() => void update({ online: !state.online })}
-            className="rounded-lg border border-[var(--pd-admin-border)] px-3 py-2 text-sm font-medium disabled:opacity-50">
+            : pick("অফলাইন", "Offline")}</AdminBadge>
+          <AdminActionButton disabled={busy} variant={state.online ? "danger" : "success"}
+            onClick={() => void update({ online: !state.online })}>
             {state.online ? pick("অফলাইন করুন", "Set offline") : pick("অনলাইন করুন", "Set online")}
-          </button>
+          </AdminActionButton>
         </div>
       </div>}
   </AdminFormSection>;

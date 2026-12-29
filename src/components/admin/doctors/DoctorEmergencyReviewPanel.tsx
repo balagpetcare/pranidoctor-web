@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
 import { AdminFormSection } from "@/components/admin-ui/AdminFormSection";
 import { useAdminI18n } from "@/lib/admin-i18n/AdminLanguageProvider";
 import { adminFetch } from "@/lib/admin/admin-fetch";
@@ -44,11 +45,11 @@ export function DoctorEmergencyReviewPanel({ doctorId }: { doctorId: string }) {
       <div className="flex flex-wrap items-center gap-3 py-3">
         <label>{t("সবার জন্য ন্যূনতম ক্ষেত্র", "Global minimum scopes")}{" "}
           <select className={field} value={minimum} onChange={e => setMinimum(Number(e.target.value))}>
-            {view.options.map((_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
+            {Array.from({ length: view.coverage.total }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
           </select>
         </label>
-        <button className={field} disabled={busy || minimum === view.minimum}
-          onClick={() => void post("/api/admin/doctor-emergency-policy", { minimum })}>{t("নীতি সংরক্ষণ", "Save policy")}</button>
+        <AdminActionButton variant="secondary" disabled={busy || minimum === view.minimum}
+          onClick={() => void post("/api/admin/doctor-emergency-policy", { minimum })}>{t("নীতি সংরক্ষণ", "Save policy")}</AdminActionButton>
       </div>
       <p className="text-sm">{t("বর্তমান অনুমোদিত কভারেজ", "Current approved coverage")} · {view.coverage.count}/{view.coverage.total}</p>
       {!review && <p className="py-3">{t("এখনও জরুরি সেবার আবেদন নেই।", "No emergency application yet.")}</p>}
@@ -59,7 +60,7 @@ export function DoctorEmergencyReviewPanel({ doctorId }: { doctorId: string }) {
         <div className="grid gap-2 py-3 sm:grid-cols-2">
           {view.options.filter(o => review.requestedScopes.includes(o.key)).map(o =>
             <label key={o.key} className="flex items-center gap-2 rounded-lg border border-[var(--pd-admin-border)] p-3">
-              <input type="checkbox" checked={scopes.includes(o.key)} disabled={!view.practiceScopes.includes(o.key)}
+              <input type="checkbox" className="accent-[var(--pd-admin-primary)]" checked={scopes.includes(o.key)} disabled={!view.practiceScopes.includes(o.key)}
                 onChange={e => setScopes(old => e.target.checked ? [...old, o.key] : old.filter(s => s !== o.key))} />
               {lang === "bn" ? o.labelBn : o.labelEn}
             </label>)}
@@ -69,10 +70,10 @@ export function DoctorEmergencyReviewPanel({ doctorId }: { doctorId: string }) {
         </label>
         <div className="flex flex-wrap gap-2 py-3">
           {(["APPROVE", "CHANGES_REQUESTED", "REJECT"] as const).map((action, i) =>
-            <button key={action} className={field} disabled={busy || note.trim().length < 8 || (action === "APPROVE" && scopes.length < view.minimum)}
+            <AdminActionButton key={action} variant={action === "APPROVE" ? "success" : action === "REJECT" ? "danger" : "warning"} disabled={busy || note.trim().length < 8 || (action === "APPROVE" && scopes.length < view.minimum)}
               onClick={() => void post(`/api/admin/doctors/${encodeURIComponent(doctorId)}/emergency-review`, { action, scopes, note })}>
               {[t("অনুমোদন", "Approve"), t("সংশোধন চাই", "Request changes"), t("প্রত্যাখ্যান", "Reject")][i]}
-            </button>)}
+            </AdminActionButton>)}
         </div>
       </>}
     </>}

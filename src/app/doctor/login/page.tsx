@@ -1,12 +1,12 @@
 import { PawPrint } from "lucide-react";
-import { Noto_Sans_Bengali } from "next/font/google";
+import localFont from "next/font/local";
 import { Suspense } from "react";
 
 import { DoctorLoginForm } from "@/components/doctor/DoctorLoginForm";
 
-const notoBengali = Noto_Sans_Bengali({
-  subsets: ["bengali"],
-  weight: ["400", "500", "600", "700"],
+const notoBengali = localFont({
+  src: "../../../fonts/noto-sans-bengali/noto-sans-bengali-bengali-wght-normal.woff2",
+  weight: "100 900",
   display: "swap",
 });
 

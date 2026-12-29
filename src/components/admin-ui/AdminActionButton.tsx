@@ -11,13 +11,15 @@ const base =
 
 const variants = {
   primary:
-    "bg-[#ff6c2f] text-white shadow-sm hover:bg-[#ec5a1c]",
+    "bg-orange-700 text-white shadow-sm hover:bg-orange-800",
   secondary:
     "border border-[var(--pd-admin-border)] bg-[var(--pd-admin-surface)] text-[var(--pd-admin-app-fg)] hover:border-[#ff6c2f] hover:text-[#ff6c2f]",
   ghost:
     "text-[var(--pd-admin-app-fg)] hover:bg-[var(--pd-admin-primary-soft)] hover:text-[#ff6c2f]",
   danger:
     "bg-red-600 text-white hover:bg-red-700 dark:bg-red-600 dark:hover:bg-red-500",
+  success: "bg-emerald-700 text-white hover:bg-emerald-800",
+  warning: "bg-amber-700 text-white hover:bg-amber-800",
   link: "border-0 bg-transparent p-0 text-emerald-800 underline-offset-4 hover:underline dark:text-emerald-400",
 } as const;
 

@@ -1,20 +1,17 @@
-import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
-import { AdminPageHeader } from "@/components/admin-ui/AdminPageHeader";
+import type { Metadata } from "next";
+
+import { USER_ROLE } from "@/lib/admin-auth/user-role";
+import { ensureAdminRole } from "@/lib/admin-auth/dashboard-guard";
+import { adminPageMetadata } from "@/lib/admin-i18n/admin-page-metadata";
+
 import { SemenProvidersList } from "@/components/admin/semen/SemenProvidersList";
 
-export default function SemenProvidersPage() {
-  return (
-    <div className="mx-auto max-w-7xl space-y-6" lang="bn">
-      <AdminPageHeader
-        title="সিমেন প্রদানকারী"
-        description="মাস্টার তালিকা — টেমপ্লেটে লিঙ্ক করা প্রদানকারী।"
-        actions={
-          <AdminActionButton href="/admin/semen-providers/new" variant="primary">
-            নতুন প্রদানকারী
-          </AdminActionButton>
-        }
-      />
-      <SemenProvidersList />
-    </div>
-  );
+export function generateMetadata(): Promise<Metadata> {
+  return adminPageMetadata("সিমেন প্রদানকারী", "Semen providers");
+}
+
+export default async function Page() {
+  await ensureAdminRole(USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN);
+
+  return <SemenProvidersList />;
 }

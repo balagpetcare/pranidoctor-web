@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import { LegalPending } from "@/components/public-site/legal-pending";
 
 export const metadata: Metadata = {
   title: "Terms of Service — Prani Doctor",
 };
 
 export default function TermsPage() {
+  if (process.env.PUBLIC_TERMS_APPROVED !== "true") return <LegalPending kind="terms" />;
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10 prose prose-neutral">
+    <div className="pw-legal pw-section">
       <h1>Terms of Service</h1>
       <p className="text-sm text-muted-foreground">Last updated: June 2026 · Version 2026-06-01</p>
 
@@ -46,6 +48,6 @@ export default function TermsPage() {
       <p>
         <a href="mailto:support@pranidoctor.com">support@pranidoctor.com</a>
       </p>
-    </main>
+    </div>
   );
 }

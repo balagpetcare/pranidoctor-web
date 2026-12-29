@@ -1,11 +1,17 @@
-import { AdminPageHeader } from "@/components/admin-ui/AdminPageHeader";
-import { AnimalsList } from "@/components/admin/directory/AnimalsList";
+import type { Metadata } from "next";
+import { Suspense } from "react";
+
+import { AnimalDirectory } from "@/components/admin/animals/AnimalDirectory";
+import { adminPageMetadata } from "@/lib/admin-i18n/admin-page-metadata";
+
+export function generateMetadata(): Promise<Metadata> {
+  return adminPageMetadata("প্রাণীর প্রোফাইল", "Animal profiles");
+}
 
 export default function Page() {
   return (
-    <>
-      <AdminPageHeader title="প্রাণীর প্রোফাইল" description="গ্রাহকদের নিবন্ধিত প্রাণী।" />
-      <AnimalsList />
-    </>
+    <Suspense>
+      <AnimalDirectory />
+    </Suspense>
   );
 }

@@ -10,6 +10,10 @@ import { getAdminDashboardPageData } from "./_lib/dashboard-stats";
 
 export const revalidate = 30;
 
+function getRenderTimestamp() {
+  return Date.now();
+}
+
 export default async function AdminDashboardPage() {
   const session = await getAdminSession();
   const data = await getAdminDashboardPageData(session?.sub);
@@ -18,6 +22,7 @@ export default async function AdminDashboardPage() {
     <Suspense fallback={<AdminDashboardSkeleton />}>
       <AdminDashboardClient
         initialData={data}
+        renderedAt={getRenderTimestamp()}
         sessionEmail={session?.email ?? null}
       />
     </Suspense>

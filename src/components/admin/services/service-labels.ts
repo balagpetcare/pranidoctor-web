@@ -7,7 +7,7 @@ export const KIND_LABEL: Record<string, string> = {
 export const MODE_LABEL: Record<string, string> = {
   ONLINE_CONSULTATION: "অনলাইন পরামর্শ",
   HOME_VISIT: "বাড়িতে এসে",
-  CLINIC_VISIT: "চেম্বারে",
+  CLINIC_VISIT: "ক্লিনিক সার্ভিস (চেম্বারে)",
   EMERGENCY_CALL: "জরুরি কল",
   EMERGENCY_HOME: "জরুরি হোম কল",
   EMERGENCY: "জরুরি (পুরোনো)",

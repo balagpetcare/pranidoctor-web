@@ -1,20 +1,20 @@
 {
   "files": {
-    "src/app/layout.tsx": "d3a479256b46a180425c2071c4927845327578fea121cf51f24c3b133db77ae6",
+    "src/app/layout.tsx": "be6a00bf45f8304fd0f1ca5e1be727466dee9fc1cacd5ec829cae3383d9cf720",
     "src/app/admin/larkon-core.ts": "b26e368bc6f28c7cd24f290cd9bfc2e46d6adcdcc96751e0f237e37308ec1182",
     "src/app/admin/admin-shell.css": "837780fe023e3c0b98cf833a3c5dec71429b0040a0116d97eee7a486da8f6b8a",
-    "src/app/admin/admin-larkon-theme.css": "5ee3768a83a9722c4cf7031e09847622af5930c0cead9736ca6749efce38a03b",
+    "src/app/admin/admin-larkon-theme.css": "12cc789baba6d6455641f72e7bd9fe42208c724dad24ecef6bd500bbbf3fe096",
     "src/app/admin/larkon-shell.css": "827692350c8d117a66100caeb88cde4ffb9d68f5229512d33516a46ec5c1a643",
-    "src/app/admin/larkon-overrides.css": "d4e7640e0087be523a820d9dd2c8b71df00d85cd8158cdd9ed6826b96acedc58",
+    "src/app/admin/larkon-overrides.css": "bfda3e288dbf46681abc1c4d378f96aeecad86d9bca061b912148259b2e47f6b",
     "src/app/admin/larkon-components.css": "322c5a02e621d9725a1dd288831aa5ae50f19fdcfce4c5a3be03f4c5da679888",
-    "src/app/admin/(dashboard)/layout.tsx": "b7ec97cf412b3e631374cbc34a89dafea5e5ff3f9bf3839b078d2acaf0293163",
+    "src/app/admin/(dashboard)/layout.tsx": "b2bc4ad80f5d4557ca4b8c8b61d5a496b4512ccf00decef056c22865ba72f4f5",
     "src/components/admin-ui/AdminLayoutShell.tsx": "c679aa2a51c0639b1d3a0730dd4eb0717c28ba8304b3e8e8e7a789c424a7e226",
-    "src/components/admin-ui/AdminSidebar.tsx": "7859f9cb476f612e3b59cb0a32df22128793946a867feb1c9e0f40a860ae0c60",
+    "src/components/admin-ui/AdminSidebar.tsx": "4a152abf31510371f2a56593268fbe1fad68bd434d259b6419014ffdea9707da",
     "src/components/admin-ui/AdminSidebarGroup.tsx": "8d2b1f59294410726bb420169f22a7afd3453d964ca44ca636d57d57de2247f5",
     "src/components/admin-ui/AdminTopbar.tsx": "b3ddaae983d278c934df06700934f8baa8f072f5d42dbe40c51367e52efd3fd2",
     "src/components/admin-ui/AdminFooter.tsx": "e5cb6abec8f859184c925cf4cdd802bdf1a5a13d66bd1837fabd6cee088eaabd",
     "src/components/admin-ui/AdminThemeProvider.tsx": "34a6d344a83c8efcdccb58912044246fa029effea8e575a800a3d3cd06e84035",
-    "src/components/admin-ui/admin-nav-sections.ts": "babe3b4ea2e8dedbcf8fee16571ab3cb9f0631c83bc4c1b7ff77b2795dd91106"
+    "src/components/admin-ui/admin-nav-sections.ts": "b1f91cb479027e6a696742bbbe030dd0e89603c2b647845514f28da0fe4c0b6f"
   },
   "history": [
     {
@@ -40,6 +40,38 @@
     {
       "date": "2026-12-17",
       "reason": "Owner approved removing extra headings inside admin sidebar dropdowns"
+    },
+    {
+      "date": "2026-12-21",
+      "reason": "Owner-approved (Portals control-centre ticket, Part A): added the 'portals' group to a new sec-portals section so the type-first portal navigation renders. Sidebar rendering code unchanged; data only."
+    },
+    {
+      "date": "2026-12-22",
+      "reason": "Owner-approved (Portals regroup ticket): sec-portals now lists six group ids (one dropdown per organisation type, one shared partner-admin block, one unmatched-terms link) instead of the single 'portals' group. Section order and heading unchanged; no sidebar rendering code touched."
+    },
+    {
+      "date": "2026-12-22",
+      "reason": "Owner-approved (Semen & Breeding sidebar merge): dropped the sec-semen section spec and its groupId 'semen-breeding' after folding those four links into the existing portals-semen group. Only this file's hash changed; the two pre-existing layout/CSS lock drifts were left untouched."
+    },
+    {
+      "date": "2026-12-23",
+      "reason": "Owner approved in chat: larkon-overrides.css font stack now outranks the per-theme shell value, so light mode uses the bundled Play font instead of Arial."
+    },
+    {
+      "date": "2026-12-24",
+      "reason": "Owner approved in chat: sidebar regrouped into six sections with short names; pages sharing a link became page tabs. Only AdminSidebar.tsx and admin-nav-sections.ts hashes changed; the two pre-existing drifts were left untouched."
+    },
+    {
+      "date": "2026-12-24",
+      "reason": "Guard-only outage fix in dashboard layout; baseline also covers pre-existing local-fonts and button-color edits"
+    },
+    {
+      "date": "2026-12-25",
+      "reason": "Owner-approved (Boighor ticket B1): new sec-books section titled বইঘর with the single 'books' group after sec-products. Only this file's hash changed; the two older unapproved drifts were left untouched."
+    },
+    {
+      "date": "2026-12-29",
+      "reason": "Owner approved in project thread 2026-12-30: record the current sidebar section grouping in admin-nav-sections.ts so pranidoctor-web can be uploaded"
     }
   ]
 }

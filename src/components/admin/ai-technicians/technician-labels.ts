@@ -3,10 +3,8 @@
  * Verification keys match `verificationSummary()` (shared with doctors).
  */
 export {
-  doctorVerificationBn,
+  doctorStatusLabel as technicianStatusLabel,
   providerStatusBadgeVariant,
-  providerStatusBn,
   userStatusBadgeVariant,
-  userStatusBn,
   verificationBadgeVariant,
 } from "../doctors/doctor-labels";

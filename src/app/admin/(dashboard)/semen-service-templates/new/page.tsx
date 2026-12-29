@@ -1,23 +1,17 @@
-import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
-import { AdminPageHeader } from "@/components/admin-ui/AdminPageHeader";
+import type { Metadata } from "next";
+
+import { USER_ROLE } from "@/lib/admin-auth/user-role";
+import { ensureAdminRole } from "@/lib/admin-auth/dashboard-guard";
+import { adminPageMetadata } from "@/lib/admin-i18n/admin-page-metadata";
+
 import { TemplateForm } from "@/components/admin/semen-template/TemplateForm";
 
-export default function NewSemenServiceTemplatePage() {
-  return (
-    <div
-      className="w-full max-w-[min(100%,88rem)] space-y-4 sm:space-y-6"
-      lang="bn"
-    >
-      <AdminPageHeader
-        title="Enterprise Template Studio"
-        description="Create a premium semen service template with structured workflow, validation tracking, and publish controls."
-        actions={
-          <AdminActionButton href="/admin/semen-service-templates" variant="ghost">
-            ← তালিকা
-          </AdminActionButton>
-        }
-      />
-      <TemplateForm mode="create" />
-    </div>
-  );
+export function generateMetadata(): Promise<Metadata> {
+  return adminPageMetadata("নতুন সিমেন টেমপ্লেট", "New semen service template");
+}
+
+export default async function Page() {
+  await ensureAdminRole(USER_ROLE.SUPER_ADMIN, USER_ROLE.ADMIN);
+
+  return <TemplateForm mode="create" />;
 }

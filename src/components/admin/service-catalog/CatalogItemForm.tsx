@@ -292,6 +292,25 @@ export function CatalogItemForm({ itemId }: Readonly<{ itemId: string | null }>)
             </div>
           )}
 
+          {(tab === "content" || tab === "media" || tab === "price") && (
+            <section className="mb-5 space-y-3 rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
+              <h3 className="text-sm font-semibold">ডিফল্ট সেবার প্রিভিউ</h3>
+              {images[0]?.url && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={images[0].url} alt="" className="h-36 w-full rounded-lg object-cover sm:max-w-sm" />
+              )}
+              <p className="font-medium">{form.titleBn || "সেবার নাম"}</p>
+              <p className="whitespace-pre-line text-sm text-zinc-600 dark:text-zinc-300">
+                {richHtmlToPlain(form.description) || "বিবরণ যোগ করলে এখানে দেখা যাবে।"}
+              </p>
+              {form.includes.length > 0 && <ul className="list-disc pl-5 text-sm">
+                {form.includes.map((x) => <li key={x}>{x}</li>)}
+              </ul>}
+              {form.duration && <p className="text-sm">সময়কাল {form.duration} মিনিট</p>}
+              <p className="text-xs text-zinc-500">সেবাদাতা নিজস্ব বিবরণ ও ফি নির্ধারণ করতে পারবেন। প্রকাশের আগে প্রযোজ্য পরিবর্তন পর্যালোচনা করা হবে।</p>
+            </section>
+          )}
+
           {tab === "content" && (
             <div className="space-y-3">
               <RichTextEditor

@@ -3,12 +3,15 @@
 import { useState } from "react";
 import { AdminActionButton } from "@/components/admin-ui/AdminActionButton";
 import { useAdminI18n } from "@/lib/admin-i18n/AdminLanguageProvider";
+import { adminInputClass } from "@/components/admin-ui/form-styles";
 import { adminFetch } from "@/lib/admin/admin-fetch";
 import { readAdminJson } from "@/lib/admin/read-admin-json";
+import { UnionCoveragePicker, type CoverageArea } from "@/components/admin/coverage/UnionCoveragePicker";
+import { EditorDisclosure } from "./EditorDisclosure";
 
-type Area = { id: string; name: string; nameBn: string | null; type: string };
+type Area = CoverageArea;
 type Role = "DOCTOR" | "AI_TECHNICIAN" | "HEALTH_WORKER";
-const field = "block w-full rounded-lg border border-[var(--pd-admin-border)] bg-[var(--pd-admin-surface)] px-3 py-2 text-sm";
+const field = adminInputClass();
 
 export function PartnerCoverageEditor({ role, id, selectedIds, areas, onSaved }: {
   role: Role; id: string; selectedIds: string[]; areas: Area[]; onSaved: () => Promise<boolean>;
@@ -42,17 +45,17 @@ export function PartnerCoverageEditor({ role, id, selectedIds, areas, onSaved }:
     } catch (e) { setError(e instanceof Error ? e.message : pick("সংরক্ষণ করা যায়নি।", "Could not save.")); }
     finally { setBusy(false); }
   }
-  return <details className="rounded-lg border border-[var(--pd-admin-border)] p-3">
-    <summary className="cursor-pointer text-sm font-medium text-[var(--pd-admin-primary)]">{pick("সেবা এলাকা সম্পাদনা", "Edit service coverage")}</summary>
-    <div className="mt-3 space-y-3">
+  return <EditorDisclosure title={pick("সেবা এলাকা সম্পাদনা", "Edit service coverage")}>
+    <div className="space-y-3">
       <p className="text-sm text-[var(--pd-admin-muted)]">{pick("এখানে সংরক্ষণ করলে অনুমোদিত এলাকা বদলাবে এবং অপেক্ষমাণ পরিবর্তন বাতিল হতে পারে।", "Saving updates approved coverage and may supersede a pending request.")}</p>
+      {role !== "DOCTOR" ? <UnionCoveragePicker role={role} saved={areas.filter(a => selectedIds.includes(a.id))}
+        selected={selected.map(a => a.id)} onChange={ids => { setSaved(false); setSelected(ids.map(id => ({ id, name: id, nameBn: null, type: "UNION" }))); }} /> : <>
       <ul className="space-y-1">{selected.map(a => <li key={a.id} className="flex items-center justify-between gap-2 text-sm">
         <span>{name(a)}</span><AdminActionButton variant="secondary" disabled={busy} onClick={() => { setSaved(false); setSelected(s => s.filter(v => v.id !== a.id)); }}>
           {pick("সরান", "Remove")}</AdminActionButton></li>)}</ul>
       <form onSubmit={e => void search(e)} className="grid gap-2 sm:grid-cols-[auto_1fr_auto]">
         <select aria-label={pick("এলাকার ধরন", "Area type")} className={field} value={type} onChange={e => { setType(e.target.value); setResults(null); }}>
           <option value="DISTRICT">{pick("জেলা", "District")}</option>
-          {role !== "DOCTOR" && <><option value="UPAZILA">{pick("উপজেলা", "Upazila")}</option><option value="UNION">{pick("ইউনিয়ন", "Union")}</option></>}
         </select>
         <input className={field} aria-label={pick("এলাকার নাম", "Area name")} placeholder={pick("এলাকার নাম", "Area name")} value={query} onChange={e => setQuery(e.target.value)} />
         <AdminActionButton type="submit" variant="secondary" disabled={busy}>{pick("খুঁজুন", "Search")}</AdminActionButton>
@@ -60,9 +63,10 @@ export function PartnerCoverageEditor({ role, id, selectedIds, areas, onSaved }:
       {results && <div className="flex flex-wrap gap-2">{results.length ? results.map(a => <AdminActionButton key={a.id} variant="secondary"
         disabled={busy || selected.some(s => s.id === a.id)} onClick={() => { setSaved(false); setSelected(s => [...s, a]); }}>{name(a)}</AdminActionButton>)
         : <p className="text-sm">{pick("এলাকা পাওয়া যায়নি।", "No areas found.")}</p>}</div>}
+      </>}
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
       {saved && <p role="status" className="text-sm">{pick("এলাকা সংরক্ষিত হয়েছে।", "Coverage saved.")}</p>}
       <AdminActionButton disabled={busy} onClick={() => void save()}>{pick("এলাকা সংরক্ষণ", "Save coverage")}</AdminActionButton>
     </div>
-  </details>;
+  </EditorDisclosure>;
 }

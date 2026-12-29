@@ -16,7 +16,7 @@ import { readAdminJson } from "@/lib/admin/read-admin-json";
 import { APPROVAL_LABEL, APPROVAL_VARIANT, KIND_LABEL, MODE_LABEL, SPECIES_LABEL } from "./service-labels";
 import { RichTextEditor } from "@/components/admin/rich-text";
 import { MAX_DESCRIPTION_PLAIN_CHARS, richHtmlToPlain } from "@/lib/rich-text-plain";
-import { adminConfirm } from "@/components/admin-ui/admin-dialogs";
+import { adminConfirm, adminPrompt } from "@/components/admin-ui/admin-dialogs";
 
 type Approval = "PENDING" | "APPROVED" | "REJECTED";
 type Text = { title: string; description: string | null; includes: string[] };
@@ -29,6 +29,7 @@ type Detail = {
   includes: string[];
   mode: string;
   priceBdt: number;
+  instantPriceBdt?: number | null;
   durationMinutes: number | null;
   species: string[];
   isCatalog: boolean;
@@ -79,7 +80,7 @@ export function ServiceDetailAdmin({ id }: { id: string }) {
   const [note, setNote] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [form, setForm] = useState({ title: "", description: "", includes: "", price: "", duration: "", mode: "" });
+  const [form, setForm] = useState({ title: "", description: "", includes: "", price: "", instantPrice: "", duration: "", mode: "" });
 
   const load = useCallback(async () => {
     setError(null);
@@ -91,8 +92,9 @@ export function ServiceDetailAdmin({ id }: { id: string }) {
         description: r.description ?? "",
         includes: r.includes.join("\n"),
         price: String(r.priceBdt),
+        instantPrice: r.instantPriceBdt == null ? "" : String(r.instantPriceBdt),
         duration: r.durationMinutes ? String(r.durationMinutes) : "",
-        mode: r.catalogCategory === "SURGERY" ? "HOME_VISIT" : r.mode,
+        mode: r.catalogCategory === "SURGERY" && r.mode !== "CLINIC_VISIT" ? "HOME_VISIT" : r.mode,
       });
     } catch (e) {
       setError(e instanceof Error ? e.message : "লোড করা যায়নি");
@@ -139,11 +141,25 @@ export function ServiceDetailAdmin({ id }: { id: string }) {
         durationMinutes: duration,
         mode: form.mode,
       };
+      if (d.mode === "ONLINE_CONSULTATION") body.instantPriceBdt = form.instantPrice.trim() === "" ? null : Number(form.instantPrice);
       if (!d.isCatalog) body.title = form.title.trim();
       return adminFetch(`/api/admin/services/${id}`, json("PATCH", body));
     });
 
   const live = !d.adminHidden && d.isActive && d.approval === "APPROVED";
+  const setAvailability = async (field: "adminHidden" | "isActive", value: boolean) => {
+    const blocking = field === "adminHidden" ? value : !value;
+    let moderationNote: string | undefined;
+    if (blocking) {
+      const reason = await adminPrompt({ title: "সেবা বন্ধের কারণ", message: "শুধু এই সেবা বন্ধ হবে। আগের বুকিং অক্ষত থাকবে।",
+        label: "কারণ", required: true, multiline: true });
+      if (!reason?.trim()) return;
+      if (reason.trim().length > 500) { setMsg({ ok: false, text: "কারণ সর্বোচ্চ ৫০০ অক্ষরে লিখুন।" }); return; }
+      moderationNote = reason.trim();
+    } else if (!await adminConfirm("এই সেবার অ্যাডমিন নিয়ন্ত্রণ পরিবর্তন করবেন?")) return;
+    void run(blocking ? "সেবা বন্ধ করা হয়েছে" : "সেবার অবস্থা বদলেছে", () =>
+      adminFetch(`/api/admin/services/${id}`, json("PATCH", { [field]: value, ...(moderationNote ? { moderationNote } : {}) })));
+  };
 
   return (
     <div className="space-y-6">
@@ -287,9 +303,15 @@ export function ServiceDetailAdmin({ id }: { id: string }) {
           </label>
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="block text-sm">
-              ফি (টাকা)
+              {d.mode === "ONLINE_CONSULTATION" ? "শিডিউল ফি (টাকা)" : "ফি (টাকা)"}
               <input className={input} inputMode="decimal" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} />
             </label>
+            {d.mode === "ONLINE_CONSULTATION" ? (
+              <label className="block text-sm">
+                এখনই কল ফি (টাকা)
+                <input className={input} inputMode="decimal" placeholder="খালি রাখলে শিডিউল ফি" value={form.instantPrice} onChange={(e) => setForm({ ...form, instantPrice: e.target.value })} />
+              </label>
+            ) : null}
             <label className="block text-sm">
               সময় (মিনিট)
               <input className={input} inputMode="numeric" value={form.duration} onChange={(e) => setForm({ ...form, duration: e.target.value })} />
@@ -297,7 +319,7 @@ export function ServiceDetailAdmin({ id }: { id: string }) {
             <label className="block text-sm">
               সেবার ধরন
               <select className={input} value={form.mode} onChange={(e) => setForm({ ...form, mode: e.target.value })}>
-                {Object.entries(MODE_LABEL).filter(([k]) => d.catalogCategory === "SURGERY" ? k === "HOME_VISIT" : (k !== "CLINIC_VISIT" && k !== "EMERGENCY") || k === form.mode).map(([k, v]) => (
+                {Object.entries(MODE_LABEL).filter(([k]) => d.catalogCategory === "SURGERY" ? k === "HOME_VISIT" || k === "CLINIC_VISIT" : k !== "EMERGENCY" || k === form.mode).map(([k, v]) => (
                   <option key={k} value={k}>
                     {v}
                   </option>
@@ -314,10 +336,10 @@ export function ServiceDetailAdmin({ id }: { id: string }) {
 
       <AdminFormSection title="দৃশ্যমানতা ও মুছে ফেলা" description="বন্ধ বা লুকানো সেবা গ্রাহক অ্যাপে দেখা যায় না, আগের বুকিং অক্ষত থাকে।">
         <div className="flex flex-wrap gap-2">
-          <button type="button" disabled={busy} className={`pd-larkon-btn pd-larkon-btn--sm ${d.adminHidden ? "pd-larkon-btn--success" : "pd-larkon-btn--warning"}`} onClick={() => void run(d.adminHidden ? "আবার দৃশ্যমান" : "লুকানো হয়েছে", () => adminFetch(`/api/admin/services/${id}`, json("PATCH", { adminHidden: !d.adminHidden })))}>
-            {d.adminHidden ? "আবার দৃশ্যমান করুন" : "অ্যাডমিন হিসেবে লুকান"}
+          <button type="button" disabled={busy} className={`pd-larkon-btn pd-larkon-btn--sm ${d.adminHidden ? "pd-larkon-btn--success" : "pd-larkon-btn--warning"}`} onClick={() => void setAvailability("adminHidden", !d.adminHidden)}>
+            {d.adminHidden ? "অ্যাডমিন ব্লক সরান" : "অ্যাডমিন হিসেবে ব্লক করুন"}
           </button>
-          <button type="button" disabled={busy} className={`pd-larkon-btn pd-larkon-btn--sm ${d.isActive ? "pd-larkon-btn--outline" : "pd-larkon-btn--success"}`} onClick={() => void run(d.isActive ? "সেবা বন্ধ" : "সেবা চালু", () => adminFetch(`/api/admin/services/${id}`, json("PATCH", { isActive: !d.isActive })))}>
+          <button type="button" disabled={busy} className={`pd-larkon-btn pd-larkon-btn--sm ${d.isActive ? "pd-larkon-btn--warning" : "pd-larkon-btn--success"}`} onClick={() => void setAvailability("isActive", !d.isActive)}>
             {d.isActive ? "সেবা বন্ধ করুন" : "সেবা চালু করুন"}
           </button>
           <button type="button" disabled={busy} className={`pd-larkon-btn pd-larkon-btn--danger pd-larkon-btn--sm`} onClick={() => setConfirmDelete(true)}>
